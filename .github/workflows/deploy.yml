@@ -15,12 +15,14 @@ jobs:
           fetch-depth: 0
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version: "26"
 
-      - name: Enable corepack and setup pnpm
-        run: corepack enable pnpm
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 12
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -64,7 +66,7 @@ jobs:
       # Requires repository Secrets DOGECLOUD_ACCESS_KEY / DOGECLOUD_SECRET_KEY
       # (Console → 用户中心 → 密钥管理). Pinned to a commit SHA for supply-chain safety.
       - name: Refresh DogeCloud CDN cache
-        uses: seatonjiang/dogecloud-cdn-action@c8b84d5e99199aa1514e2f3b1e35c476a3f4809e # 2025.12.10
+        uses: seatonjiang/dogecloud-cdn-action@1663c73df07915283caa80843f3409189aef7c32 # v1.0.0
         with:
           access_key: ${{ secrets.DOGECLOUD_ACCESS_KEY }}
           secret_key: ${{ secrets.DOGECLOUD_SECRET_KEY }}

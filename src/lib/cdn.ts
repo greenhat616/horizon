@@ -3,7 +3,7 @@
  *
  * Policy: zstatic (s4.zstatic.net) is primary, cdnjs is fallback.
  * Banned CDNs are listed in BANNED_CDN — never use them.
- * SRI hashes and URLs are copied verbatim from themes/diary/layouts/partials/head.html.
+ * Update both URLs together and verify the SHA-384 digest on both hosts.
  */
 
 export interface CdnResource {
@@ -38,7 +38,7 @@ export function isBannedCdn(url: string): boolean {
 /**
  * External CDN resource registry.
  * Keys match the logical name used across components and scripts.
- * Hashes and URLs copied verbatim from head.html — do NOT edit manually.
+ * Each primary/fallback pair must serve byte-identical files for SRI.
  *
  * Removed entries (no longer used in this Astro build):
  *   js-cookie   — replaced by native document.cookie in theme.ts
@@ -49,70 +49,69 @@ export function isBannedCdn(url: string): boolean {
  */
 export const CDN: Record<string, CdnResource> = {
   // ── Artalk (comments) ─────────────────────────────────────────────────
-  // SRI re-verified against zstatic + cdnjs (byte-identical) on 2026-06-21.
   "artalk-css": {
-    primary: "https://s4.zstatic.net/ajax/libs/artalk/2.9.1/Artalk.css",
-    fallback: "https://cdnjs.cloudflare.com/ajax/libs/artalk/2.9.1/Artalk.css",
+    primary: "https://s4.zstatic.net/ajax/libs/artalk/2.11.0/Artalk.css",
+    fallback: "https://cdnjs.cloudflare.com/ajax/libs/artalk/2.11.0/Artalk.css",
     integrity:
-      "sha384-gI2jJYJLvjRisO+PzIvuJimdjyC5JhjopwQcbA/9u3lBuCOtQRksXgX1XIVXXr2c",
+      "sha384-alL9I9Tj91ae62Ev4bMJAwbycxozszeF2ypultpHf1kRLRwi8tz72T2VLrG8SL33",
     crossorigin: "anonymous",
     type: "style",
   },
   "artalk-js": {
-    primary: "https://s4.zstatic.net/ajax/libs/artalk/2.9.1/Artalk.js",
-    fallback: "https://cdnjs.cloudflare.com/ajax/libs/artalk/2.9.1/Artalk.js",
+    primary: "https://s4.zstatic.net/ajax/libs/artalk/2.11.0/Artalk.js",
+    fallback: "https://cdnjs.cloudflare.com/ajax/libs/artalk/2.11.0/Artalk.js",
     integrity:
-      "sha384-/E3idIiuUk+xDah7acnuTLnphKkIYqPsL/1IomWWBAugRCuLiOYKu9sLW83R9QFT",
+      "sha384-S0KsRcHuD0K7LSeayi+gCVPY9SydTX5ZSziYS+OaaXxZZaIzZ10BXeXJ9fdyZ7Tc",
     crossorigin: "anonymous",
     type: "script",
   },
 
   // ── KaTeX ─────────────────────────────────────────────────────────────
   "katex-css": {
-    primary: "https://s4.zstatic.net/ajax/libs/KaTeX/0.16.8/katex.min.css",
+    primary: "https://s4.zstatic.net/ajax/libs/KaTeX/0.19.1/katex.min.css",
     fallback:
-      "https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css",
+      "https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/katex.min.css",
     integrity:
-      "sha384-GvrOXuhMATgEsSwCs4smul74iXGOixntILdUW9XmUC6+HX0sLNAK3q71HotJqlAn",
+      "sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG",
     crossorigin: "anonymous",
     type: "style",
   },
   "katex-js": {
-    primary: "https://s4.zstatic.net/ajax/libs/KaTeX/0.16.8/katex.min.js",
+    primary: "https://s4.zstatic.net/ajax/libs/KaTeX/0.19.1/katex.min.js",
     fallback:
-      "https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.js",
+      "https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/katex.min.js",
     integrity:
-      "sha384-cpW21h6RZv/phavutF+AuVYrr+dA8xD9zs6FwLpaCct6O9ctzYFfFr4dgmgccOTx",
+      "sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE",
     crossorigin: "anonymous",
     type: "script",
   },
   "katex-auto-render": {
     primary:
-      "https://s4.zstatic.net/ajax/libs/KaTeX/0.16.8/contrib/auto-render.min.js",
+      "https://s4.zstatic.net/ajax/libs/KaTeX/0.19.1/contrib/auto-render.min.js",
     fallback:
-      "https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/contrib/auto-render.min.js",
+      "https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/contrib/auto-render.min.js",
     integrity:
-      "sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05",
+      "sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz",
     crossorigin: "anonymous",
     type: "script",
   },
 
   // ── ViewerJS ──────────────────────────────────────────────────────────
   "viewerjs-css": {
-    primary: "https://s4.zstatic.net/ajax/libs/viewerjs/1.10.4/viewer.min.css",
+    primary: "https://s4.zstatic.net/ajax/libs/viewerjs/1.15.2/viewer.min.css",
     fallback:
-      "https://cdnjs.cloudflare.com/ajax/libs/viewerjs/1.10.4/viewer.min.css",
+      "https://cdnjs.cloudflare.com/ajax/libs/viewerjs/1.15.2/viewer.min.css",
     integrity:
-      "sha384-Yrc0/8dYoo/XkTKV+KGZew5r7Nb4pOQ7E6Nx4lcElZQaw6hdI3QG4ho9DcdrcFhs",
+      "sha384-BSBuKICRQ2XNfYlPRYkFjFP6NUWgmM8f2CtD4N71dVMc2o1OE0vyD3Aqsy7fuB4j",
     crossorigin: "anonymous",
     type: "style",
   },
   "viewerjs-js": {
-    primary: "https://s4.zstatic.net/ajax/libs/viewerjs/1.10.4/viewer.min.js",
+    primary: "https://s4.zstatic.net/ajax/libs/viewerjs/1.15.2/viewer.min.js",
     fallback:
-      "https://cdnjs.cloudflare.com/ajax/libs/viewerjs/1.10.4/viewer.min.js",
+      "https://cdnjs.cloudflare.com/ajax/libs/viewerjs/1.15.2/viewer.min.js",
     integrity:
-      "sha384-46jHTagPsmMd7t7PDY+3UMgOqicZdmM+hW6vnMXayfNFPDLmNhSqnUPlKYe70qC5",
+      "sha384-59EfRojZgdfp9RBZ6XG8oNLPZrUi/M5VSZOJRMiVzE3Nace4pbWfz8qwpCDRgl3o",
     crossorigin: "anonymous",
     type: "script",
   },
