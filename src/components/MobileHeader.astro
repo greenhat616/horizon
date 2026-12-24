@@ -56,10 +56,8 @@ const { title: SITE_TITLE, subtitle: SITE_SUBTITLE } = site;
 <div data-page-head class="single-column-header-container" id="pageHead">
   <a href="/">
     <div class="single-column-header-title">{SITE_TITLE}</div>
-    {
-      SITE_SUBTITLE && (
-        <div class="single-column-header-subtitle">{SITE_SUBTITLE}</div>
-      )
-    }
+    {SITE_SUBTITLE && <div class="single-column-header-subtitle">
+      {SITE_SUBTITLE}
+    </div>}
   </a>
 </div>

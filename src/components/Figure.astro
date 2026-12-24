@@ -42,24 +42,22 @@ const captionId = caption
 
 <figure style={`text-align:${align}`} role="group" aria-describedby={captionId}>
   <a href={src} class="img-link">
-    {
-      isRemote ? (
-        <img
-          src={src}
-          alt={alt}
-          loading="lazy"
-          style="max-width:100%; border-radius:5px;"
-        />
-      ) : (
-        <Image
-          src={src}
-          alt={alt}
-          width={width}
-          height={height}
-          style="max-width:100%; border-radius:5px;"
-        />
-      )
-    }
+    {isRemote ? (
+      <img
+        src={src}
+        alt={alt}
+        loading="lazy"
+        style="max-width: 100%; border-radius: 5px"
+      />
+    ) : (
+      <Image
+        src={src}
+        alt={alt}
+        width={width}
+        height={height}
+        style="max-width:100%; border-radius:5px;"
+      />
+    )}
   </a>
   {caption && <figcaption id={captionId} set:html={caption} />}
 </figure>

@@ -50,43 +50,32 @@ function isActive(itemUrl: string): boolean {
   </a>
 
   <div class="nav-link-list">
-    {
-      NAV_ITEMS.map((item) => (
-        <a
-          class:list={[
-            "a-block",
-            "nav-link-item",
-            isActive(item.url) ? "active" : "false",
-          ]}
-          href={item.url}
-          target={item.url.startsWith("http") ? "_blank" : undefined}
-          rel={item.url.startsWith("http") ? "noopener noreferrer" : undefined}
-        >
-          {item.name}
-        </a>
-      ))
-    }
+    {NAV_ITEMS.map((item) => <a
+      class:list={[
+        "a-block",
+        "nav-link-item",
+        isActive(item.url) ? "active" : "false",
+      ]}
+      href={item.url}
+      target={item.url.startsWith("http") ? "_blank" : undefined}
+      rel={item.url.startsWith("http") ? "noopener noreferrer" : undefined}
+    >
+      {item.name}
+    </a>)}
   </div>
 
-  {
-    /* No dark-mode toggle here: the original diary sidebar.html had none.
-      The desktop toggle lives in the right-side ExtraBar; mobile uses MobileHeader. */
-  }
+  {/* No dark-mode toggle here: the original diary sidebar.html had none.
+      The desktop toggle lives in the right-side ExtraBar; mobile uses MobileHeader. */}
   <div class="nav-footer">
-    {
-      /* Mirrors copyright.html — preserve attribution per MIT licence requirement */
-    }
-    Design based on <a href="https://github.com/amazingrise/hugo-theme-diary"
-      >Diary</a
-    > by{" "}
-    <a href="https://risehere.net">Rise</a> &amp; <a href="https://i.a632079.me"
-      >a632079</a
-    >
+    {/* Mirrors copyright.html — preserve attribution per MIT licence requirement */}
+    Design based on
+    <a href="https://github.com/amazingrise/hugo-theme-diary">Diary</a> by{" "}
+    <a href="https://risehere.net">Rise</a> &amp;
+    <a href="https://i.a632079.me">a632079</a>
     <br />
-    Ported from <a
-      href="https://mak1t0.cc/"
-      target="_blank"
-      rel="noreferrer noopener">Makito</a
+    Ported from
+    <a href="https://mak1t0.cc/" target="_blank" rel="noreferrer noopener"
+      >Makito</a
     >
     <br />
     &copy; {SITE_COPYRIGHT}
@@ -94,7 +83,8 @@ function isActive(itemUrl: string): boolean {
     <a
       href="https://beian.miit.gov.cn/"
       target="_blank"
-      rel="noreferrer noopener">苏ICP备17002503号</a
+      rel="noreferrer noopener"
+      >苏ICP备17002503号</a
     >
   </div>
 </div>

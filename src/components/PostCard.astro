@@ -69,19 +69,15 @@ const {
         />
       </div>
 
-      {
-        featuredImage && (
-          <div class="post-item-image-wrapper">
-            <div class="post-item-image">
-              <div
-                class="post-item-image-inner"
-                style={`background-image: url('${featuredImage}')`}
-              />
-              {draft && <DraftBadge />}
-            </div>
-          </div>
-        )
-      }
+      {featuredImage && <div class="post-item-image-wrapper">
+        <div class="post-item-image">
+          <div
+            class="post-item-image-inner"
+            style={`background-image: url('${featuredImage}')`}
+          />
+          {draft && <DraftBadge />}
+        </div>
+      </div>}
     </div>
   </div>
 </a>

@@ -28,16 +28,7 @@ const rehypeFootnoteRefs: RehypePlugin = () => {
       )
         return;
 
-      // className in hast is string | number | (string | number)[]; normalise
-      // to an array before appending so any pre-existing class is preserved.
-      const prev = node.properties.className;
-      const classes: (string | number)[] = Array.isArray(prev)
-        ? [...prev]
-        : typeof prev === "string" || typeof prev === "number"
-          ? [prev]
-          : [];
-      classes.push("footnote-ref");
-      node.properties.className = classes;
+      (node.properties.className ??= []).push("footnote-ref");
     });
   };
 };

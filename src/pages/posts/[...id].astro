@@ -57,16 +57,14 @@ const headings = rawHeadings.filter((h) => h.slug !== "footnote-label");
 
 // remark-reading-time-cjk writes the reading time in seconds (Hugo's formula).
 const rawReadingSeconds = remarkPluginFrontmatter?.readingSeconds as
-  | number
-  | undefined;
+  number | undefined;
 const readingSeconds =
   typeof rawReadingSeconds === "number" ? rawReadingSeconds : undefined;
 
 // Effective lastmod: explicit frontmatter wins, then git-derived lastModified
 // from the remark plugin (exposed via remarkPluginFrontmatter after render()).
 const gitLastModified = remarkPluginFrontmatter?.lastModified as
-  | string
-  | undefined;
+  string | undefined;
 const effectiveLastmod: Date | undefined =
   data.lastmod ??
   data.updated ??
@@ -88,8 +86,9 @@ const effectiveLastmod: Date | undefined =
   disableMetaInfo={data.disableMetaInfo ?? false}
   disablePagination={data.disablePagination ?? false}
   disableCC={data.disableCC ?? false}
-  disableOutdatedNotice={(data as { disableOutdatedNotice?: boolean })
-    .disableOutdatedNotice ?? false}
+  disableOutdatedNotice={
+    (data as { disableOutdatedNotice?: boolean }).disableOutdatedNotice ?? false
+  }
   comment={data.comment}
   draft={data.draft}
   prevHref={prevHref}

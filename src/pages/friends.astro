@@ -43,8 +43,7 @@ const rawPages = import.meta.glob<{ frontmatter: Record<string, unknown> }>(
   { eager: true },
 );
 const rawFriends = Object.values(rawPages)[0]?.frontmatter?.friends as
-  | Friend[]
-  | undefined;
+  Friend[] | undefined;
 const friends: Friend[] = rawFriends ?? [];
 
 // Body prose from the friends.md content (intro paragraph above the list)
@@ -52,10 +51,8 @@ const { Content } = friendsPage ? await render(friendsPage) : { Content: null };
 ---
 
 <BaseLayout title="朋友们" description="博主的朋友们">
-  {
-    /* Mirror diary single.html: text-only title head + shadowed body card.
-      friends.md sets disableMetaInfo, so the head shows only the title. */
-  }
+  {/* Mirror diary single.html: text-only title head + shadowed body card.
+      friends.md sets disableMetaInfo, so the head shows only the title. */}
   <div class="post-list-container post-list-container-shadow">
     <div class="post friends-page">
       <div class="post-head-wrapper-text-only">
@@ -68,9 +65,7 @@ const { Content } = friendsPage ? await render(friendsPage) : { Content: null };
         </div>
       </div>
 
-      {
-        /* Comment section — mirrors diary single.html (friends.md doesn't disable comments) */
-      }
+      {/* Comment section — mirrors diary single.html (friends.md doesn't disable comments) */}
       <Comments />
     </div>
   </div>

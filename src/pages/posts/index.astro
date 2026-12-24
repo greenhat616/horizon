@@ -62,35 +62,35 @@ for (const p of sorted) {
       </div>
       <div class="post-body-wrapper">
         <div class="post-body">
-          {
-            groups.map((group) => (
-              <section class="mt-9 first:mt-0">
-                <h2 class="mb-3 border-b border-black/10 pb-1.5 text-4xl leading-snug font-bold text-black dark:border-white/10 dark:text-[#e6e6e6]">
-                  {group.year}
-                </h2>
-                <ul class="m-0 list-none p-0">
-                  {group.items.map((item) => (
-                    <li class="flex items-baseline gap-4 py-2">
-                      <time class="w-[3.6em] shrink-0 text-sm text-black/55 tabular-nums dark:text-white/45">
-                        {item.monthDay}
-                      </time>
-                      {/* Colour comes from the scoped .archive-link rule below —
+          {groups.map((group) => <section class="mt-9 first:mt-0">
+            <h2
+              class="mb-3 border-b border-black/10 pb-1.5 text-4xl leading-snug font-bold text-black dark:border-white/10 dark:text-[#e6e6e6]"
+            >
+              {group.year}
+            </h2>
+            <ul class="m-0 list-none p-0">
+              {group.items.map((item) => <li
+                class="flex items-baseline gap-4 py-2"
+              >
+                <time
+                  class="w-[3.6em] shrink-0 text-sm text-black/55 tabular-nums dark:text-white/45"
+                >
+                  {item.monthDay}
+                </time>
+                {/* Colour comes from the scoped .archive-link rule below —
                         NOT Tailwind. Tailwind colour utilities live in
                         @layer utilities and lose to journal.scss's unlayered
                         `a { color }`, so a `text-black` here renders link-teal.
                         Size/weight/layout stay Tailwind. */}
-                      <a
-                        href={item.href}
-                        class="archive-link min-w-0 flex-1 text-2xl leading-snug font-medium no-underline hover:underline max-[1020px]:text-xl"
-                      >
-                        {item.title}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))
-          }
+                <a
+                  href={item.href}
+                  class="archive-link min-w-0 flex-1 text-2xl leading-snug font-medium no-underline hover:underline max-[1020px]:text-xl"
+                >
+                  {item.title}
+                </a>
+              </li>)}
+            </ul>
+          </section>)}
         </div>
       </div>
     </div>

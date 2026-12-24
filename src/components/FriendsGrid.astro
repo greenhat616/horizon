@@ -70,48 +70,44 @@ function validateHref(href: string): string | undefined {
 const shuffled = [...friends].sort(() => Math.random() - 0.5);
 ---
 
-{
-  /* Two-up on large screens (mirrors Bootstrap col-lg-6); single column below.
-    Tailwind utilities replace the dropped Bootstrap card/grid chrome. */
-}
+{/* Two-up on large screens (mirrors Bootstrap col-lg-6); single column below.
+    Tailwind utilities replace the dropped Bootstrap card/grid chrome. */}
 <div class="friendship mt-6 grid grid-cols-1 gap-x-5 gap-y-3 lg:grid-cols-2">
-  {
-    shuffled.map((friend) => {
-      const href = validateHref(friend.href);
-      if (!href) return null; // skip cards with invalid/missing href
+  {shuffled.map((friend) => {
+    const href = validateHref(friend.href);
+    if (!href) return null; // skip cards with invalid/missing href
 
-      const avatar = resolveAvatar(friend);
-      return (
-        <a
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
-          title={friend.name}
-          class="group flex items-center gap-3 rounded-xl border border-black/6 bg-white p-3 no-underline transition-all duration-300 hover:-translate-y-0.5 hover:bg-[rgba(1,80,111,0.05)] hover:shadow-md dark:border-white/6 dark:bg-[#2d2d2d] dark:hover:bg-[#333333]"
+    const avatar = resolveAvatar(friend);
+    return <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      title={friend.name}
+      class="group flex items-center gap-3 rounded-xl border border-black/6 bg-white p-3 no-underline transition-all duration-300 hover:-translate-y-0.5 hover:bg-[rgba(1,80,111,0.05)] hover:shadow-md dark:border-white/6 dark:bg-[#2d2d2d] dark:hover:bg-[#333333]"
+    >
+      <img
+        loading="lazy"
+        src={DEFAULT_AVATAR}
+        data-src={avatar}
+        data-placeholder={DEFAULT_AVATAR}
+        alt={friend.name}
+        onerror={`this.src=this.dataset.placeholder`}
+        class="lazyload h-16 w-16 shrink-0 rounded-full! border border-gray-200 object-cover transition-transform duration-500 group-hover:rotate-360 dark:border-white/10"
+      />
+      <div class="flex min-w-0 flex-col justify-center">
+        <span
+          class="truncate text-[0.95rem] leading-snug font-semibold text-[#01313f]! group-hover:text-[#012e3f]! dark:text-neutral-100! dark:group-hover:text-[#7ec0db]!"
         >
-          <img
-            loading="lazy"
-            src={DEFAULT_AVATAR}
-            data-src={avatar}
-            data-placeholder={DEFAULT_AVATAR}
-            alt={friend.name}
-            onerror={`this.src=this.dataset.placeholder`}
-            class="lazyload h-16 w-16 shrink-0 rounded-full! border border-gray-200 object-cover transition-transform duration-500 group-hover:rotate-360 dark:border-white/10"
-          />
-          <div class="flex min-w-0 flex-col justify-center">
-            <span class="truncate text-[0.95rem] leading-snug font-semibold text-[#01313f]! group-hover:text-[#012e3f]! dark:text-neutral-100! dark:group-hover:text-[#7ec0db]!">
-              {friend.name}
-            </span>
-            {friend.desc && (
-              <span class="truncate text-xs leading-snug text-black/55! dark:text-white/50!">
-                {friend.desc}
-              </span>
-            )}
-          </div>
-        </a>
-      );
-    })
-  }
+          {friend.name}
+        </span>
+        {friend.desc && <span
+          class="truncate text-xs leading-snug text-black/55! dark:text-white/50!"
+        >
+          {friend.desc}
+        </span>}
+      </div>
+    </a>;
+  })}
 </div>
 
 <script>

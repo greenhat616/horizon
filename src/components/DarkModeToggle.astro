@@ -31,11 +31,9 @@ const { class: className, id } = Astro.props;
   aria-label="切换深色模式"
 >
   {/* dark_mode icon — shown in light mode (clicking enables dark) */}
-  {
-    /* pagination-action-icon: exempts the glyph from the `.pagination-action
+  {/* pagination-action-icon: exempts the glyph from the `.pagination-action
       :not(.pagination-action-icon)` monospace override inside .extra-container,
-      which would otherwise kill the Material Icons ligature → plain text. */
-  }
+      which would otherwise kill the Material Icons ligature → plain text. */}
   <i class="material-icons pagination-action-icon dark-icon" aria-hidden="true"
     >dark_mode</i
   >

@@ -46,34 +46,24 @@ function isActive(itemUrl: string): boolean {
 >
   <div class="drawer-content">
     <div class="drawer-menu">
-      {
-        NAV_ITEMS.map((item) => (
-          <a
-            class:list={[
-              "a-block",
-              "drawer-menu-item",
-              isActive(item.url) ? "active" : "false",
-            ]}
-            href={item.url}
-            target={item.url.startsWith("http") ? "_blank" : undefined}
-            rel={
-              item.url.startsWith("http") ? "noopener noreferrer" : undefined
-            }
-          >
-            {item.name}
-          </a>
-        ))
-      }
-      {
-        /* ToC slot — PostLayout fills this via a portal or separate component */
-      }
+      {NAV_ITEMS.map((item) => <a
+        class:list={[
+          "a-block",
+          "drawer-menu-item",
+          isActive(item.url) ? "active" : "false",
+        ]}
+        href={item.url}
+        target={item.url.startsWith("http") ? "_blank" : undefined}
+        rel={item.url.startsWith("http") ? "noopener noreferrer" : undefined}
+      >
+        {item.name}
+      </a>)}
+      {/* ToC slot — PostLayout fills this via a portal or separate component */}
     </div>
   </div>
 </div>
 
-{
-  /* Backdrop — nav.ts adds .single-column-drawer-mask while the drawer is open
+{/* Backdrop — nav.ts adds .single-column-drawer-mask while the drawer is open
     (the class makes it visible) and removes it on close / backdrop click.
-    Rendered class-less so it stays invisible by default. */
-}
+    Rendered class-less so it stays invisible by default. */}
 <div id="drawer-mask" data-drawer-mask aria-hidden="true"></div>

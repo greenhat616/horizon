@@ -86,13 +86,11 @@ const pathname = Astro.url.pathname;
 <!doctype html>
 <html lang="zh-cn">
   <head>
-    {
-      /*
+    {/*
       No-FOUC dark mode detection — MUST run before any stylesheet renders.
       Reads the `night` cookie via native document.cookie (no js-cookie dep).
       Mirrors head.html's getNightRawMode() logic exactly.
-    */
-    }
+    */}
     <script is:inline>
       (function () {
         function getCookie(n) {
