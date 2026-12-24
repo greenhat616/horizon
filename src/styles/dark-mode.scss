@@ -136,9 +136,6 @@ html.night {
       .post-pagination a:not([href]) {
         color: $dark-mode-text;
       }
-      .post-comment-wrapper * {
-        color: $dark-mode-text;
-      }
     }
     .post-list-container {
       background: $dark-mode-front-container-background;
@@ -319,10 +316,8 @@ html.night {
     }
   }
 
-  // Comments (Artalk): dark theming is driven by Artalk's own `darkMode` API
-  // (comments.ts toggles it from html.night), so no CSS-variable overrides are
-  // needed here. If a future visual pass finds drift, scope overrides under
-  // `.artalk { --at-color-*: … }`.
+  // Comments (Artalk): themed via src/styles/artalk-theme.scss (CSS variables
+  // bound to html.night + .atk-dark-mode, synced by comments.ts MutationObserver).
 
   // ── Code cards & code groups (dark) ──────────────────────────────────────
   // Mirrors the light rules in journal.scss. The line-number colour needs

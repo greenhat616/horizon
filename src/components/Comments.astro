@@ -26,6 +26,22 @@ const { disabled = false } = Astro.props;
       <small>评论已关闭</small>
     </p>
   ) : (
-    <div id="artalk" data-comments />
+    <div id="artalk" data-comments>
+      <div
+        class="artalk-skeleton"
+        data-comments-skeleton
+        aria-busy="true"
+        aria-live="polite"
+      >
+        <div class="artalk-skeleton__bar" />
+        <div class="artalk-skeleton__body" />
+        <div class="artalk-skeleton__foot">
+          <span class="artalk-skeleton__status" data-comments-status>
+            评论区加载中…
+          </span>
+          <span class="artalk-skeleton__btn" />
+        </div>
+      </div>
+    </div>
   )}
 </div>

@@ -1,0 +1,684 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// artalk-theme.scss —「藤之青」Artalk 2.11.0 frontend theme & cascade isolation
+//
+// Loaded after dark-mode.scss (which @use's journal.scss). Because Artalk.css
+// is injected dynamically into <head> at runtime (after this bundled stylesheet),
+// every override selector below is prefixed with `html` so its specificity
+// strictly beats Artalk.css's class-only selectors without resorting to
+// `!important`.
+//
+// Both `.artalk` (comment mount) and `.atk-layer-wrap` (sidebar message center,
+// login & CAPTCHA dialogs mounted directly on document.body) are themed in lockstep.
+// ─────────────────────────────────────────────────────────────────────────────
+
+// ── 1. Light palette tokens ──────────────────────────────────────────────────
+html :is(.artalk, .atk-layer-wrap) {
+  // Artalk 2.11.0 core CSS variables (18 tokens)
+  --at-color-font: #1a262b;
+  --at-color-deep: #012c3c;
+  --at-color-sub: #52636b;
+  --at-color-grey: #5c6e77;
+  --at-color-meta: #63737c;
+  --at-color-border: rgba(1, 80, 111, 0.14);
+  --at-color-light: #0174a2;
+  --at-color-bg: #ffffff;
+  --at-color-bg-transl: rgba(255, 255, 255, 0.95);
+  --at-color-bg-grey: rgba(1, 80, 111, 0.06);
+  --at-color-bg-grey-transl: rgba(1, 80, 111, 0.08);
+  --at-color-bg-light: rgba(1, 80, 111, 0.08);
+  --at-color-main: #01506f;
+  --at-color-red: #c9423a;
+  --at-color-pink: #d45550;
+  --at-color-yellow: #c97a16;
+  --at-color-green: #2e8b57;
+  --at-color-gradient: linear-gradient(180deg, transparent, #ffffff);
+
+  // Horizon semantic helpers
+  --at-hz-surface: rgba(1, 80, 111, 0.025);
+  --at-hz-divider: rgba(128, 128, 128, 0.14);
+  --at-hz-btn-bg: #01506f;
+  --at-hz-btn-bg-hover: #013d55;
+  --at-hz-main-hover: #012c3c;
+  --at-hz-badge-bg: rgba(1, 80, 111, 0.1);
+  --at-hz-badge-fg: #01506f;
+  --at-hz-ua-bg: transparent;
+  --at-hz-ua-border: rgba(1, 80, 111, 0.15);
+  --at-hz-ua-fg: #6b7b84;
+  --at-hz-guide: rgba(1, 80, 111, 0.16);
+  --at-hz-focus: rgba(1, 80, 111, 0.18);
+
+  color: var(--at-color-font);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+// ── 2. Dark palette tokens (html.night + .atk-dark-mode dual binding) ────────
+// Binding to `html.night` makes dark theme switches instantaneous (0 ms CSS
+// cascade), while also matching `.atk-dark-mode` keeps parity with Artalk's
+// setDarkMode() API.
+html.night :is(.artalk, .atk-layer-wrap),
+html.night :is(.artalk, .atk-layer-wrap).atk-dark-mode,
+html :is(.artalk, .atk-layer-wrap).atk-dark-mode {
+  --at-color-font: #e6e6e6;
+  --at-color-deep: #f2f5f7;
+  --at-color-sub: #b5bcc2;
+  --at-color-grey: #9aa3ab;
+  --at-color-meta: #8f98a0;
+  --at-color-border: rgba(255, 255, 255, 0.1);
+  --at-color-light: #7ec0db;
+  --at-color-bg: #282828;
+  --at-color-bg-transl: rgba(40, 40, 40, 0.95);
+  --at-color-bg-grey: rgba(255, 255, 255, 0.06);
+  --at-color-bg-grey-transl: rgba(255, 255, 255, 0.09);
+  --at-color-bg-light: rgba(88, 180, 216, 0.14);
+  --at-color-main: #58b4d8;
+  --at-color-red: #ef6b67;
+  --at-color-pink: #f07571;
+  --at-color-yellow: #e89b3c;
+  --at-color-green: #52c07a;
+  --at-color-gradient: linear-gradient(180deg, transparent, #282828);
+
+  // Dark send button uses a deeper fill (#02638a) so white label stays >= 6.6:1
+  // (WCAG AA) while links/nicks keep crisp #58b4d8 (6.27:1 on #282828).
+  --at-hz-surface: rgba(255, 255, 255, 0.03);
+  --at-hz-divider: rgba(255, 255, 255, 0.07);
+  --at-hz-btn-bg: #02638a;
+  --at-hz-btn-bg-hover: #0174a2;
+  --at-hz-main-hover: #7ec0db;
+  --at-hz-badge-bg: rgba(88, 180, 216, 0.16);
+  --at-hz-badge-fg: #7ec0db;
+  --at-hz-ua-bg: rgba(255, 255, 255, 0.04);
+  --at-hz-ua-border: rgba(255, 255, 255, 0.09);
+  --at-hz-ua-fg: #8f98a0;
+  --at-hz-guide: rgba(88, 180, 216, 0.22);
+  --at-hz-focus: rgba(88, 180, 216, 0.25);
+}
+
+// On mobile (<= 1020px) dark mode `.post` falls back to #212121
+// ($dark-mode-back-container-background); match the comment surface seamlessly.
+@media screen and (max-width: 1020px) {
+  html.night :is(.artalk, .atk-layer-wrap),
+  html.night :is(.artalk, .atk-layer-wrap).atk-dark-mode {
+    --at-color-bg: #212121;
+    --at-color-bg-transl: rgba(33, 33, 33, 0.95);
+    --at-color-gradient: linear-gradient(180deg, transparent, #212121);
+  }
+}
+
+// ── 3. Zero-specificity cascade boundary isolation ───────────────────────────
+// journal.scss:155 declares `* { color: $deep-dark-accent; line-height: 1.7em }`
+// at specificity (0,0,0), which paints every descendant directly and blocks
+// CSS color/line-height inheritance. `:where()` also has specificity (0,0,0)
+// and comes later in source order, so it restores inheritance without overriding
+// any of Artalk.css's own class/element rules.
+:where(.artalk, .atk-layer-wrap) :where(*, *::before, *::after) {
+  color: inherit;
+  line-height: inherit;
+}
+
+// Re-assert link color against journal.scss `a` and dark-mode.scss `html.night a`.
+html :is(.artalk, .atk-layer-wrap) a {
+  color: var(--at-color-main);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--at-hz-main-hover);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}
+
+html.night :is(.artalk, .atk-layer-wrap) a {
+  color: var(--at-color-main);
+
+  &:hover {
+    // Beats dark-mode.scss:34 `html.night a:hover { color: $deep-light-accent !important }`
+    color: var(--at-hz-main-hover) !important;
+  }
+}
+
+// Exempt avatars and emoticons from dark-mode.scss:21 `html.night img { filter: brightness(0.8) }`.
+html.night
+  :is(.artalk, .atk-layer-wrap)
+  :is(.atk-avatar img, img[atk-emoticon]) {
+  filter: none;
+}
+
+// Restore accessible keyboard focus rings (journal.scss:198 disables `outline`
+// globally via `!important`, so we use `box-shadow` inside Artalk).
+html
+  :is(.artalk, .atk-layer-wrap)
+  :is(
+    button,
+    a,
+    .atk-plug-btn,
+    .atk-common-action-btn,
+    .atk-list-read-more-inner,
+    .atk-ignore-btn
+  ):focus-visible {
+  box-shadow: 0 0 0 2px var(--at-color-main);
+}
+
+// Prevent global `table { table-layout: fixed }` from squishing Markdown tables.
+html :is(.artalk, .atk-layer-wrap) table {
+  table-layout: auto;
+}
+
+// Align comment Markdown inline code & blockquote with blog visual language.
+html :is(.artalk, .atk-layer-wrap) code {
+  background-color: var(--at-color-bg-grey);
+  color: var(--at-color-main);
+  border-radius: 3px;
+  padding: 1px 5px;
+}
+
+html.night :is(.artalk, .atk-layer-wrap) code:not([data-lang]) {
+  // Beats dark-mode.scss:43 `html.night code:not([data-lang]) { color: ... !important }`
+  color: var(--at-color-main) !important;
+}
+
+html :is(.artalk, .atk-layer-wrap) pre code {
+  background-color: var(--at-color-bg-grey);
+  color: var(--at-color-font);
+  border-radius: 5px;
+}
+
+html.night :is(.artalk, .atk-layer-wrap) pre code:not([data-lang]) {
+  color: var(--at-color-font) !important;
+}
+
+html :is(.artalk, .atk-layer-wrap) blockquote {
+  background: var(--at-color-bg-grey);
+  color: var(--at-color-sub);
+  border-left: 3px solid var(--at-color-main);
+  border-radius: 0 4px 4px 0;
+  padding: 8px 14px;
+}
+
+html.night :is(.artalk, .atk-layer-wrap) blockquote * {
+  // Beats dark-mode.scss:26 `html.night blockquote * { color: ... !important }`
+  color: var(--at-color-sub) !important;
+}
+
+// ── 4. Wrapper transition divider & anti-CLS loading skeleton ────────────────
+.post-comment-wrapper {
+  border-top: 1px solid rgba(128, 128, 128, 0.14);
+  margin-top: 8px;
+}
+
+html.night .post-comment-wrapper {
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+
+.artalk-skeleton {
+  min-height: 220px;
+  border: 1px solid rgba(1, 80, 111, 0.14);
+  border-radius: 6px;
+  background: rgba(1, 80, 111, 0.025);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.artalk-skeleton__bar {
+  height: 14px;
+  width: 48%;
+  border-radius: 4px;
+  background: rgba(1, 80, 111, 0.08);
+}
+
+.artalk-skeleton__body {
+  flex: 1;
+  min-height: 92px;
+  border-radius: 4px;
+  background: rgba(1, 80, 111, 0.05);
+}
+
+.artalk-skeleton__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.artalk-skeleton__status {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #63737c;
+}
+
+.artalk-skeleton__btn {
+  width: 84px;
+  height: 30px;
+  border-radius: 6px;
+  background: rgba(1, 80, 111, 0.12);
+}
+
+.artalk-skeleton__retry {
+  appearance: none;
+  border: 1px solid rgba(1, 80, 111, 0.35);
+  border-radius: 6px;
+  background: transparent;
+  color: #01506f;
+  padding: 5px 14px;
+  font-size: 13px;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background 0.15s ease;
+
+  &:hover {
+    background: rgba(1, 80, 111, 0.08);
+  }
+}
+
+html.night .artalk-skeleton {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+html.night .artalk-skeleton__bar {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+html.night .artalk-skeleton__body {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+html.night .artalk-skeleton__status {
+  color: #8f98a0;
+}
+
+html.night .artalk-skeleton__btn {
+  background: rgba(88, 180, 216, 0.18);
+}
+
+html.night .artalk-skeleton__retry {
+  border-color: rgba(88, 180, 216, 0.4);
+  color: #58b4d8;
+
+  &:hover {
+    background: rgba(88, 180, 216, 0.12);
+  }
+}
+
+// ── 5. Editor styling ────────────────────────────────────────────────────────
+html .artalk .atk-main-editor {
+  background: var(--at-hz-surface);
+  border: 1px solid var(--at-color-border);
+  border-radius: 6px;
+  margin-bottom: 16px;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+
+  &:focus-within {
+    border-color: var(--at-color-main);
+    box-shadow: 0 0 0 3px var(--at-hz-focus);
+  }
+}
+
+html .artalk .atk-main-editor > .atk-header {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 0;
+  border-bottom: 1px solid var(--at-hz-divider);
+}
+
+html .artalk .atk-main-editor > .atk-header input {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  border-right: 1px solid var(--at-hz-divider);
+  border-radius: 0;
+  padding: 9px 12px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--at-color-font);
+  background: transparent;
+
+  &::placeholder {
+    color: var(--at-color-meta);
+    opacity: 0.78;
+  }
+
+  &:last-child {
+    border-right: none;
+  }
+}
+
+html .artalk .atk-main-editor > .atk-header input:not(:last-child) {
+  margin-right: 0;
+}
+
+html .artalk .atk-main-editor > .atk-textarea-wrap > .atk-textarea {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  margin-top: 0;
+  min-height: 108px;
+  padding: 12px 14px;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--at-color-font);
+
+  &::placeholder {
+    color: var(--at-color-meta);
+    opacity: 0.78;
+  }
+}
+
+html .artalk .atk-main-editor > .atk-bottom {
+  padding: 7px 10px;
+  border-top: 1px solid var(--at-hz-divider);
+  background: var(--at-color-bg);
+}
+
+html .artalk .atk-main-editor > .atk-bottom .atk-plug-btn {
+  height: 32px;
+  line-height: 32px;
+  padding: 0 10px;
+  border-radius: 5px;
+  font-size: 13px;
+  color: var(--at-color-sub);
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+
+  &:hover {
+    background: var(--at-color-bg-grey);
+    color: var(--at-color-deep);
+  }
+
+  &.active {
+    background: var(--at-color-bg-grey);
+    color: var(--at-color-main);
+  }
+}
+
+html .artalk .atk-main-editor > .atk-bottom .atk-state-btn {
+  height: 30px;
+  border-radius: 5px;
+  font-size: 12.5px;
+  color: var(--at-color-main);
+}
+
+html .artalk .atk-main-editor > .atk-bottom .atk-send-btn {
+  background: var(--at-hz-btn-bg);
+  color: #ffffff;
+  border-radius: 6px;
+  height: 34px;
+  min-width: 6.5em;
+  padding: 0 16px;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1;
+  transition:
+    background 0.15s ease,
+    opacity 0.2s ease;
+
+  &:hover {
+    background: var(--at-hz-btn-bg-hover);
+  }
+}
+
+// ── 6. List header, comment cards, avatars & nested replies ──────────────────
+html .artalk > .atk-list > .atk-list-header {
+  align-items: center;
+  padding: 8px 0 12px;
+  border-bottom: 1px solid var(--at-hz-divider);
+}
+
+html .artalk > .atk-list > .atk-list-header .atk-comment-count {
+  font-size: 14px;
+  color: var(--at-color-sub);
+}
+
+html
+  .artalk
+  > .atk-list
+  > .atk-list-header
+  .atk-comment-count
+  .atk-comment-count-num {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--at-color-deep);
+  margin-right: 4px;
+}
+
+html.night
+  .artalk
+  > .atk-list
+  > .atk-list-header
+  .atk-dropdown-wrap
+  .atk-dropdown-item.active
+  span {
+  color: var(--at-color-main);
+}
+
+html .artalk > .atk-list > .atk-list-body {
+  min-height: 100px;
+}
+
+html .artalk .atk-comment-wrap {
+  border-bottom: 1px solid var(--at-hz-divider);
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+html .artalk .atk-comment {
+  padding: 16px 0;
+}
+
+// Approved design: 40px circular root avatars echoing FriendsGrid.astro
+html .artalk .atk-comment > .atk-avatar img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--at-color-border);
+  transition: transform 0.45s ease;
+
+  &:hover {
+    transform: rotate(360deg);
+  }
+}
+
+html .artalk .atk-comment > .atk-main {
+  margin-left: 52px;
+}
+
+html .artalk .atk-comment > .atk-main > .atk-header {
+  margin-bottom: 6px;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+html .artalk .atk-comment > .atk-main > .atk-header .atk-item.atk-nick,
+html .artalk .atk-comment > .atk-main > .atk-header .atk-item.atk-nick a {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--at-color-main);
+}
+
+// Respect backend custom inline badge color if set; default to calm teal pill.
+html .artalk .atk-comment > .atk-main > .atk-header .atk-badge {
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  padding: 0 6px;
+  background: var(--at-hz-badge-bg);
+  color: var(--at-hz-badge-fg);
+}
+
+// Approved design: retain uaBadge but visually de-emphasize as low-contrast pill.
+html .artalk .atk-comment > .atk-main > .atk-header .atk-ua {
+  font-size: 11px;
+  line-height: 17px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--at-hz-ua-bg);
+  border: 1px solid var(--at-hz-ua-border);
+  color: var(--at-hz-ua-fg);
+}
+
+html .artalk .atk-comment > .atk-main > .atk-body > .atk-content {
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: var(--at-color-font);
+}
+
+html .artalk .atk-comment > .atk-main > .atk-footer {
+  margin-top: 6px;
+}
+
+html .artalk .atk-common-action-btn,
+html .artalk button.atk-common-action-btn {
+  font-size: 12.5px;
+  line-height: 22px;
+  color: var(--at-color-meta);
+  transition: color 0.15s ease;
+
+  &:hover {
+    color: var(--at-color-main);
+  }
+}
+
+// Nested replies: crisp 2px vertical guide rail + 32px circular child avatars
+html .artalk .atk-comment-children {
+  margin-top: 12px;
+  padding-left: 14px;
+  border-left: 2px solid var(--at-hz-guide);
+}
+
+html .artalk .atk-comment-children > .atk-comment-wrap {
+  border-bottom: none;
+  border-left: none;
+  margin-top: 12px;
+
+  &:first-child {
+    margin-top: 0;
+  }
+
+  &:not(:last-child) {
+    margin-bottom: 12px;
+  }
+}
+
+html .artalk .atk-comment-children > .atk-comment-wrap > .atk-comment {
+  padding: 0;
+}
+
+html
+  .artalk
+  .atk-comment-children
+  > .atk-comment-wrap
+  > .atk-comment
+  > .atk-avatar
+  img {
+  width: 32px;
+  height: 32px;
+}
+
+html
+  .artalk
+  .atk-comment-children
+  > .atk-comment-wrap
+  > .atk-comment
+  > .atk-main {
+  margin-left: 42px;
+}
+
+// ── 7. Empty state & restrained footer ───────────────────────────────────────
+html .artalk .atk-list-no-comment {
+  height: auto;
+  padding: 40px 12px;
+  font-size: 14px;
+  color: var(--at-color-meta);
+}
+
+html .artalk > .atk-list > .atk-list-footer {
+  margin-top: 8px;
+}
+
+html .artalk > .atk-list > .atk-list-footer .atk-copyright {
+  padding-right: 0;
+  font-size: 11.5px;
+  color: var(--at-color-meta);
+  opacity: 0.55;
+  transition: opacity 0.2s ease;
+
+  &:hover {
+    opacity: 1;
+  }
+}
+
+// ── 8. Mobile refinements (<= 640px) ─────────────────────────────────────────
+@media screen and (max-width: 640px) {
+  // Reflow 3-column header into a clean 2+1 grid so Nickname/Email/URL never cramp.
+  html .artalk .atk-main-editor > .atk-header {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  html .artalk .atk-main-editor > .atk-header input:nth-child(1) {
+    border-bottom: 1px solid var(--at-hz-divider);
+  }
+
+  html .artalk .atk-main-editor > .atk-header input:nth-child(2) {
+    border-right: none;
+    border-bottom: 1px solid var(--at-hz-divider);
+  }
+
+  html .artalk .atk-main-editor > .atk-header input:nth-child(3) {
+    grid-column: 1 / -1;
+    border-right: none;
+  }
+
+  html .artalk .atk-main-editor > .atk-bottom .atk-plug-btn {
+    height: 36px;
+    line-height: 36px;
+  }
+
+  html .artalk .atk-main-editor > .atk-bottom .atk-send-btn {
+    height: 38px;
+    padding: 0 18px;
+  }
+
+  // Reclaim horizontal reading width on narrow phones.
+  html .artalk .atk-comment > .atk-avatar img {
+    width: 34px;
+    height: 34px;
+  }
+
+  html .artalk .atk-comment > .atk-main {
+    margin-left: 44px;
+  }
+
+  html .artalk .atk-comment-children {
+    padding-left: 10px;
+  }
+
+  html
+    .artalk
+    .atk-comment-children
+    > .atk-comment-wrap
+    > .atk-comment
+    > .atk-avatar
+    img {
+    width: 28px;
+    height: 28px;
+  }
+
+  html
+    .artalk
+    .atk-comment-children
+    > .atk-comment-wrap
+    > .atk-comment
+    > .atk-main {
+    margin-left: 38px;
+  }
+}
