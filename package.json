@@ -33,7 +33,7 @@
     "remark-parse": "^11.0.0",
     "remark-rehype": "^11.1.2",
     "remark-ruby-directive": "^0.3.0",
-    "sass": "^1.109.0",
+    "sass": "^2.0.0",
     "shiki": "^4.8.2",
     "unified": "^11.0.5",
     "unist-util-visit": "^5.2.0",
