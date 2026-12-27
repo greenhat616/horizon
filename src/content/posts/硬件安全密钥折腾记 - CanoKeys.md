@@ -299,7 +299,7 @@ gpg/card> quit # 退出。完成信息修改。
 
 首先，我们先查询你的主密钥 <ruby>标识<rt>I D</rt></ruby>：
 
-```
+```shell
 $ gpg --list-keys --with-subkey-fingerprint
 C:\****\pubring.kbx
 --------------------------------------------------------
@@ -585,14 +585,21 @@ WSL 2 本质上是个 HyperV 虚拟机，理论上必须硬件直通才有可能
 
 首先，为了保持优雅，我们先安装 `gsudo`。
 
-```shell
-$ scoop install gsudo # Scoop 使用者
-$ winget install gerardog.gsudo # Win11 或高版本 Win10 都内置，普通用户可以直接使用这个
+::: code-group labels=[Scoop, Winget]
+
+```powershell
+scoop install gsudo
 ```
+
+```powershell
+winget install gerardog.gsudo # Win11 或高版本 Win10 都内置，普通用户可以直接使用这个
+```
+
+:::
 
 放行 WSL 网卡的入站流量，在 **具有管理员权限** 中执行：
 
-```shell
+```powershell
 $ New-NetFirewallRule -DisplayName "WSL" -Direction Inbound -InterfaceAlias "vEthernet (WSL)" -Action Allow # 放行 WSL 网卡的入站流量
 
 Name                          : {*****}
@@ -621,7 +628,7 @@ RemoteDynamicKeywordAddresses : {}
 
 在 `~` 目录下编辑 `.communicate_with_windows_gpg.sh`，填入按如下内容：
 
-```bash
+```bash title="~/.communicate_with_windows_gpg.sh"
 #!/bin/bash
  
 WinUserName="change here plz!" # 记得将这里改成你的 Windows 用户名

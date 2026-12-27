@@ -39,7 +39,7 @@ description: 搜索引擎上是根据什么来确定网站的先后顺序的呢�
 本身我是想集成腾讯的网址安全检查的，但是高中太忙了，根本没时间做完啊：（  
 亲们只需要把下面的代码保存为**url.html**放到自己站点的根目录。（什么，丑？不满意自己写啊，Doge呵斥）
 
-```HTML
+```html title="url.html"
 <!doctype html>
 <html class="no-js">
 <head>
