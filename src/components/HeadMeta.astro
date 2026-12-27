@@ -6,7 +6,7 @@
  *   - Does NOT wrap its output in <head>…</head>; BaseLayout owns the sole <head>.
  *   - Drops Vue / Bootstrap / dayjs / js-cookie (plan decision; replaced by
  *     vanilla TS scripts and Astro-native rendering)
- *   - Injects CDNFB_SCRIPT (the __cdnfb CDN fallback loader) once, inline
+ *   - CDN fallback loader (`window.__cdnfb`) is injected automatically into `<head>` by `@horizon/astro-site-guard`
  *   - Google Fonts via fonts.yecdn.com (same URL as original)
  *   - KaTeX loaded conditionally via ExternalAsset when enableLaTeX is true
  *   - ViewerJS is NOT loaded here; viewer.ts lazy-loads it on first image click
@@ -26,7 +26,6 @@
  *   isHome          — true on the home page (affects title rendering)
  */
 
-import { CDNFB_SCRIPT } from '../lib/cdn';
 import { SITE_URL } from '../lib/site';
 import site from '../../site.config';
 import ExternalAsset from './ExternalAsset.astro';
@@ -101,10 +100,7 @@ const canonical = canonicalUrl ?? new URL(Astro.url.pathname, SITE_URL).href;
   href="https://fonts.yecdn.com/css?family=Lora|Fira+Mono|Montserrat|Material+Icons|ZCOOL+XiaoWei&display=swap"
 />
 
-{/* CDN fallback loader — must appear before any CDN script/link tags */}
-<script is:inline set:html={CDNFB_SCRIPT}></script>
-
-{/* Animate.css */}
+{/* Animate.css (failover handled by @horizon/astro-site-guard's injected __cdnfb) */}
 <ExternalAsset cdnKey="animate-css" />
 
 {/* KaTeX (math) — only when the page opts in */}

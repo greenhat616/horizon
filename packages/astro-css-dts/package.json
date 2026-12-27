@@ -1,0 +1,20 @@
+{
+  "name": "@horizon/astro-css-dts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Astro integration and CLI that auto-generates *.module.css.d.ts declarations via Lightning CSS.",
+  "bin": {
+    "astro-css-dts": "./bin/astro-css-dts.mjs"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./core": "./src/core.ts"
+  },
+  "dependencies": {
+    "lightningcss": "^1.33.0"
+  },
+  "peerDependencies": {
+    "astro": ">=6.0.0"
+  }
+}

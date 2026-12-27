@@ -9,71 +9,27 @@
  *               description=plain excerpt, link=absolute,
  *               guid=absolute link (matches Hugo .Permalink)
  *
- * Full-content strategy: render each post's .body through a
- * remark-parse → remark-gfm → remark-directive → remark-ruby-directive →
- * remark-rehype → rehype-stringify pipeline.
- * Hugo shortcodes are stripped via `stripShortcodes` before the pipeline
- * runs so the feed never contains raw `{{< >}}` tokens.
- * The resulting HTML is placed in the `content` field of @astrojs/rss,
- * which emits it inside a <content:encoded> CDATA block.
+ * Full-content rendering reuses the shared `createMarkdownProcessor()` from
+ * `@horizon/astro-markdown/processor` so the feed shares the exact same GFM +
+ * directive + ruby stack as the site while stripping legacy Hugo shortcodes.
  */
 
 import rss from "@astrojs/rss";
 import { getCollection } from "astro:content";
 import type { APIContext } from "astro";
+import { createMarkdownProcessor } from "@horizon/astro-markdown/processor";
 import site from "../../site.config";
 import { stripShortcodes } from "../plugins/remark-hugo-shortcodes.ts";
 
 const { title: SITE_TITLE, description: SITE_DESCRIPTION } = site;
 
-// Build-time markdown→HTML processor.
-// We initialise lazily to avoid top-level await and keep imports tree-shakeable.
-let _processor: {
-  process(src: string): Promise<{ toString(): string }>;
-} | null = null;
-
-async function getProcessor() {
-  if (_processor) return _processor;
-  // Dynamic imports avoid the unified dual-version TypeScript conflict that
-  // arises when @astrojs/markdown-remark pins its own unified version.
-  const [
-    { unified },
-    { default: remarkParse },
-    { default: remarkGfm },
-    { default: remarkDirective },
-    { default: remarkRubyDirective },
-    { default: remarkRehype },
-    { default: rehypeStringify },
-  ] = await Promise.all([
-    import("unified"),
-    import("remark-parse"),
-    import("remark-gfm"),
-    import("remark-directive"),
-    import("remark-ruby-directive"),
-    import("remark-rehype"),
-    import("rehype-stringify"),
-  ]);
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  _processor = (unified() as any)
-    .use(remarkParse)
-    .use(remarkGfm)
-    .use(remarkDirective)
-    .use(remarkRubyDirective)
-    .use(remarkRehype, { allowDangerousHtml: true })
-    .use(rehypeStringify, { allowDangerousHtml: true });
-
-  return _processor!;
-}
-
-async function bodyToHtml(body: string): Promise<string> {
-  // Strip Hugo shortcodes from the raw Markdown before rendering so that the
-  // feed never contains literal {{< >}} tokens.
-  const cleaned = stripShortcodes(body);
-  const processor = await getProcessor();
-  const file = await processor.process(cleaned);
-  return file.toString();
-}
+const markdownProcessor = createMarkdownProcessor({
+  gfm: true,
+  directives: true,
+  ruby: true,
+  allowDangerousHtml: true,
+  preprocess: stripShortcodes,
+});
 
 export async function GET(context: APIContext) {
   const allPosts = await getCollection("posts");
@@ -98,7 +54,7 @@ export async function GET(context: APIContext) {
       // Render markdown body to HTML for full-content feed.
       let content: string | undefined;
       try {
-        content = await bodyToHtml(post.body ?? "");
+        content = await markdownProcessor.render(post.body ?? "");
       } catch {
         // Render failure falls back to description-only.
         content = undefined;

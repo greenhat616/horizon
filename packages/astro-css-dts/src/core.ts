@@ -1,9 +1,8 @@
 /**
- * vite-css-module-dts.ts — Automatic `.d.ts` type generation for CSS Modules.
+ * core.ts — Lightning CSS-powered CSS Module `.d.ts` scanner and generator.
  *
- * Uses Lightning CSS (the same Rust CSS engine bundled with Vite 8 & Tailwind v4)
- * to extract locally-scoped class exports from every `*.module.css` file across
- * the workspace (`src/` and `packages/`) and emit strictly-typed companion
+ * Extracts locally-scoped class exports from every matching CSS Module file
+ * across configured directories and emits Prettier-compatible companion
  * `*.module.css.d.ts` declarations.
  */
 
@@ -11,15 +10,25 @@ import fs from "node:fs";
 import path from "node:path";
 import { transform } from "lightningcss";
 
-interface CssDtsVitePlugin {
-  name: string;
-  configResolved(config: { root: string }): void;
-  buildStart(): void;
-  handleHotUpdate(ctx: { file: string }): void;
+export const DEFAULT_CSS_MODULE_PATTERN = /\.module\.css$/;
+export const DEFAULT_IGNORE_DIRS = [
+  "node_modules",
+  "dist",
+  ".astro",
+  ".git",
+] as const;
+
+export interface SyncOptions {
+  /** Directory names to skip while recursing. */
+  ignoreDirs?: readonly string[];
+  /** Filename matcher for CSS Modules (default: /\.module\.css$/). */
+  pattern?: RegExp;
 }
 
-const CSS_MODULE_RE = /\.module\.css$/;
-const SKIP_DIRS = new Set(["node_modules", "dist", ".astro", ".git"]);
+export interface SyncResult {
+  total: number;
+  changed: string[];
+}
 
 /** Extract sorted local class names from a CSS Module source string. */
 export function extractCssModuleExports(
@@ -71,18 +80,23 @@ export function formatCssModuleDts(classNames: string[]): string {
   ].join("\n");
 }
 
-/** Recursively find all `*.module.css` files under `dirs`. */
-export function findCssModules(dirs: string[]): string[] {
+/** Recursively find all matching CSS Module files under `dirs`. */
+export function findCssModules(
+  dirs: string[],
+  options: SyncOptions = {},
+): string[] {
+  const ignoreSet = new Set(options.ignoreDirs ?? DEFAULT_IGNORE_DIRS);
+  const pattern = options.pattern ?? DEFAULT_CSS_MODULE_PATTERN;
   const results: string[] = [];
 
   function walk(dir: string): void {
     if (!fs.existsSync(dir)) return;
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-      if (SKIP_DIRS.has(entry.name)) continue;
+      if (ignoreSet.has(entry.name)) continue;
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) {
         walk(full);
-      } else if (entry.isFile() && CSS_MODULE_RE.test(entry.name)) {
+      } else if (entry.isFile() && pattern.test(entry.name)) {
         results.push(full);
       }
     }
@@ -90,11 +104,6 @@ export function findCssModules(dirs: string[]): string[] {
 
   for (const dir of dirs) walk(dir);
   return results.sort();
-}
-
-export interface SyncResult {
-  total: number;
-  changed: string[];
 }
 
 /** Generate (or check) `.d.ts` for a single CSS Module. Returns true if stale/updated. */
@@ -119,12 +128,13 @@ export function syncSingleCssModuleDts(
   return true;
 }
 
-/** Sync `.d.ts` declarations for every `*.module.css` under `dirs`. */
+/** Sync `.d.ts` declarations for every matching CSS Module under `dirs`. */
 export function syncCssModuleDts(
   dirs: string[],
   checkOnly = false,
+  options: SyncOptions = {},
 ): SyncResult {
-  const files = findCssModules(dirs);
+  const files = findCssModules(dirs, options);
   const changed: string[] = [];
 
   for (const file of files) {
@@ -135,30 +145,3 @@ export function syncCssModuleDts(
 
   return { total: files.length, changed };
 }
-
-/** Vite plugin that keeps `*.module.css.d.ts` declarations in sync during dev & build. */
-export function cssModuleDtsPlugin(
-  roots = ["src", "packages"],
-): CssDtsVitePlugin {
-  let resolvedDirs = roots.map((r) => path.resolve(r));
-
-  return {
-    name: "horizon-css-module-dts",
-    configResolved(config) {
-      resolvedDirs = roots.map((r) => path.resolve(config.root, r));
-    },
-    buildStart() {
-      syncCssModuleDts(resolvedDirs, false);
-    },
-    handleHotUpdate({ file }) {
-      if (
-        CSS_MODULE_RE.test(file) &&
-        resolvedDirs.some((dir) => file.startsWith(dir))
-      ) {
-        syncSingleCssModuleDts(file, false);
-      }
-    },
-  };
-}
-
-export default cssModuleDtsPlugin;

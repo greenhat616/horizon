@@ -20,42 +20,21 @@ importers:
       '@astrojs/sitemap':
         specifier: ^3.7.8
         version: 3.7.8
+      '@horizon/astro-css-dts':
+        specifier: workspace:*
+        version: link:packages/astro-css-dts
+      '@horizon/astro-markdown':
+        specifier: workspace:*
+        version: link:packages/astro-markdown
+      '@horizon/astro-site-guard':
+        specifier: workspace:*
+        version: link:packages/astro-site-guard
       '@horizon/ui':
         specifier: workspace:*
         version: link:packages/ui
       astro:
         specifier: ^7.5.3
         version: 7.5.3(@astrojs/markdown-remark@7.4.0)(@types/node@26.6.12)(@typescript-eslint/types@8.77.0)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1)
-      mdast-util-to-string:
-        specifier: ^4.0.0
-        version: 4.0.0
-      reading-time:
-        specifier: ^1.5.0
-        version: 1.5.0
-      rehype-code-group:
-        specifier: ^2.0.1
-        version: 2.0.1(satteri@0.11.7)
-      rehype-stringify:
-        specifier: ^10.0.1
-        version: 10.0.1
-      remark-directive:
-        specifier: ^4.0.0
-        version: 4.0.0
-      remark-gfm:
-        specifier: ^4.0.1
-        version: 4.0.1
-      remark-parse:
-        specifier: ^11.0.0
-        version: 11.0.0
-      remark-rehype:
-        specifier: ^11.1.2
-        version: 11.1.2
-      remark-ruby-directive:
-        specifier: ^0.3.0
-        version: 0.3.0
-      shiki:
-        specifier: ^4.8.2
-        version: 4.8.2
       unified:
         specifier: ^11.0.5
         version: 11.0.5
@@ -102,9 +81,6 @@ importers:
       husky:
         specifier: ^9.1.7
         version: 9.1.7
-      lightningcss:
-        specifier: ^1.33.0
-        version: 1.33.0
       lint-staged:
         specifier: ^17.7.1
         version: 17.7.1
@@ -126,6 +102,70 @@ importers:
       typescript-eslint:
         specifier: ^8.77.0
         version: 8.77.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)
+
+  packages/astro-css-dts:
+    dependencies:
+      astro:
+        specifier: '>=6.0.0'
+        version: 7.5.3(@astrojs/markdown-remark@7.4.0)(@types/node@26.6.12)(@typescript-eslint/types@8.77.0)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1)
+      lightningcss:
+        specifier: ^1.33.0
+        version: 1.33.0
+
+  packages/astro-markdown:
+    dependencies:
+      '@astrojs/markdown-remark':
+        specifier: ^7.4.0
+        version: 7.4.0
+      astro:
+        specifier: '>=6.0.0'
+        version: 7.5.3(@astrojs/markdown-remark@7.4.0)(@types/node@26.6.12)(@typescript-eslint/types@8.77.0)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1)
+      rehype-code-group:
+        specifier: ^2.0.1
+        version: 2.0.1(satteri@0.11.7)
+      rehype-stringify:
+        specifier: ^10.0.1
+        version: 10.0.1
+      remark-directive:
+        specifier: ^4.0.0
+        version: 4.0.0
+      remark-gfm:
+        specifier: ^4.0.1
+        version: 4.0.1
+      remark-parse:
+        specifier: ^11.0.0
+        version: 11.0.0
+      remark-rehype:
+        specifier: ^11.1.2
+        version: 11.1.2
+      remark-ruby-directive:
+        specifier: ^0.3.0
+        version: 0.3.0
+      shiki:
+        specifier: ^4.8.2
+        version: 4.8.2
+      unified:
+        specifier: ^11.0.5
+        version: 11.0.5
+      unist-util-visit:
+        specifier: ^5.2.0
+        version: 5.2.0
+    devDependencies:
+      '@types/hast':
+        specifier: ^3.0.5
+        version: 3.0.5
+      '@types/mdast':
+        specifier: ^4.0.4
+        version: 4.0.4
+      '@types/unist':
+        specifier: ^3.0.3
+        version: 3.0.3
+
+  packages/astro-site-guard:
+    dependencies:
+      astro:
+        specifier: '>=6.0.0'
+        version: 7.5.3(@astrojs/markdown-remark@7.4.0)(@types/node@26.6.12)(@typescript-eslint/types@8.77.0)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1)
 
   packages/ui:
     dependencies:
@@ -2555,9 +2595,6 @@ packages:
   readdirp@5.1.1:
     resolution: {integrity: sha512-Kko+Y5XQ6fM+Ce3dq3m9YGxnacYZYl9cA1wZjaF3Vbry2L3i1qVg8+CAgNPsXRArPMUMCaOR7oa9Nqntc43JKA==}
     engines: {node: '>= 20.19.0'}
-
-  reading-time@1.5.0:
-    resolution: {integrity: sha512-onYyVhBNr4CmAxFsKS7bz+uTLRakypIe4R+5A824vBSkQy/hB3fZepoVEf8OVAxzLvK+H/jm9TzpI3ETSm64Kg==}
 
   recma-build-jsx@1.0.0:
     resolution: {integrity: sha512-8GtdyqaBcDfva+GUKDr3nev3VpKAhup1+RvkMvUxURHpW7QyIvk9F5wz7Vzo06CEMSilw6uArgRqhpiUcWp8ew==}
@@ -5949,8 +5986,6 @@ snapshots:
   radix3@1.1.2: {}
 
   readdirp@5.1.1: {}
-
-  reading-time@1.5.0: {}
 
   recma-build-jsx@1.0.0:
     dependencies:

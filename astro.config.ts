@@ -2,16 +2,11 @@ import { defineConfig, envField } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import mdx from "@astrojs/mdx";
 import tailwindcss from "@tailwindcss/vite";
-import rehypeCodeGroup from "rehype-code-group";
-import remarkDirective from "remark-directive";
-import remarkRubyDirective from "remark-ruby-directive";
-import rehypeReadingTime from "./src/plugins/rehype-reading-time.ts";
-import rehypeFootnoteRefs from "./src/plugins/rehype-footnote-refs.ts";
-import rehypeTableWrap from "./src/plugins/rehype-table-wrap.ts";
-import remarkModifiedTime from "./src/plugins/remark-modified-time.ts";
+import cssModuleDts from "@horizon/astro-css-dts";
+import horizonMarkdown from "@horizon/astro-markdown";
+import siteGuard from "@horizon/astro-site-guard";
 import remarkHugoShortcodes from "./src/plugins/remark-hugo-shortcodes.ts";
-import { transformerCodeCard } from "./src/plugins/shiki-code-card.ts";
-import { cssModuleDtsPlugin } from "./src/plugins/vite-css-module-dts.ts";
+import { BANNED_CDN, CDN } from "./src/lib/cdn.ts";
 
 // The canonical origin must be known here (it feeds `site:` → sitemap / RSS /
 // canonical URLs), but astro:env/client isn't available during config bootstrap.
@@ -54,6 +49,69 @@ export default defineConfig({
     },
   },
   integrations: [
+    cssModuleDts({
+      roots: ["src", "packages"],
+      failOnDrift: Boolean(process.env.CI),
+    }),
+    // Register horizonMarkdown before mdx() so MDX inherits the assembled
+    // remark/rehype/Shiki pipeline cleanly via `astro:config:setup`.
+    horizonMarkdown({
+      codeCard: {
+        lineNumbers: true,
+        terminal: true,
+        codeGroup: true,
+        injectCopyScript: true,
+      },
+      tableWrap: {
+        className: "hz-table-scroll",
+      },
+      shiki: {
+        // Dual theme: light site mode → github-light; dark site mode (.night) → monokai.
+        themes: {
+          light: "github-light",
+          dark: "monokai",
+        },
+        defaultColor: "light",
+        // Map non-lowercase fence languages used in legacy content to Shiki ids.
+        langAlias: {
+          HTML: "html",
+          PHP: "php",
+          JavaScript: "js",
+          conf: "ini",
+        },
+      },
+      readingTime: {
+        wordsPerMinute: 220,
+        cjkMode: "hugo",
+      },
+      modifiedTime: {
+        skipWhenFrontmatterHas: ["lastmod", "updated"],
+      },
+      footnoteRefs: {
+        className: "footnote-ref",
+      },
+      directives: {
+        enabled: true,
+        ruby: true,
+      },
+      // Site-specific Hugo shortcode pre-processor stays in the host app.
+      extraRemarkPlugins: [remarkHugoShortcodes],
+    }),
+    siteGuard({
+      urlManifest: {
+        file: "./url-manifest.json",
+        exclude: [/^\/404/, /^\/workers\//],
+        mode: process.env.UPDATE_URL_MANIFEST ? "update" : "verify",
+      },
+      cdn: {
+        assets: CDN,
+        bannedHosts: BANNED_CDN,
+        scanBuiltHtml: true,
+        requireSri: true,
+        sriAllowlist: [/^https:\/\/fonts\.yecdn\.com\//],
+        injectFallbackScript: true,
+      },
+    }),
     sitemap({
       // Exclude draft-related paths and hidden special pages from the sitemap.
       // /friends/ and /workers/ are hidden:true pages not meant for crawlers.
@@ -65,49 +123,6 @@ export default defineConfig({
     mdx(),
   ],
   vite: {
-    plugins: [tailwindcss(), cssModuleDtsPlugin()],
-  },
-  markdown: {
-    // Astro v7 defaults to the native Sätteri pipeline, but our toolchain is built
-    // on remark/rehype. Setting remarkPlugins/rehypePlugins keeps Astro on the
-    // unified() pipeline (requires the now-explicit @astrojs/markdown-remark dep).
-    // Hugo shortcode pre-processor must run first so remark sees clean Markdown
-    remarkPlugins: [
-      remarkHugoShortcodes,
-      remarkDirective,
-      remarkRubyDirective,
-      remarkModifiedTime,
-    ],
-    // VitePress-style ::: code-group tabs (wraps code blocks at the HAST level,
-    // injects its own switch script/style into <head>; we override its classes).
-    // rehypeReadingTime counts the rendered HTML text (Hugo's countwords .Content).
-    // rehypeFootnoteRefs tags in-text footnote references so they render as pills.
-    rehypePlugins: [
-      rehypeCodeGroup,
-      rehypeTableWrap,
-      rehypeReadingTime,
-      rehypeFootnoteRefs,
-    ],
-    shikiConfig: {
-      // Dual theme: light site mode → a light palette (github-light); dark site
-      // mode (html.night) → monokai. Shiki inlines the light colors as the
-      // default and emits `--shiki-dark`/`--shiki-dark-bg` CSS vars on every
-      // token; dark-mode.scss flips the code surface to those vars under .night.
-      themes: {
-        light: "github-light",
-        dark: "monokai",
-      },
-      defaultColor: "light",
-      // Map non-lowercase fence languages used in legacy content to Shiki ids
-      // so they highlight instead of falling back to plain text.
-      langAlias: {
-        HTML: "html",
-        PHP: "php",
-        JavaScript: "js",
-        conf: "ini",
-      },
-      // Wrap each <pre> in a .code-card frame (lang label + copy + line numbers).
-      transformers: [transformerCodeCard()],
-    },
+    plugins: [tailwindcss()],
   },
 });
