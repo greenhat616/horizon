@@ -128,38 +128,3 @@ export const CDN: Record<string, CdnResource> = {
     type: "style",
   },
 };
-
-// Enforce the CDN policy across the WHOLE registry, not just the entries rendered
-// through ExternalAsset. comments.ts and viewer.ts pull their assets straight
-// from CDN[...] and inject them at runtime, bypassing ExternalAsset's per-asset
-// assertNoBannedCdn() — so without this a future banned/SRI-less comment or
-// viewer URL would ship silently. Guarded to the build/SSR pass: the URLs are
-// build-time constants, so the check is dead weight in the client bundle and is
-// tree-shaken out there (import.meta.env.SSR → false on the client).
-if (import.meta.env.SSR) {
-  for (const [key, resource] of Object.entries(CDN)) {
-    assertNoBannedCdn(resource.primary);
-    assertNoBannedCdn(resource.fallback);
-    if (!resource.integrity.startsWith("sha384-")) {
-      throw new Error(
-        `CDN registry entry "${key}" is missing a sha384 SRI hash`,
-      );
-    }
-  }
-}
-
-/**
- * Inline script string for the CDN fallback loader (__cdnfb).
- * Copied verbatim from head.html — swap primary→fallback on network/404/SRI error.
- */
-export const CDNFB_SCRIPT = `window.__cdnfb = function (el) {
-  el.onerror = null;
-  var fb = el.getAttribute('data-fb');
-  if (!fb) return;
-  var n = document.createElement(el.tagName);
-  if (el.tagName === 'LINK') { n.rel = 'stylesheet'; n.href = fb; }
-  else { n.src = fb; n.defer = el.defer; n.async = false; }
-  if (el.integrity) { n.integrity = el.integrity; n.crossOrigin = 'anonymous'; }
-  var p = el.parentNode;
-  if (p) { p.insertBefore(n, el.nextSibling); p.removeChild(el); }
-};`;

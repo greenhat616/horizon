@@ -1,30 +1,17 @@
 /**
- * shiki-code-card
- *
- * A Shiki transformer that wraps every highlighted `<pre>` in a `.code-card`
- * frame following the `@horizon/ui` 4-variant code family:
+ * code-card.ts — Configurable Shiki transformer implementing the 4-variant
+ * `@horizon/ui` code family:
  *   1. Bare untitled code card (`.code-card--bare`): no heavy top bar, floating
  *      top-right `.code-card__slot` (desktop hover morph: quiet lang badge ->
- *      SVG copy button; mobile/touch: persistent compact SVG copy button with
- *      52px right safe lane).
+ *      SVG copy button; mobile/touch: persistent compact copy button).
  *   2. Titled code file card (`.code-card`): clean header bar with file title
  *      left + `.code-card__slot` right + CSS counter line numbers.
  *   3. Terminal window card (`.code-card--terminal`): decorative Traffic Light
  *      dots + window caption + `.code-card__slot` right + non-copyable CSS
- *      `::before` Shell prompts powered by `src/lib/shell-lines.ts` (6-rule
- *      multi-line lexer & session prompt-stripping + commands-only copy).
+ *      `::before` Shell prompts powered by `./shell-lines.ts` (6-rule multi-line
+ *      lexer, session prompt-stripping, and commands-only copy).
  *   4. Code Group (`.rehype-code-group`): composes seamlessly with
- *      `rehype-code-group`; CSS `:has(.rcg-block.active .code-card--terminal)`
- *      activates Windows Terminal bottom-connected tabs automatically.
- *
- * Authoring meta examples:
- *   ```ts                           -> bare frameless card (no top bar)
- *   ```ts title="astro.config.ts"   -> titled file card with line numbers
- *   ```bash                         -> terminal Traffic Light window + `$`
- *   ```powershell                   -> terminal Traffic Light window + `PS>`
- *   ```bash frame="code"            -> force file card (e.g. script)
- *   ```text frame="terminal"        -> force terminal window
- *   ```ts no-line-numbers           -> suppress line-number gutter
+ *      `rehype-code-group` including Windows Terminal bottom-connected tabs.
  */
 
 import type { ShikiTransformer } from "shiki";
@@ -36,11 +23,24 @@ import {
   terminalCaption,
   type ResolvedCodeFrame,
   type ShellClassification,
-} from "../lib/shell-lines.ts";
+} from "./shell-lines.ts";
 
-// ---------------------------------------------------------------------------
-// hast helpers
-// ---------------------------------------------------------------------------
+export interface CodeCardTransformerOptions {
+  /** Enable CSS-counter line numbers on titled code cards unless `no-line-numbers` is set (default: true). */
+  lineNumbers?: boolean;
+  /** Enable Expressive-Code-style terminal window routing & Shell line lexing (default: true). */
+  terminal?: boolean;
+  /** Custom compact language badge overrides merged over `SHORT_LANG_LABELS`. */
+  langLabels?: Record<string, string>;
+  /** Accessible `aria-label` on standard copy buttons (default: "复制代码"). */
+  copyLabel?: string;
+  /** Accessible `aria-label` on session commands-only copy buttons (default: "仅复制命令"). */
+  commandsCopyLabel?: string;
+  /** Tooltip `title` on session commands-only copy buttons (default: "仅复制命令（跳过输出与提示符）"). */
+  commandsCopyTitle?: string;
+  /** Inline feedback label shown after copy (default: "已复制"). */
+  copiedLabel?: string;
+}
 
 const h = (
   tagName: string,
@@ -86,33 +86,11 @@ function icon(kind: "copy" | "done"): Element {
   );
 }
 
-/** Build the unified right-hand `.code-card__slot` (quiet lang badge <-> SVG copy). */
-function buildSlot(lang: string, commandsOnly: boolean): Element {
-  const btnProps: Properties = {
-    type: "button",
-    className: ["code-card__copy"],
-    "aria-label": commandsOnly ? "仅复制命令" : "复制代码",
-    title: commandsOnly ? "仅复制命令（跳过输出与提示符）" : "复制代码",
-  };
-  if (commandsOnly) {
-    btnProps["data-copy-mode"] = "commands";
-  }
-
-  return h("div", { className: ["code-card__slot"] }, [
-    h("span", { className: ["code-card__lang"] }, [t(shortLangLabel(lang))]),
-    h("button", btnProps, [
-      icon("copy"),
-      icon("done"),
-      h("span", { className: ["code-card__copied-label"] }, [t("已复制")]),
-    ]),
-  ]);
-}
-
-/** Normalise a hast `className` property into a string array. */
 function toClassList(className: Properties[string]): string[] {
   if (Array.isArray(className)) return className.map(String);
-  if (typeof className === "string")
+  if (typeof className === "string") {
     return className.split(/\s+/).filter(Boolean);
+  }
   return [];
 }
 
@@ -134,7 +112,6 @@ function stripLeadingChars(node: Element, count: number): void {
       if (child.type === "text") {
         if (child.value.length <= remaining) {
           remaining -= child.value.length;
-          // Drop emptied text node.
         } else {
           out.push({ type: "text", value: child.value.slice(remaining) });
           remaining = 0;
@@ -154,22 +131,49 @@ function stripLeadingChars(node: Element, count: number): void {
   node.children = walk(node.children);
 }
 
-// ---------------------------------------------------------------------------
-// Per-block analysis cache
-// ---------------------------------------------------------------------------
-
 interface BlockPlan {
   lang: string;
   resolved: ResolvedCodeFrame;
   shell?: ShellClassification;
 }
 
-// ---------------------------------------------------------------------------
-// Transformer
-// ---------------------------------------------------------------------------
+/** Create a Shiki transformer wrapping `<pre>` blocks in `.code-card` figures. */
+export function transformerCodeCard(
+  options: CodeCardTransformerOptions = {},
+): ShikiTransformer {
+  const defaultLineNumbers = options.lineNumbers ?? true;
+  const terminalEnabled = options.terminal ?? true;
+  const copyLabel = options.copyLabel ?? "复制代码";
+  const commandsCopyLabel = options.commandsCopyLabel ?? "仅复制命令";
+  const commandsCopyTitle =
+    options.commandsCopyTitle ?? "仅复制命令（跳过输出与提示符）";
+  const copiedLabel = options.copiedLabel ?? "已复制";
+  const langLabels = options.langLabels;
 
-export function transformerCodeCard(): ShikiTransformer {
   const plans = new WeakMap<object, BlockPlan>();
+
+  function buildSlot(lang: string, commandsOnly: boolean): Element {
+    const btnProps: Properties = {
+      type: "button",
+      className: ["code-card__copy"],
+      "aria-label": commandsOnly ? commandsCopyLabel : copyLabel,
+      title: commandsOnly ? commandsCopyTitle : copyLabel,
+    };
+    if (commandsOnly) {
+      btnProps["data-copy-mode"] = "commands";
+    }
+
+    return h("div", { className: ["code-card__slot"] }, [
+      h("span", { className: ["code-card__lang"] }, [
+        t(shortLangLabel(lang, langLabels)),
+      ]),
+      h("button", btnProps, [
+        icon("copy"),
+        icon("done"),
+        h("span", { className: ["code-card__copied-label"] }, [t(copiedLabel)]),
+      ]),
+    ]);
+  }
 
   function getPlan(
     metaBag: object,
@@ -181,18 +185,28 @@ export function transformerCodeCard(): ShikiTransformer {
     if (cached) return cached;
 
     const lang = String(rawLang || "text").toLowerCase();
-    const resolved = resolveCodeFrame(source, lang, rawMeta ?? "");
+    const baseResolved = resolveCodeFrame(source, lang, rawMeta ?? "");
+    const resolved: ResolvedCodeFrame =
+      !terminalEnabled && baseResolved.frame === "terminal"
+        ? {
+            ...baseResolved,
+            frame: "code",
+            isBare: !baseResolved.title,
+          }
+        : baseResolved;
+
     const shell =
       resolved.frame === "terminal"
         ? classifyShellLines(source, lang)
         : undefined;
+
     const plan: BlockPlan = { lang, resolved, shell };
     plans.set(metaBag, plan);
     return plan;
   }
 
   return {
-    name: "code-card",
+    name: "horizon-code-card",
 
     line(node, lineNumber) {
       const plan = getPlan(
@@ -237,7 +251,11 @@ export function transformerCodeCard(): ShikiTransformer {
       const preCls = toClassList(pre.properties.className);
       if (resolved.frame === "terminal") {
         if (!preCls.includes("shell-prompt")) preCls.push("shell-prompt");
-      } else if (!resolved.noLineNumbers && !preCls.includes("line-numbers")) {
+      } else if (
+        defaultLineNumbers &&
+        !resolved.noLineNumbers &&
+        !preCls.includes("line-numbers")
+      ) {
         preCls.push("line-numbers");
       }
       pre.properties.className = preCls;
@@ -281,7 +299,7 @@ export function transformerCodeCard(): ShikiTransformer {
       // Titled code file card (`frame="code"` + `title="..."`).
       const bar = h("div", { className: ["code-card__bar"] }, [
         h("span", { className: ["code-card__title"] }, [
-          t(resolved.title ?? shortLangLabel(lang)),
+          t(resolved.title ?? shortLangLabel(lang, langLabels)),
         ]),
         buildSlot(lang, false),
       ]);

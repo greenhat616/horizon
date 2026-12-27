@@ -1,0 +1,18 @@
+{
+  "name": "@horizon/astro-site-guard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-dependency Astro integration for build-time URL manifest parity verification and CDN/SRI HTML output scanning.",
+  "bin": {
+    "astro-site-guard": "./bin/astro-site-guard.mjs"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./cdn": "./src/cdn.ts",
+    "./url-manifest": "./src/url-manifest.ts"
+  },
+  "peerDependencies": {
+    "astro": ">=6.0.0"
+  }
+}

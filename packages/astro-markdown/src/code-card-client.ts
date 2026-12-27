@@ -1,9 +1,10 @@
 /**
- * code-card — copy-to-clipboard for `.code-card` blocks (posts, standalone
- * pages, Code Groups, and Artalk comments).
+ * code-card-client.ts — Delegated copy-to-clipboard behavior for `.code-card`
+ * blocks (posts, standalone pages, Code Groups, and dynamically injected
+ * Artalk comments).
  *
- * One delegated listener on `document` covers every code card on the page
- * including dynamically injected Artalk comment blocks. Zero dependencies.
+ * Automatically injected into every page by `@horizon/astro-markdown` via
+ * `injectScript("page", ...)` when `codeCard.injectCopyScript` is enabled.
  *
  * Supports two copy modes:
  *   - default: copies `code.innerText` (CSS `::before` line numbers and shell
@@ -13,11 +14,17 @@
  *     output) so commands paste cleanly into a shell.
  */
 
-const COPIED_CLASS = "is-copied";
-const RESET_MS = 1800;
+export interface CodeCardClientOptions {
+  /** CSS class toggled on the copy button after copying (default: "is-copied"). */
+  copiedClass?: string;
+  /** Duration in milliseconds before removing `copiedClass` (default: 1800). */
+  resetMs?: number;
+}
 
-/** Copy `text` to the clipboard, with a legacy execCommand fallback. */
-async function copyText(text: string): Promise<void> {
+let initialized = false;
+
+/** Copy `text` to the clipboard, with a legacy `execCommand` fallback. */
+export async function copyText(text: string): Promise<void> {
   if (navigator.clipboard?.writeText) {
     try {
       await navigator.clipboard.writeText(text);
@@ -55,7 +62,13 @@ function extractCopyText(btn: HTMLButtonElement, code: HTMLElement): string {
   return code.innerText.replace(/\n$/, "");
 }
 
-export function initCodeCard(): void {
+/** Attach a single idempotent delegated click listener for `.code-card__copy`. */
+export function initCodeCard(options: CodeCardClientOptions = {}): void {
+  if (initialized || typeof document === "undefined") return;
+  initialized = true;
+
+  const copiedClass = options.copiedClass ?? "is-copied";
+  const resetMs = options.resetMs ?? 1800;
   const timers = new WeakMap<HTMLButtonElement, number>();
 
   document.addEventListener("click", (event) => {
@@ -75,11 +88,11 @@ export function initCodeCard(): void {
       if (prevTimer !== undefined) {
         window.clearTimeout(prevTimer);
       }
-      btn.classList.add(COPIED_CLASS);
+      btn.classList.add(copiedClass);
       const nextTimer = window.setTimeout(() => {
-        btn.classList.remove(COPIED_CLASS);
+        btn.classList.remove(copiedClass);
         timers.delete(btn);
-      }, RESET_MS);
+      }, resetMs);
       timers.set(btn, nextTimer);
     });
   });

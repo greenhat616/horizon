@@ -12,9 +12,8 @@
  *   pnpm post:publish <slug>       # match by frontmatter slug
  *   pnpm post:publish <filename>   # match by file name (with or without .md)
  *
- * After publishing, re-run `node scripts/freeze-urls.mjs` so the now-published
- * slug enters the url-manifest.json parity baseline (the freeze script does not
- * read `draft`, so only published posts belong there).
+ * After publishing, run `pnpm freeze-urls` (or `UPDATE_URL_MANIFEST=1 pnpm build`)
+ * so the now-published route enters the url-manifest.json parity baseline.
  */
 
 import { readFileSync, writeFileSync, readdirSync } from "node:fs";
@@ -131,4 +130,4 @@ writeFileSync(path, updated, "utf-8");
 console.log(`✓ Published ${target.file}`);
 console.log(`  draft: false   date: ${now}`);
 if (target.slug) console.log(`  url: /posts/${target.slug}/`);
-console.log("  → refresh URL parity baseline: node scripts/freeze-urls.mjs");
+console.log("  → refresh URL parity baseline: pnpm freeze-urls");

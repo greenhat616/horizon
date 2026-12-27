@@ -1,0 +1,39 @@
+{
+  "name": "@horizon/astro-markdown",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Configurable Astro integration and standalone remark/rehype/Shiki plugins for terminal & bare code cards, shell line lexing, responsive table wrapping, reading time, git lastmod protection, footnote pills, and shared Markdown rendering.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./code-card": "./src/code-card.ts",
+    "./code-card-client": "./src/code-card-client.ts",
+    "./shell-lines": "./src/shell-lines.ts",
+    "./table-wrap": "./src/table-wrap.ts",
+    "./reading-time": "./src/reading-time.ts",
+    "./modified-time": "./src/modified-time.ts",
+    "./footnote-refs": "./src/footnote-refs.ts",
+    "./processor": "./src/processor.ts"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "^7.4.0",
+    "rehype-code-group": "^2.0.1",
+    "rehype-stringify": "^10.0.1",
+    "remark-directive": "^4.0.0",
+    "remark-gfm": "^4.0.1",
+    "remark-parse": "^11.0.0",
+    "remark-rehype": "^11.1.2",
+    "remark-ruby-directive": "^0.3.0",
+    "shiki": "^4.8.2",
+    "unified": "^11.0.5",
+    "unist-util-visit": "^5.2.0"
+  },
+  "devDependencies": {
+    "@types/hast": "^3.0.5",
+    "@types/mdast": "^4.0.4",
+    "@types/unist": "^3.0.3"
+  },
+  "peerDependencies": {
+    "astro": ">=6.0.0"
+  }
+}

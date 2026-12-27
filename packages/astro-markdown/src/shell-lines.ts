@@ -2,9 +2,9 @@
  * shell-lines.ts — Shared Expressive-Code-style frame routing & 6-rule Shell
  * line classifier.
  *
- * Pure, zero-dependency TypeScript module consumed by BOTH:
- *   - Build-time `src/plugins/shiki-code-card.ts` (Shiki HAST transformer)
- *   - Runtime `src/scripts/comments.ts` (Artalk comment `pre > code` enhancer)
+ * Pure, zero-dependency, browser-safe TypeScript module consumed by BOTH:
+ *   - Build-time `@horizon/astro-markdown/code-card` (Shiki HAST transformer)
+ *   - Runtime client enhancers (e.g. Artalk comment `pre > code` enhancer)
  *
  * Frame routing rules (modeled after Astro Starlight / Expressive Code):
  *   1. Explicit `frame="terminal" | "code" | "none"` fence meta always wins.
@@ -75,7 +75,7 @@ const CMD_LANGS = new Set(["cmd", "dos", "bat", "batch"]);
 const SCRIPT_FILENAME_RE = /\.(?:sh|bash|zsh|ps1|psm1|psd1|bat|cmd)$/i;
 
 /** Compact lowercase language badges for the quiet right-hand `.code-card__slot`. */
-const SHORT_LANG_LABELS: Record<string, string> = {
+export const SHORT_LANG_LABELS: Readonly<Record<string, string>> = {
   javascript: "js",
   js: "js",
   typescript: "ts",
@@ -142,10 +142,13 @@ const SHORT_LANG_LABELS: Record<string, string> = {
 };
 
 /** Compact quiet badge label for `.code-card__lang` (VitePress / Geist style). */
-export function shortLangLabel(lang: string): string {
+export function shortLangLabel(
+  lang: string,
+  overrides?: Readonly<Record<string, string>>,
+): string {
   const key = lang.trim().toLowerCase();
   if (!key) return "txt";
-  return SHORT_LANG_LABELS[key] ?? key;
+  return overrides?.[key] ?? SHORT_LANG_LABELS[key] ?? key;
 }
 
 /** Friendly window caption for Traffic Light terminal bars without an explicit title. */
@@ -402,13 +405,11 @@ function advanceLexState(
   // Rule 1: Explicit line continuation (`\` in POSIX, `` ` `` in PowerShell).
   let hasExplicitCont = false;
   if (isPowerShell) {
-    // Count trailing backticks; an odd count means line continuation.
     const bt = trimmed.match(/`+$/);
     if (bt && bt[0].length % 2 === 1) {
       hasExplicitCont = true;
     }
   } else {
-    // Count trailing backslashes; an odd count means line continuation.
     const bs = trimmed.match(/\\+$/);
     if (bs && bs[0].length % 2 === 1) {
       hasExplicitCont = true;
@@ -445,7 +446,6 @@ export function classifyShellLines(
       const line = rawLines[i] ?? "";
       const match = promptMatches[i] ?? null;
 
-      // Active heredoc continuation from a previous command.
       if (state.heredocEnd !== null) {
         result.push({ kind: "cont", stripLength: 0 });
         if (line.trim() === state.heredocEnd) {
@@ -454,7 +454,6 @@ export function classifyShellLines(
         continue;
       }
 
-      // Active multi-line continuation of the preceding command.
       if (
         state.pendingCont ||
         state.inSingleQuote ||

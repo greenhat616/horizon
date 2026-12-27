@@ -6,9 +6,10 @@
  * when the comment container enters the viewport (or is clicked).
  *
  * Uses type-safe CSS Module exports from `@horizon/ui/artalk-theme.module.css`
- * and `@horizon/ui/rich-content.module.css`, and reuses `src/lib/shell-lines.ts`
- * + the global `code-card.ts` copy listener so comment Markdown matches post
- * typography, rounded 8px tables, and terminal code cards identically.
+ * and `@horizon/ui/rich-content.module.css`, and reuses
+ * `@horizon/astro-markdown/shell-lines` + the injected code-card copy listener
+ * so comment Markdown matches post typography, rounded 8px tables, and
+ * terminal code cards identically.
  */
 
 import artalkStyles from "@horizon/ui/artalk-theme.module.css";
@@ -19,7 +20,7 @@ import {
   resolveCodeFrame,
   shortLangLabel,
   terminalCaption,
-} from "../lib/shell-lines";
+} from "@horizon/astro-markdown/shell-lines";
 import { ARTALK_SERVER } from "../lib/site";
 import site from "../../site.config";
 
