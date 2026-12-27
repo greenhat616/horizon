@@ -35,12 +35,12 @@ $ sudo apt install -y yarn
 ```
 
 ### 检查下是否安装成功
-```
+```shell
 $ node -v
 $ yarn -v
 ```
 大概会打印类似下面的内容:
-```
+```shell
 $ node -v
 v8.11.2
 
@@ -50,17 +50,17 @@ $ yarn -v
 ### 初始化 Hexo
 
 首先呢， 安装 Hexo-cli
-```
+```shell
 $ sudo yarn global add hexo-cli
 ```
 初始化~
-```
+```shell
 $ hexo init blog # 可以修改为其他目录名
 ```
 
 ### 导入你的 Ghost 数据
 在此之前， 我们需要安装 `hexo-migrator-ghost`。
-```
+```shell
 $ cd blog # 先进入之前我们创建的博客
 $ yarn && yarn add hexo-migrator-ghost
 ```

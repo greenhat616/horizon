@@ -221,7 +221,7 @@ refsutil compression G: /c /f ZSTD
 
 ReFS 支持 按 :ruby[块(Blocks)] 去重 的功能。
 
-```
+```shell
 ❯ refsutil dedup G: /?
 用法: refsutil dedup <volume path/mount point> [/d] [/s] [/cpu <percentage>] [/mm]
 <drive> 卷路径或装载点。
@@ -250,7 +250,7 @@ Eg: refsutil dedup D: /d /cpu 50
 >
 > 或是在 PowerShell 中关闭 去重 功能，然后再使用 `refsutil` 工具：
 >
-> ```shell
+> ```powershell
 > ❯ Disable-ReFSDedup G:
 > ```
 
@@ -357,7 +357,7 @@ Enable-ReFSDedup -Volume "G:" -Type DedupAndCompress
 ```
 
 这时候，就可以获取到磁盘状态了：
-```shell
+```powershell
 ❯ Get-ReFSDedupStatus -Volume "G:" | Format-List *
 
 PSComputerName                           : localhost
@@ -411,7 +411,7 @@ Set-ReFSDedupSchedule `
 
 可以观测到 `NextRunTime` 变为下一天，那就是起作用了：
 
-```shell
+```powershell
 ❯ Get-ReFSDedupStatus -Volume "G:" | Format-List *
 
 PSComputerName                           : localhost
@@ -569,7 +569,7 @@ Creating shim for 'fclones'.
 
 * 你可以通过 `fclones group --help` 查看其支持的参数
 
-```
+```powershell
 ❯ fclones group --no-ignore --hidden "D:\" > F:\dupes.txt
 [2026-07-08 18:43:40.363] fclones.exe:  info: Started grouping
 [2026-07-08 18:46:00.120] fclones.exe: warn: 另一个程序正在使用此文件，进程无法访问。 (os error 32)
@@ -600,7 +600,7 @@ Get-Content F:\dupes.txt | fclones link
 
 当看到这行提示时，就说明合并完成了：
 
-```shell
+```log frame="none"
 [2026-07-08 19:11:40.353] fclones.exe:  info: Processed 83738 files and reclaimed 15.9 GB space
 ```
 
@@ -716,7 +716,7 @@ kache init -y
 >
 > 然后添加：
 >
-> ```toml
+> ```toml title="$CARGO_HOME/config.toml"
 > [build]
 > rustc-wrapper = "kache"
 > ```

@@ -43,7 +43,7 @@ description: 由于众所周知的原因，Navicat 16 更新后很难找到合�
 
 以下是 <ruby>哈希<rt>Hash</rt></ruby> 验证信息：
 
-```
+```text no-line-numbers
 md5: b9068cc5bab2e2d30e374f3d8d10c639
 sha1: 6fc40177eec88861c100a4ddef26ef55db68862d
 sha256: 62c74467e0aa9ef7809a49a3c55182707b8c5c54739cce9999c3d2cac9ecf031
@@ -66,7 +66,7 @@ sha512: 5555f69a87b07f742a508eb1bc7f5947db4806d620898707d422c66e797316e4006756ef
 
 #### 使用参数
 
-```shell
+```powershell
 navicat-patcher.exe [-dry-run] <Navicat Install Path> [RSA-2048 PEM File Path]
 ```
 
@@ -85,8 +85,8 @@ navicat-patcher.exe [-dry-run] <Navicat Install Path> [RSA-2048 PEM File Path]
 
 假设，我们的 `Navicat Premium` 安装在：`D:\Program Files\PremiumSoft\Navicat Premium 16`，我们需要在一个 **具有管理员权限的 Shell** 中执行：
 
-```shell
- navicat-patcher.exe "D:\Program Files\PremiumSoft\Navicat Premium 16"
+```powershell
+navicat-patcher.exe "D:\Program Files\PremiumSoft\Navicat Premium 16"
 ```
 
 ![image-20230118094618231](https://cdn.a632079.me/assets/images/202301180946582.png)
@@ -180,7 +180,7 @@ feaRJlOnmBn6QPSu5Uz+Ydo2lN0+wf9bRBCoBkhD8jut7Acv8nW+
 
 在 Shell 中执行：
 
-```shell
+```powershell
 .\navicat-keygen.exe -text "./RegPrivateKey.pem"
 ```
 
@@ -528,8 +528,8 @@ ap633yJNVSetY7DBTESwI+6FCO+7MEYXlZDxMD4FiOCFxFNFCYtwu3+ID5W2Je+pk2dbUWBre+FNi+p4
 
 例如：
 
-```
-  {"K": "xxxxxxxxxxxxxxxx", "DI": "yyyyyyyyyyyyy", "P": "WIN8"}
+```json no-line-numbers
+{"K": "xxxxxxxxxxxxxxxx", "DI": "yyyyyyyyyyyyy", "P": "WIN8"}
 ```
 
 - **激活码**

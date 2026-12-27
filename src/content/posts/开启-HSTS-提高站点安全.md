@@ -41,7 +41,7 @@ HSTS 最早于 2015 年被纳入到 ThoughtWorks 技术雷达，并且在 2016 �
 HSTS 最为核心的是一个 HTTP 响应头（HTTP Response Header）。正是它可以让浏览器得知，在接下来的一段时间内，当前域名只能通过 HTTPS 进行访问，并且在浏览器发现当前连接不安全的情况下，强制拒绝用户的后续访问要求。
 
 HSTS Header的语法如下：
-```
+```http no-line-numbers
 Strict-Transport-Security: <max-age=>[; includeSubDomains][; preload]
 ```
 其中：
@@ -53,7 +53,7 @@ Strict-Transport-Security: <max-age=>[; includeSubDomains][; preload]
 
 ### 目的: 使浏览器直接跳转
 只要在服务器返回给浏览器的响应头中，增加 Strict-Transport-Security 这个 HTTP Header（下文简称HSTS Header），例如：
-```
+```http no-line-numbers
 Strict-Transport-Security: max-age=31536000; includeSubDomains
 ```
 就可以告诉浏览器，在接下来的 31536000 秒内（1年），对于当前域名及其子域名的后续通信应该强制性的只使用HTTPS，直到超过有效期为止。

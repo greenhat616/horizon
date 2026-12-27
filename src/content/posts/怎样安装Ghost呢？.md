@@ -83,7 +83,7 @@ rm Ghost-0.11.4.zip #删除源代码压缩包
 * 通过 `service supervisor start` 确保 Supervisor 运行  
 * 为 Ghost 创建一个启动脚本。通常为 `/etc/supervisor/conf.d/ghost.conf` ，例如：
 
-```conf
+```ini title="/etc/supervisor/conf.d/ghost.conf"
 [program:ghost]
 command = node /path/to/ghost/index.js
 directory = /path/to/ghost
@@ -175,7 +175,7 @@ sudo apt-get install nginx
   * 在 `/etc/nginx/sites-available` 创建一个 `ghost.conf` 文件  
   * 使用文本编辑器打开这个文件 (e.g. `sudo nano /etc/nginx/sites-available/ghost.conf`) 把以下内容复制进这个文件
 
-```conf
+```nginx title="/etc/nginx/sites-available/ghost.conf"
 server {
     listen 80;
     server_name example.com;
@@ -213,7 +213,7 @@ Ghost 默认使用 sqlite3 数据库，对于一般使用足够了，但是内�
 Ghost 安装目录下面有一个配置文件例子 -- `config.example.js`，我们复制一份这个文件，并修改名称为 `config.js`。
 在生产环境下 Ghost 系统会加载 `production` 段的配置信息，因此，把 MySQL 的配置信息写到这一段就行。代码如下：
 
-```JavaScript
+```js title="config.js"
 // # Ghost Configuration
 // Setup your Ghost install for various environments
 var path = require('path'),
