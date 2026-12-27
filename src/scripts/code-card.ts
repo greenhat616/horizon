@@ -1,20 +1,20 @@
 /**
- * code-card — copy-to-clipboard for `.code-card` blocks.
+ * code-card — copy-to-clipboard for `.code-card` blocks (posts, standalone
+ * pages, Code Groups, and Artalk comments).
  *
  * One delegated listener on `document` covers every code card on the page
- * (posts and standalone pages), so it survives no matter how many blocks a
- * page has and needs no per-block wiring. Zero dependencies.
+ * including dynamically injected Artalk comment blocks. Zero dependencies.
  *
- * Markup is emitted at build time by the `shiki-code-card` transformer; this
- * only attaches behaviour. The success state is purely a `.is-copied` class
- * toggle — the icon swap and colour live in CSS.
- *
- * Note: CSS `::before` line numbers are generated content and are excluded
- * from `innerText`, so the copied text never contains gutter numbers.
+ * Supports two copy modes:
+ *   - default: copies `code.innerText` (CSS `::before` line numbers and shell
+ *     prompts are generated content and are never copied);
+ *   - `data-copy-mode="commands"`: on interactive terminal session blocks,
+ *     collects only `.line--cmd` and `.line--cont` lines (skipping terminal
+ *     output) so commands paste cleanly into a shell.
  */
 
 const COPIED_CLASS = "is-copied";
-const RESET_MS = 2000;
+const RESET_MS = 1800;
 
 /** Copy `text` to the clipboard, with a legacy execCommand fallback. */
 async function copyText(text: string): Promise<void> {
@@ -41,7 +41,23 @@ async function copyText(text: string): Promise<void> {
   ta.remove();
 }
 
+function extractCopyText(btn: HTMLButtonElement, code: HTMLElement): string {
+  if (btn.dataset.copyMode === "commands") {
+    const cmdLines = code.querySelectorAll<HTMLElement>(
+      ".line--cmd, .line--cont",
+    );
+    if (cmdLines.length > 0) {
+      return Array.from(cmdLines, (el) =>
+        el.innerText.replace(/\r?\n$/, ""),
+      ).join("\n");
+    }
+  }
+  return code.innerText.replace(/\n$/, "");
+}
+
 export function initCodeCard(): void {
+  const timers = new WeakMap<HTMLButtonElement, number>();
+
   document.addEventListener("click", (event) => {
     const target = event.target as Element | null;
     const btn = target?.closest<HTMLButtonElement>(".code-card__copy");
@@ -52,9 +68,19 @@ export function initCodeCard(): void {
       ?.querySelector<HTMLElement>("pre code");
     if (!code) return;
 
-    void copyText(code.innerText.replace(/\n$/, "")).then(() => {
+    const text = extractCopyText(btn, code);
+
+    void copyText(text).then(() => {
+      const prevTimer = timers.get(btn);
+      if (prevTimer !== undefined) {
+        window.clearTimeout(prevTimer);
+      }
       btn.classList.add(COPIED_CLASS);
-      window.setTimeout(() => btn.classList.remove(COPIED_CLASS), RESET_MS);
+      const nextTimer = window.setTimeout(() => {
+        btn.classList.remove(COPIED_CLASS);
+        timers.delete(btn);
+      }, RESET_MS);
+      timers.set(btn, nextTimer);
     });
   });
 }
