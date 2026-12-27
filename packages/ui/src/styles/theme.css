@@ -41,18 +41,56 @@
   /* Legacy alias read by BaseLayout/theme.ts for <meta name="theme-color"> */
   --nav-bar-background-color: var(--hz-nav-bar-bg);
 
-  /* Code / terminal / table tokens (shared with doc#118 UX evolution) */
-  --hz-code-bg: rgb(1 80 111 / 0.07);
-  --hz-code-bar: rgb(1 80 111 / 0.06);
-  --hz-code-border: rgb(1 80 111 / 0.12);
+  /* Code / terminal / blockquote / table tokens (shared by Prose & Artalk) */
+  --hz-inline-code-bg: rgb(1 80 111 / 0.075);
+  --hz-inline-code-fg: #013d55;
+  --hz-quote-bg: rgb(1 80 111 / 0.05);
+  --hz-quote-border: rgb(1 80 111 / 0.72);
+  --hz-quote-fg: var(--hz-accent-hover);
+
+  --hz-code-bg: #f8fafb;
+  --hz-code-bar: rgb(1 80 111 / 0.045);
+  --hz-code-border: rgb(1 80 111 / 0.13);
+  --hz-code-shadow:
+    0 1px 2px rgb(1 80 111 / 0.04), inset 0 1px 0 rgb(255 255 255 / 0.85);
+  --hz-code-lang: rgb(1 80 111 / 0.56);
+  --hz-code-title: #4a6069;
+  --hz-code-copy-bg: rgb(248 250 251 / 0.9);
+  --hz-code-copy-border: rgb(1 80 111 / 0.15);
+  --hz-code-copy-fg: #4a6069;
+  --hz-code-copy-hover-bg: rgb(1 80 111 / 0.09);
+  --hz-code-copy-hover-border: rgb(1 80 111 / 0.28);
+  --hz-code-copy-hover-fg: #01506f;
+  --hz-code-copied-fg: #1d7a47;
+  --hz-code-copied-bg: rgb(46 158 91 / 0.12);
+  --hz-code-copied-border: rgb(46 158 91 / 0.36);
+  --hz-code-prompt: rgb(1 80 111 / 0.74);
+  --hz-code-cont: rgb(1 80 111 / 0.28);
+  --hz-code-out: #63737c;
+  --hz-code-gutter-fg: rgb(0 0 0 / 0.3);
+  --hz-code-gutter-border: rgb(0 0 0 / 0.1);
+
   --hz-wt-well: rgb(1 80 111 / 0.085);
-  --hz-table-head: rgb(1 80 111 / 0.06);
+  --hz-wt-tab-hover: rgb(1 80 111 / 0.06);
+  --hz-wt-tab-active-fg: #01506f;
+  --hz-wt-tab-active-accent: rgb(1 80 111 / 0.18);
+
+  --hz-tl-red: #e06c65;
+  --hz-tl-amber: #e5b55c;
+  --hz-tl-green: #63b967;
+
+  --hz-table-bg: transparent;
+  --hz-table-head: rgb(1 80 111 / 0.065);
+  --hz-table-head-fg: #013d55;
   --hz-table-stripe: rgb(1 80 111 / 0.025);
-  --hz-table-border: rgb(1 80 111 / 0.18);
+  --hz-table-hover: rgb(1 80 111 / 0.055);
+  --hz-table-border: rgb(1 80 111 / 0.16);
 
   /* Geometry */
   --hz-radius: 6px;
   --hz-radius-card: 5px;
+  --hz-radius-code: 10px;
+  --hz-radius-table: 8px;
   --hz-radius-pill: 9999px;
 
   /* Typography */
@@ -96,13 +134,45 @@
   --hz-nav-bar-bg: rgb(40 40 40 / 0.7);
   --nav-bar-background-color: var(--hz-nav-bar-bg);
 
-  --hz-code-bg: rgb(255 255 255 / 0.03);
-  --hz-code-bar: rgb(255 255 255 / 0.03);
+  --hz-inline-code-bg: rgb(88 180 216 / 0.13);
+  --hz-inline-code-fg: #7ec0db;
+  --hz-quote-bg: rgb(88 180 216 / 0.09);
+  --hz-quote-border: #58b4d8;
+  --hz-quote-fg: #cfeaf5;
+
+  --hz-code-bg: #1a1c1e;
+  --hz-code-bar: rgb(255 255 255 / 0.032);
   --hz-code-border: rgb(255 255 255 / 0.09);
+  --hz-code-shadow:
+    0 1px 2px rgb(0 0 0 / 0.24), inset 0 1px 0 rgb(255 255 255 / 0.05);
+  --hz-code-lang: rgb(255 255 255 / 0.42);
+  --hz-code-title: #b5bcc2;
+  --hz-code-copy-bg: rgb(32 35 38 / 0.88);
+  --hz-code-copy-border: rgb(255 255 255 / 0.12);
+  --hz-code-copy-fg: #a4aeb6;
+  --hz-code-copy-hover-bg: rgb(88 180 216 / 0.16);
+  --hz-code-copy-hover-border: rgb(88 180 216 / 0.36);
+  --hz-code-copy-hover-fg: #7ec0db;
+  --hz-code-copied-fg: #52c07a;
+  --hz-code-copied-bg: rgb(46 158 91 / 0.14);
+  --hz-code-copied-border: rgb(46 158 91 / 0.4);
+  --hz-code-prompt: #58b4d8;
+  --hz-code-cont: rgb(255 255 255 / 0.24);
+  --hz-code-out: #8b949c;
+  --hz-code-gutter-fg: rgb(255 255 255 / 0.32);
+  --hz-code-gutter-border: rgb(255 255 255 / 0.13);
+
   --hz-wt-well: #141618;
-  --hz-table-head: rgb(1 80 111 / 0.06);
-  --hz-table-stripe: rgb(1 80 111 / 0.025);
-  --hz-table-border: rgb(1 80 111 / 0.18);
+  --hz-wt-tab-hover: rgb(255 255 255 / 0.055);
+  --hz-wt-tab-active-fg: #7ec0db;
+  --hz-wt-tab-active-accent: rgb(88 180 216 / 0.26);
+
+  --hz-table-bg: rgb(255 255 255 / 0.02);
+  --hz-table-head: rgb(88 180 216 / 0.11);
+  --hz-table-head-fg: #d9eef7;
+  --hz-table-stripe: rgb(255 255 255 / 0.024);
+  --hz-table-hover: rgb(88 180 216 / 0.08);
+  --hz-table-border: rgb(255 255 255 / 0.11);
 }
 
 @theme inline {

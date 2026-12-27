@@ -1,14 +1,25 @@
 /**
- * comments.ts — Lazy-load the Artalk comment widget.
+ * comments.ts — Lazy-load the Artalk comment widget & attach `@horizon/ui`
+ * shared rich-content styling + code card / terminal window enhancement.
+ *
  * Zero runtime npm deps. Artalk CSS+JS are injected from CDN with SRI only
  * when the comment container enters the viewport (or is clicked).
  *
- * Uses type-safe CSS Module class exports from `@horizon/ui/artalk-theme.module.css`
- * for dynamically created UI controls (retry button).
+ * Uses type-safe CSS Module exports from `@horizon/ui/artalk-theme.module.css`
+ * and `@horizon/ui/rich-content.module.css`, and reuses `src/lib/shell-lines.ts`
+ * + the global `code-card.ts` copy listener so comment Markdown matches post
+ * typography, rounded 8px tables, and terminal code cards identically.
  */
 
 import artalkStyles from "@horizon/ui/artalk-theme.module.css";
+import richStyles from "@horizon/ui/rich-content.module.css";
 import { CDN, type CdnResource } from "../lib/cdn";
+import {
+  classifyShellLines,
+  resolveCodeFrame,
+  shortLangLabel,
+  terminalCaption,
+} from "../lib/shell-lines";
 import { ARTALK_SERVER } from "../lib/site";
 import site from "../../site.config";
 
@@ -17,12 +28,14 @@ const CSS_LOAD_TIMEOUT_MS = 3000;
 
 const ARTALK_CSS = CDN["artalk-css"];
 const ARTALK_JS = CDN["artalk-js"];
+const SVG_NS = "http://www.w3.org/2000/svg";
 
 // Minimal Artalk type surface — avoids importing the artalk package into the bundle.
 // `opts` uses `unknown` values because Artalk's config bag accepts mixed
 // primitives, DOM nodes, and optional nested objects.
 interface ArtalkInstance {
   setDarkMode(value: boolean | "auto"): void;
+  on?(event: string, handler: () => void): void;
   destroy(): void;
 }
 interface ArtalkStatic {
@@ -37,6 +50,178 @@ declare global {
 
 const isNight = (): boolean =>
   document.documentElement.classList.contains("night");
+
+// ─── shared rich-content & code-card DOM enhancement for Artalk ──────────────
+
+function createSvgIcon(kind: "copy" | "done"): SVGSVGElement {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("width", "14");
+  svg.setAttribute("height", "14");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", kind === "done" ? "2.2" : "2");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("class", `code-card__icon code-card__icon--${kind}`);
+
+  if (kind === "copy") {
+    const rect = document.createElementNS(SVG_NS, "rect");
+    rect.setAttribute("x", "9");
+    rect.setAttribute("y", "9");
+    rect.setAttribute("width", "13");
+    rect.setAttribute("height", "13");
+    rect.setAttribute("rx", "2");
+    const path = document.createElementNS(SVG_NS, "path");
+    path.setAttribute(
+      "d",
+      "M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1",
+    );
+    svg.append(rect, path);
+  } else {
+    const poly = document.createElementNS(SVG_NS, "polyline");
+    poly.setAttribute("points", "20 6 9 17 4 12");
+    svg.append(poly);
+  }
+
+  return svg;
+}
+
+function buildCopySlot(lang: string, commandsOnly: boolean): HTMLDivElement {
+  const slot = document.createElement("div");
+  slot.className = "code-card__slot";
+
+  const langEl = document.createElement("span");
+  langEl.className = "code-card__lang";
+  langEl.textContent = shortLangLabel(lang);
+
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "code-card__copy";
+  btn.setAttribute("aria-label", commandsOnly ? "仅复制命令" : "复制代码");
+  btn.title = commandsOnly ? "仅复制命令（跳过输出与提示符）" : "复制代码";
+  if (commandsOnly) {
+    btn.dataset.copyMode = "commands";
+  }
+
+  const label = document.createElement("span");
+  label.className = "code-card__copied-label";
+  label.textContent = "已复制";
+
+  btn.append(createSvgIcon("copy"), createSvgIcon("done"), label);
+  slot.append(langEl, btn);
+  return slot;
+}
+
+function detectCodeLang(codeEl: HTMLElement): string {
+  for (const cls of Array.from(codeEl.classList)) {
+    const match = cls.match(/^(?:language|lang)-([a-z0-9_+-]+)$/i);
+    if (match?.[1]) return match[1].toLowerCase();
+  }
+  return "text";
+}
+
+function upgradeCommentCodeBlock(pre: HTMLPreElement): void {
+  if (pre.dataset.hzCodeUpgraded === "1" || pre.closest(".code-card")) return;
+
+  const code = pre.querySelector("code");
+  if (!code) return;
+
+  pre.dataset.hzCodeUpgraded = "1";
+  const rawText = code.textContent ?? "";
+  const lang = detectCodeLang(code);
+  const resolved = resolveCodeFrame(rawText, lang);
+
+  const figure = document.createElement("figure");
+  figure.dataset.lang = lang;
+  figure.dataset.frame = resolved.frame;
+
+  if (resolved.frame === "terminal") {
+    const shell = classifyShellLines(rawText, lang);
+    figure.className = "code-card code-card--terminal";
+    figure.dataset.shellMode = shell.mode;
+    pre.classList.add("shell-prompt");
+
+    // Rebuild line spans using textContent (XSS-safe) with non-copyable CSS prompts.
+    const rawLines = rawText
+      .replace(/\r\n/g, "\n")
+      .replace(/\n$/, "")
+      .split("\n");
+    const frag = document.createDocumentFragment();
+
+    rawLines.forEach((lineText, idx) => {
+      const info = shell.lines[idx];
+      const span = document.createElement("span");
+      span.className = info ? `line line--${info.kind}` : "line";
+      if (info?.kind === "cmd" && info.prompt) {
+        span.dataset.prompt = info.prompt;
+      }
+      span.textContent =
+        info && info.stripLength > 0
+          ? lineText.slice(info.stripLength)
+          : lineText;
+      frag.appendChild(span);
+      if (idx < rawLines.length - 1) {
+        frag.appendChild(document.createTextNode("\n"));
+      }
+    });
+    code.replaceChildren(frag);
+
+    const bar = document.createElement("div");
+    bar.className = "code-card__bar";
+
+    const dots = document.createElement("span");
+    dots.className = "code-card__dots";
+    dots.setAttribute("aria-hidden", "true");
+    dots.append(
+      document.createElement("i"),
+      document.createElement("i"),
+      document.createElement("i"),
+    );
+
+    const caption = document.createElement("span");
+    caption.className = "code-card__caption";
+    caption.textContent = terminalCaption(lang);
+
+    bar.append(dots, caption, buildCopySlot(lang, shell.mode === "session"));
+    pre.replaceWith(figure);
+    figure.append(bar, pre);
+    return;
+  }
+
+  figure.className = "code-card code-card--bare";
+  pre.replaceWith(figure);
+  figure.append(buildCopySlot(lang, false), pre);
+}
+
+/**
+ * Attach `@horizon/ui` shared rich-content classes, scroll-wrap rounded tables,
+ * and upgrade `pre > code` blocks inside Artalk comments and live preview.
+ */
+function enhanceArtalkMarkdown(root: ParentNode): void {
+  const containers = root.querySelectorAll<HTMLElement>(
+    ".atk-content, .atk-editor-plug-preview",
+  );
+
+  for (const el of containers) {
+    if (!el.classList.contains(richStyles.richContent)) {
+      el.classList.add(richStyles.richContent, richStyles.compact);
+    }
+
+    for (const table of el.querySelectorAll("table")) {
+      if (table.parentElement?.classList.contains("hz-table-scroll")) continue;
+      const wrap = document.createElement("div");
+      wrap.className = "hz-table-scroll";
+      table.replaceWith(wrap);
+      wrap.appendChild(table);
+    }
+
+    for (const pre of el.querySelectorAll("pre")) {
+      upgradeCommentCodeBlock(pre);
+    }
+  }
+}
 
 // ─── asset injection helpers ─────────────────────────────────────────────────
 
@@ -170,6 +355,21 @@ async function loadArtalk(container: HTMLElement): Promise<void> {
     uaBadge: true,
     imgUpload: false,
   });
+
+  const syncMarkdown = () => enhanceArtalkMarkdown(container);
+  artalk.on?.("comment-rendered", syncMarkdown);
+  artalk.on?.("list-fetched", syncMarkdown);
+  syncMarkdown();
+
+  // Catch nested replies, load-more batches, and live editor Markdown preview.
+  let rafId = 0;
+  new MutationObserver(() => {
+    if (rafId) return;
+    rafId = window.requestAnimationFrame(() => {
+      rafId = 0;
+      syncMarkdown();
+    });
+  }).observe(container, { childList: true, subtree: true });
 
   new MutationObserver(() => artalk.setDarkMode(isNight())).observe(
     document.documentElement,

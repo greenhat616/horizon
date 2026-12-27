@@ -169,30 +169,10 @@
   box-shadow: 0 0 0 2px var(--at-color-main);
 }
 
-:global(html :is(.artalk, .atk-layer-wrap) table) {
-  table-layout: auto;
-}
-
-:global(html :is(.artalk, .atk-layer-wrap) code) {
-  background-color: var(--at-color-bg-grey);
-  color: var(--at-color-main);
-  border-radius: 3px;
-  padding: 1px 5px;
-}
-
-:global(html :is(.artalk, .atk-layer-wrap) pre code) {
-  background-color: var(--at-color-bg-grey);
-  color: var(--at-color-font);
-  border-radius: 5px;
-}
-
-:global(html :is(.artalk, .atk-layer-wrap) blockquote) {
-  background: var(--at-color-bg-grey);
-  color: var(--at-color-sub);
-  border-left: 3px solid var(--at-color-main);
-  border-radius: 0 4px 4px 0;
-  padding: 8px 14px;
-}
+/* Shared Markdown content inside `.atk-content` & `.atk-editor-plug-preview`
+ * (tables, blockquotes, lists, code cards, terminal windows) is styled by the
+ * unified `@horizon/ui/rich-content.module.css` abstraction attached by
+ * `src/scripts/comments.ts` — no isolated Markdown rules duplicated here. */
 
 /* ── 4. Editor styling ────────────────────────────────────────────────────── */
 :global(html .artalk .atk-main-editor) {
@@ -408,6 +388,25 @@
   padding: 0 6px;
   background: var(--at-hz-badge-bg);
   color: var(--at-hz-badge-fg);
+}
+
+/* Override only Artalk's default inline `#0083ff` admin badge while keeping
+ * any custom `badge_color` configured in the Artalk backend intact. `!important`
+ * is required here solely to beat the runtime inline `style` attribute. */
+:global(
+  html
+    .artalk
+    .atk-comment
+    > .atk-main
+    > .atk-header
+    .atk-badge:is(
+      [style*="#0083ff" i],
+      [style*="rgb(0, 131, 255)" i],
+      :not([style*="background"])
+    )
+) {
+  background-color: var(--at-hz-badge-bg) !important;
+  color: var(--at-hz-badge-fg) !important;
 }
 
 :global(html .artalk .atk-comment > .atk-main > .atk-header .atk-ua) {

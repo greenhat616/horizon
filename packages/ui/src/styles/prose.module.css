@@ -1,10 +1,11 @@
 /* ─────────────────────────────────────────────────────────────────────────────
- * prose.module.css — Scoped styles for rendered Markdown content, Shiki code
- * cards, rehype-code-group tabs, and GFM footnotes.
+ * prose.module.css — Article-specific Markdown typography & GFM footnotes.
  *
- * Consumes `--hz-*` design tokens from `@horizon/ui/theme.css` so Markdown
- * typography, code frames, tables, and footnotes automatically follow host
- * theme customization and light/dark mode switches.
+ * Shared rich-content primitives (rounded 8px tables, blockquotes, lists,
+ * inline code, 4-variant code cards, Traffic Light terminal windows, Shell
+ * prompts, and rehype-code-group tabs) live in `rich-content.module.css` and
+ * are composed onto `<Prose>` alongside `.prose` so articles and Artalk
+ * comments consume the exact same design system.
  * ───────────────────────────────────────────────────────────────────────────── */
 
 .prose {
@@ -55,6 +56,12 @@
     margin: 20px 0;
   }
 
+  & > ul,
+  & > ol {
+    margin: 1em 0;
+    padding-left: 2.2em;
+  }
+
   & a {
     color: var(--hz-accent);
 
@@ -72,115 +79,9 @@
   }
 
   & img {
-    max-width: 100%;
-    border-radius: var(--hz-radius-card);
-    overflow: hidden;
-
     &:hover {
       cursor: pointer;
     }
-  }
-
-  & ul,
-  & ol {
-    padding-left: 2.5em;
-  }
-
-  & ul {
-    list-style: disc;
-  }
-
-  & ol {
-    list-style: decimal;
-  }
-
-  & > ul,
-  & > ol {
-    margin: 1em 0;
-  }
-
-  & li {
-    margin: 0.25em 0;
-
-    & p {
-      margin-bottom: 0;
-    }
-
-    & > ul,
-    & > ol {
-      margin: 0.25em 0;
-    }
-  }
-
-  & blockquote {
-    padding: 10px 20px;
-    border-left: 3px solid rgb(1 80 111 / 0.7);
-    color: var(--hz-accent-hover);
-    background: rgb(1 80 111 / 0.05);
-
-    & p,
-    & ul {
-      margin-bottom: 0;
-    }
-
-    & a {
-      color: var(--hz-accent);
-
-      &:hover {
-        color: var(--hz-accent-hover);
-      }
-    }
-  }
-
-  & code {
-    color: var(--hz-accent-hover);
-    background: var(--hz-code-bg);
-    padding: 2px 5px;
-    border-radius: 3px;
-    font-family: var(--hz-font-mono);
-  }
-
-  & pre {
-    background: var(--hz-code-bg);
-    padding: 12px 15px;
-    border-radius: var(--hz-radius-card);
-    font-family: var(--hz-font-mono);
-
-    & * {
-      background: none;
-      font-family: var(--hz-font-mono);
-    }
-
-    & code {
-      padding: 0;
-    }
-  }
-
-  & table {
-    display: block;
-    width: max-content;
-    max-width: 100%;
-    overflow-x: auto;
-    margin: 1em 0;
-    border-collapse: collapse;
-    table-layout: fixed;
-  }
-
-  & th,
-  & td {
-    padding: 8px 12px;
-    border: 1px solid var(--hz-table-border);
-    text-align: left;
-    vertical-align: top;
-  }
-
-  & th {
-    background: var(--hz-table-head);
-    font-weight: 600;
-  }
-
-  & tbody tr:nth-child(even) {
-    background: var(--hz-table-stripe);
   }
 
   /* ── Footnotes (remark-gfm + rehype-footnote-refs) ─────────────────────── */
@@ -228,220 +129,10 @@
       text-decoration: none;
     }
   }
-
-  /* ── Shiki code cards & rehype-code-group ──────────────────────────────── */
-  & :global(.code-card) {
-    margin: 1.2em 0;
-    border: 1px solid var(--hz-code-border);
-    border-radius: var(--hz-radius);
-    overflow: hidden;
-    background: var(--hz-code-bg);
-  }
-
-  & :global(.code-card__bar) {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 12px;
-    font-family: var(--hz-font-mono);
-    font-size: 12px;
-    line-height: 1;
-    background: var(--hz-code-bar);
-    border-bottom: 1px solid var(--hz-code-border);
-  }
-
-  & :global(.code-card__lang) {
-    font-weight: 600;
-    letter-spacing: 0.03em;
-    color: color-mix(in srgb, var(--hz-accent) 85%, transparent);
-  }
-
-  & :global(.code-card__title) {
-    color: color-mix(in srgb, var(--hz-accent) 55%, transparent);
-
-    &::before {
-      content: "·";
-      margin-right: 8px;
-    }
-  }
-
-  & :global(.code-card__copy) {
-    margin-left: auto;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 26px;
-    height: 22px;
-    padding: 0;
-    border: none;
-    border-radius: 4px;
-    background: transparent;
-    color: color-mix(in srgb, var(--hz-accent) 65%, transparent);
-    cursor: pointer;
-    transition:
-      background 0.15s ease,
-      color 0.15s ease;
-
-    &:hover {
-      background: var(--hz-code-border);
-      color: var(--hz-accent);
-    }
-
-    & :global(.code-card__icon) {
-      display: block;
-      color: inherit;
-    }
-
-    & :global(.code-card__icon--done) {
-      display: none;
-      color: #2e9e5b;
-    }
-
-    &:global(.is-copied) {
-      color: #2e9e5b;
-
-      & :global(.code-card__icon--copy) {
-        display: none;
-      }
-
-      & :global(.code-card__icon--done) {
-        display: block;
-      }
-    }
-  }
-
-  & :global(.code-card) > pre {
-    margin: 0;
-    border-radius: 0;
-    background: transparent;
-    overflow-x: auto;
-  }
-
-  & pre:global(.line-numbers) {
-    & code {
-      counter-reset: ln;
-    }
-
-    & :global(.line) {
-      counter-increment: ln;
-
-      &::before {
-        content: counter(ln);
-        display: inline-block;
-        width: 2.2em;
-        margin-right: 1.1em;
-        padding-right: 0.5em;
-        text-align: right;
-        color: rgb(0 0 0 / 0.3);
-        border-right: 1px solid rgb(0 0 0 / 0.1);
-        user-select: none;
-        -webkit-user-select: none;
-      }
-    }
-  }
-
-  & :global(.rehype-code-group) {
-    position: relative;
-    display: block;
-    margin: 1.2em 0;
-    border: 1px solid var(--hz-code-border);
-    border-radius: var(--hz-radius);
-    overflow: hidden;
-    background: var(--hz-code-bg);
-  }
-
-  & :global(.rcg-tab-container) {
-    display: flex;
-    flex-wrap: wrap;
-    padding-right: 40px;
-    background: var(--hz-code-bar);
-    border-bottom: 1px solid var(--hz-code-border);
-  }
-
-  & :global(.rcg-tab) {
-    padding: 8px 15px;
-    font-family: var(--hz-font-mono);
-    font-size: 13px;
-    color: color-mix(in srgb, var(--hz-accent) 55%, transparent);
-    background: none;
-    border: none;
-    border-bottom: 2px solid transparent;
-    cursor: pointer;
-    transition:
-      color 0.15s ease,
-      border-color 0.15s ease;
-
-    &:hover {
-      color: var(--hz-accent);
-    }
-
-    &:global(.active) {
-      color: color-mix(in srgb, var(--hz-accent) 85%, transparent);
-      border-bottom-color: var(--hz-accent);
-      font-weight: 600;
-    }
-  }
-
-  & :global(.rcg-block) {
-    display: none;
-
-    &:global(.active) {
-      display: block;
-    }
-
-    & :global(.code-card) {
-      margin: 0;
-      border: none;
-      border-radius: 0;
-      background: transparent;
-    }
-
-    & :global(.code-card__lang),
-    & :global(.code-card__title) {
-      display: none;
-    }
-
-    & :global(.code-card__bar) {
-      position: absolute;
-      top: 0;
-      right: 0;
-      z-index: 2;
-      display: flex;
-      align-items: center;
-      height: 36px;
-      padding: 0 8px;
-      background: transparent;
-      border-bottom: none;
-    }
-  }
 }
 
 /* ── Dark mode overrides (html.night / html.dark) ─────────────────────────── */
 :global(:is(html.night, html.dark)) .prose {
-  & blockquote {
-    color: var(--hz-accent-bright);
-
-    & strong,
-    & em,
-    & p,
-    & li {
-      color: var(--hz-accent-bright);
-    }
-  }
-
-  & code:not([data-lang]) {
-    color: var(--hz-accent-bright);
-  }
-
-  & pre {
-    color: var(--hz-fg);
-
-    & code:not([data-lang]) {
-      background: none;
-      color: var(--hz-fg);
-    }
-  }
-
   & :global(.footnotes) {
     color: var(--hz-fg);
   }
@@ -452,55 +143,6 @@
 
     &:hover {
       background: rgb(56 189 248 / 0.25);
-    }
-  }
-
-  /* Dual Shiki theme: override inline light palette with `--shiki-dark*` vars */
-  & :global(.code-card) > pre {
-    background-color: var(--shiki-dark-bg) !important;
-    color: var(--shiki-dark) !important;
-  }
-
-  & :global(.code-card) pre span {
-    color: var(--shiki-dark) !important;
-  }
-
-  & :global(.rcg-block) :global(.code-card__bar) {
-    background: transparent;
-  }
-
-  & :global(.code-card__lang) {
-    color: var(--hz-accent-bright);
-  }
-
-  & :global(.code-card__title) {
-    color: var(--hz-fg);
-  }
-
-  & :global(.code-card__copy) {
-    color: rgb(255 255 255 / 0.5);
-
-    &:hover {
-      background: rgb(255 255 255 / 0.08);
-      color: var(--hz-accent);
-    }
-  }
-
-  & pre:global(.line-numbers) :global(.line)::before {
-    color: rgb(255 255 255 / 0.32);
-    border-color: rgb(255 255 255 / 0.13);
-  }
-
-  & :global(.rcg-tab) {
-    color: rgb(255 255 255 / 0.5);
-
-    &:hover {
-      color: var(--hz-accent);
-    }
-
-    &:global(.active) {
-      color: var(--hz-accent-bright);
-      border-bottom-color: var(--hz-accent-bright);
     }
   }
 }

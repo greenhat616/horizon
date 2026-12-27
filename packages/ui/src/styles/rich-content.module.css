@@ -1,0 +1,795 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+ * rich-content.module.css — Shared Markdown, table, blockquote, list, code
+ * card, terminal window, shell prompt, and Code Group primitives for
+ * `@horizon/ui`.
+ *
+ * Consumed by BOTH `<Prose>` (blog articles/pages) and Artalk comments
+ * (`.atk-content` & `.atk-editor-plug-preview`) so rich Markdown elements
+ * share one design system and one `--hz-*` token source of truth.
+ *
+ * Selectors use `:global(html) .richContent.richContent` so they cleanly beat
+ * third-party runtime stylesheets injected later (such as Artalk.css) without
+ * needing `!important` or hardcoding third-party class names here.
+ * ───────────────────────────────────────────────────────────────────────────── */
+
+:global(html) .richContent.richContent {
+  /* ── Lists (restores padding-left after Tailwind Preflight) ─────────────── */
+  & ul,
+  & ol {
+    margin: 0.75em 0;
+    padding-left: 1.85em;
+  }
+
+  & ul {
+    list-style: disc;
+  }
+
+  & ol {
+    list-style: decimal;
+  }
+
+  & li {
+    margin: 0.25em 0;
+
+    & > p {
+      margin: 0.35em 0;
+
+      &:first-child {
+        margin-top: 0;
+      }
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+
+    & > ul,
+    & > ol {
+      margin: 0.25em 0;
+    }
+  }
+
+  /* ── Blockquotes (aligned teal tint + clean nested list spacing) ────────── */
+  & blockquote {
+    margin: 0.9em 0;
+    padding: 10px 18px;
+    border: none;
+    border-left: 3px solid var(--hz-quote-border);
+    border-radius: 0 5px 5px 0;
+    background: var(--hz-quote-bg);
+    color: var(--hz-quote-fg);
+
+    & > :first-child {
+      margin-top: 0;
+    }
+
+    & > :last-child {
+      margin-bottom: 0;
+    }
+
+    & p {
+      margin: 0.45em 0;
+    }
+
+    & ul,
+    & ol {
+      margin: 0.4em 0;
+      padding-left: 1.5em;
+    }
+
+    & a {
+      color: var(--hz-accent);
+
+      &:hover {
+        color: var(--hz-accent-hover);
+      }
+    }
+  }
+
+  /* ── Horizontal rules & inline images ───────────────────────────────────── */
+  & hr {
+    border: none;
+    border-top: 1px solid var(--hz-divider);
+    margin: 1.25em 0;
+  }
+
+  & img {
+    max-width: 100%;
+    border-radius: var(--hz-radius-card);
+  }
+
+  /* ── Inline code & plain fallback <pre> ─────────────────────────────────── */
+  & code {
+    color: var(--hz-inline-code-fg);
+    background: var(--hz-inline-code-bg);
+    padding: 0.14em 0.4em;
+    border-radius: 4px;
+    font-family: var(--hz-font-mono);
+    font-size: 0.88em;
+  }
+
+  & pre {
+    margin: 0.9em 0;
+    padding: 12px 14px;
+    border-radius: var(--hz-radius-code);
+    background: var(--hz-code-bg);
+    border: 1px solid var(--hz-code-border);
+    font-family: var(--hz-font-mono);
+    font-size: 13.5px;
+    line-height: 1.65;
+    overflow-x: auto;
+
+    & * {
+      background: none;
+      font-family: var(--hz-font-mono);
+    }
+
+    & code {
+      display: block;
+      padding: 0;
+      border-radius: 0;
+      background: transparent;
+      color: inherit;
+      font-size: inherit;
+    }
+  }
+
+  /* ── Rounded 8px tables (border-collapse: separate, zero double lines) ──── */
+  & :global(.hz-table-scroll) {
+    margin: 1em 0;
+    max-width: 100%;
+    overflow-x: auto;
+    border-radius: var(--hz-radius-table);
+  }
+
+  & table {
+    width: 100%;
+    margin: 1em 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid var(--hz-table-border);
+    border-radius: var(--hz-radius-table);
+    overflow: hidden;
+    background: var(--hz-table-bg);
+    font-size: 0.92em;
+    line-height: 1.55;
+    table-layout: auto;
+  }
+
+  & :global(.hz-table-scroll) > table {
+    margin: 0;
+    width: 100%;
+  }
+
+  & th,
+  & td {
+    padding: 8px 13px;
+    border: none;
+    border-right: 1px solid var(--hz-table-border);
+    border-bottom: 1px solid var(--hz-table-border);
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: break-word;
+  }
+
+  & th:last-child,
+  & td:last-child {
+    border-right: none;
+  }
+
+  & thead th {
+    background: var(--hz-table-head);
+    color: var(--hz-table-head-fg);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  & tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  & tbody tr:nth-child(even) td {
+    background: var(--hz-table-stripe);
+  }
+
+  & tbody tr:hover td {
+    background: var(--hz-table-hover);
+  }
+
+  /* ── Code Card family (bare, file card, terminal window) ────────────────── */
+  & :global(.code-card) {
+    position: relative;
+    margin: 1.15em 0;
+    border: 1px solid var(--hz-code-border);
+    border-radius: var(--hz-radius-code);
+    overflow: hidden;
+    background: var(--hz-code-bg);
+    box-shadow: var(--hz-code-shadow);
+    color: var(--hz-fg-body);
+  }
+
+  & :global(.code-card) > pre {
+    margin: 0;
+    padding: 13px 16px;
+    border: none;
+    border-radius: 0;
+    background-color: transparent !important;
+    overflow-x: auto;
+    font-size: 13.5px;
+    line-height: 1.65;
+  }
+
+  & :global(.code-card__bar) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 38px;
+    padding: 6px 12px;
+    font-family: var(--hz-font-mono);
+    font-size: 12px;
+    line-height: 1;
+    background: var(--hz-code-bar);
+    border-bottom: 1px solid var(--hz-code-border);
+  }
+
+  & :global(.code-card__title) {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--hz-code-title);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Terminal Traffic Light dots (pure decorative, pointer-events: none) */
+  & :global(.code-card__dots) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    pointer-events: none;
+    user-select: none;
+
+    & i {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+
+      &:nth-child(1) {
+        background: var(--hz-tl-red);
+      }
+
+      &:nth-child(2) {
+        background: var(--hz-tl-amber);
+      }
+
+      &:nth-child(3) {
+        background: var(--hz-tl-green);
+      }
+    }
+  }
+
+  & :global(.code-card__caption) {
+    font-family: var(--hz-font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    margin-left: 4px;
+    color: var(--hz-wt-tab-active-fg);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Single-slot in-place morph: language badge <-> SVG copy button */
+  & :global(.code-card__slot) {
+    margin-left: auto;
+    display: inline-grid;
+    grid-template-areas: "slot";
+    align-items: center;
+    justify-items: end;
+    flex-shrink: 0;
+    min-height: 28px;
+  }
+
+  & :global(.code-card__slot) > * {
+    grid-area: slot;
+  }
+
+  & :global(.code-card__lang) {
+    font-family: var(--hz-font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--hz-code-lang);
+    padding: 0 5px;
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+    transition:
+      opacity 0.15s ease,
+      transform 0.15s ease;
+  }
+
+  & :global(.code-card__copy) {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-width: 30px;
+    height: 28px;
+    padding: 0 7px;
+    border-radius: 7px;
+    border: 1px solid var(--hz-code-copy-border);
+    background: var(--hz-code-copy-bg);
+    color: var(--hz-code-copy-fg);
+    font-family: var(--hz-font-sans);
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    transition:
+      opacity 0.15s ease,
+      transform 0.15s ease,
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease;
+
+    &:hover {
+      background: var(--hz-code-copy-hover-bg);
+      border-color: var(--hz-code-copy-hover-border);
+      color: var(--hz-code-copy-hover-fg);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--hz-accent);
+      outline-offset: 1px;
+    }
+
+    & :global(.code-card__icon) {
+      display: block;
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      color: inherit;
+    }
+
+    & :global(.code-card__icon--done),
+    & :global(.code-card__copied-label) {
+      display: none;
+    }
+
+    &:global(.is-copied) {
+      padding: 0 9px;
+      color: var(--hz-code-copied-fg);
+      border-color: var(--hz-code-copied-border);
+      background: var(--hz-code-copied-bg);
+
+      & :global(.code-card__icon--copy) {
+        display: none;
+      }
+
+      & :global(.code-card__icon--done),
+      & :global(.code-card__copied-label) {
+        display: inline-block;
+      }
+    }
+  }
+
+  /* Bare untitled code card: no top bar, floating top-right slot */
+  & :global(.code-card--bare) {
+    & > :global(.code-card__slot) {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      z-index: 3;
+      margin-left: 0;
+    }
+
+    & > pre {
+      padding: 14px 16px;
+    }
+  }
+
+  /* Desktop (hover: hover) in-place morph: rest=lang, hover/focus/copied=icon */
+  @media (hover: hover) and (pointer: fine) {
+    & :global(.code-card__slot) > :global(.code-card__copy) {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.92);
+    }
+
+    & :global(.code-card):hover :global(.code-card__lang),
+    & :global(.code-card):focus-within :global(.code-card__lang),
+    &
+      :global(.code-card):has(:global(.code-card__copy.is-copied))
+      :global(.code-card__lang),
+    & :global(.rehype-code-group):hover :global(.code-card__lang),
+    & :global(.rehype-code-group):focus-within :global(.code-card__lang),
+    &
+      :global(.rehype-code-group):has(:global(.code-card__copy.is-copied))
+      :global(.code-card__lang) {
+      opacity: 0;
+      transform: translateY(-2px);
+    }
+
+    &
+      :global(.code-card):hover
+      :global(.code-card__slot)
+      > :global(.code-card__copy),
+    &
+      :global(.code-card):focus-within
+      :global(.code-card__slot)
+      > :global(.code-card__copy),
+    &
+      :global(.code-card):has(:global(.code-card__copy.is-copied))
+      :global(.code-card__slot)
+      > :global(.code-card__copy),
+    &
+      :global(.rehype-code-group):hover
+      :global(.code-card__slot)
+      > :global(.code-card__copy),
+    &
+      :global(.rehype-code-group):focus-within
+      :global(.code-card__slot)
+      > :global(.code-card__copy),
+    &
+      :global(.rehype-code-group):has(:global(.code-card__copy.is-copied))
+      :global(.code-card__slot)
+      > :global(.code-card__copy) {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+  }
+
+  /* Mobile / touch: hide redundant lang badge, persistent 34x32px icon + safe lane */
+  @media (hover: none), (max-width: 640px) {
+    & :global(.code-card__lang) {
+      display: none;
+    }
+
+    & :global(.code-card__slot) > :global(.code-card__copy) {
+      opacity: 0.88;
+      pointer-events: auto;
+      transform: none;
+      min-width: 34px;
+      height: 32px;
+    }
+
+    & :global(.code-card--bare) > :global(.code-card__slot) {
+      top: 7px;
+      right: 8px;
+    }
+
+    & :global(.code-card--bare) > pre {
+      padding-right: 52px;
+    }
+  }
+
+  /* ── Line numbers gutter (standard code cards) ──────────────────────────── */
+  & pre:global(.line-numbers) {
+    & code {
+      counter-reset: ln;
+    }
+
+    & :global(.line) {
+      counter-increment: ln;
+
+      &::before {
+        content: counter(ln);
+        display: inline-block;
+        width: 2.2em;
+        margin-right: 1.1em;
+        padding-right: 0.5em;
+        text-align: right;
+        color: var(--hz-code-gutter-fg);
+        border-right: 1px solid var(--hz-code-gutter-border);
+        user-select: none;
+        -webkit-user-select: none;
+      }
+    }
+  }
+
+  /* ── Non-copyable CSS ::before Shell prompts (terminal windows) ─────────── */
+  & pre:global(.shell-prompt) {
+    & :global(.line--cmd)::before {
+      content: attr(data-prompt);
+      display: inline-block;
+      min-width: 2.1em;
+      margin-right: 0.45em;
+      font-weight: 600;
+      color: var(--hz-code-prompt);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    & :global(.line--cont)::before {
+      content: "·";
+      display: inline-block;
+      min-width: 2.1em;
+      margin-right: 0.45em;
+      text-align: center;
+      color: var(--hz-code-cont);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    & :global(.line--comment)::before,
+    & :global(.line--out)::before {
+      content: "";
+      display: inline-block;
+      min-width: 2.1em;
+      margin-right: 0.45em;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    & :global(.line--out) {
+      color: var(--hz-code-out);
+      opacity: 0.68;
+    }
+  }
+
+  /* ── Code Group (rehype-code-group: File Tabs & Windows Terminal Tabs) ──── */
+  & :global(.rehype-code-group) {
+    position: relative;
+    display: block;
+    margin: 1.15em 0;
+    border: 1px solid var(--hz-code-border);
+    border-radius: var(--hz-radius-code);
+    overflow: hidden;
+    background: var(--hz-code-bg);
+    box-shadow: var(--hz-code-shadow);
+  }
+
+  & :global(.rcg-tab-container) {
+    display: flex;
+    align-items: stretch;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    min-height: 38px;
+    padding: 0 58px 0 8px;
+    background: var(--hz-code-bar);
+    border-bottom: 1px solid var(--hz-code-border);
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  & :global(.rcg-tab) {
+    appearance: none;
+    padding: 10px 13px 8px;
+    font-family: var(--hz-font-mono);
+    font-size: 12.5px;
+    line-height: 1;
+    color: var(--hz-code-title);
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition:
+      color 0.15s ease,
+      border-color 0.15s ease,
+      background-color 0.15s ease;
+
+    &:hover {
+      color: var(--hz-wt-tab-active-fg);
+    }
+
+    &:global(.active) {
+      color: var(--hz-wt-tab-active-fg);
+      border-bottom-color: var(--hz-wt-tab-active-fg);
+      font-weight: 600;
+    }
+  }
+
+  & :global(.rcg-block) {
+    display: none;
+
+    &:global(.active) {
+      display: block;
+    }
+
+    & :global(.code-card) {
+      position: static;
+      margin: 0;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    & :global(.code-card__dots),
+    & :global(.code-card__caption),
+    & :global(.code-card__title) {
+      display: none;
+    }
+
+    & :global(.code-card__bar) {
+      position: absolute;
+      top: 0;
+      right: 0;
+      z-index: 3;
+      min-height: 38px;
+      height: 38px;
+      padding: 0 10px 0 4px;
+      background: transparent;
+      border-bottom: none;
+    }
+
+    & :global(.code-card--bare) > :global(.code-card__slot) {
+      position: absolute;
+      top: 5px;
+      right: 10px;
+      z-index: 3;
+    }
+
+    & :global(.code-card--bare) > pre {
+      padding-right: 16px;
+    }
+
+    @media (hover: none), (max-width: 640px) {
+      & :global(.code-card--bare) > :global(.code-card__slot) {
+        top: 3px;
+        right: 8px;
+      }
+
+      & :global(.code-card--bare) > pre {
+        padding-right: 16px;
+      }
+    }
+  }
+
+  /* Windows Terminal bottom-connected tabs when active tab is a terminal */
+  & :global(.rehype-code-group:has(.rcg-block.active .code-card--terminal)) {
+    & :global(.rcg-tab-container) {
+      align-items: flex-end;
+      gap: 3px;
+      min-height: 40px;
+      padding: 6px 64px 0 12px;
+      background: var(--hz-wt-well);
+
+      &::before {
+        content: "";
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--hz-tl-red);
+        box-shadow:
+          16px 0 0 var(--hz-tl-amber),
+          32px 0 0 var(--hz-tl-green);
+        align-self: center;
+        margin: 0 40px 6px 0;
+        flex-shrink: 0;
+        pointer-events: none;
+      }
+    }
+
+    & :global(.rcg-tab) {
+      position: relative;
+      padding: 8px 12px;
+      border: 1px solid transparent;
+      border-bottom: none;
+      border-radius: 7px 7px 0 0;
+      font-size: 12px;
+
+      &:not(:global(.active)):hover {
+        background: var(--hz-wt-tab-hover);
+      }
+
+      &:global(.active) {
+        z-index: 2;
+        margin-bottom: -1px;
+        padding-bottom: 9px;
+        background: var(--hz-code-bg);
+        color: var(--hz-wt-tab-active-fg);
+        border-color: var(--hz-code-border);
+        border-bottom: none;
+        box-shadow: 0 -1px 0 var(--hz-wt-tab-active-accent) inset;
+      }
+    }
+
+    & :global(.rcg-block.active .code-card__bar) {
+      height: 40px;
+      min-height: 40px;
+    }
+  }
+}
+
+/* ── Compact variant (Artalk comments & markdown live preview) ─────────────── */
+:global(html) .richContent.compact {
+  & h1,
+  & h2,
+  & h3,
+  & h4,
+  & h5,
+  & h6 {
+    margin: 0.75em 0 0.4em;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--hz-fg);
+  }
+
+  & h1 {
+    font-size: 1.25em;
+  }
+
+  & h2 {
+    font-size: 1.15em;
+  }
+
+  & h3 {
+    font-size: 1.05em;
+  }
+
+  & h4,
+  & h5,
+  & h6 {
+    font-size: 1em;
+  }
+
+  & p {
+    margin: 0.55em 0;
+
+    &:first-child {
+      margin-top: 0;
+    }
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  & ul,
+  & ol {
+    margin: 0.55em 0;
+    padding-left: 1.55em;
+  }
+
+  & blockquote {
+    margin: 0.65em 0;
+    padding: 8px 14px;
+
+    & ul,
+    & ol {
+      padding-left: 1.45em;
+    }
+  }
+
+  & :global(.code-card),
+  & :global(.hz-table-scroll) {
+    margin: 0.7em 0;
+  }
+
+  & :global(.code-card) > pre {
+    padding: 10px 13px;
+    font-size: 13px;
+  }
+
+  & th,
+  & td {
+    padding: 6px 10px;
+  }
+}
+
+/* ── Dark mode dual-Shiki syntax token flip ────────────────────────────────── */
+:global(:is(html.night, html.dark)) .richContent.richContent {
+  & :global(.code-card) > pre {
+    color: var(--shiki-dark, var(--hz-fg)) !important;
+  }
+
+  & :global(.code-card) pre span[style*="--shiki-dark"] {
+    color: var(--shiki-dark) !important;
+  }
+}

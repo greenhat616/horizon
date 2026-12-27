@@ -9,6 +9,7 @@
 
 import type { HTMLAttributes } from "astro/types";
 import { cn } from "../lib/cn";
+import richStyles from "../styles/rich-content.module.css";
 import proseStyles from "../styles/prose.module.css";
 
 export interface Props extends HTMLAttributes<"div"> {
@@ -31,7 +32,7 @@ const {
     class="px-[30px] pt-[35px] pb-[30px] max-desktop:px-5 max-desktop:pt-5 max-desktop:pb-[30px]"
   >
     <div
-      class={cn(proseStyles.prose, className)}
+      class={cn(richStyles.richContent, proseStyles.prose, className)}
       data-viewer-scope={viewerScope ? "" : undefined}
       {...rest}
     >
@@ -40,7 +41,7 @@ const {
   </div>
 ) : (
   <div
-    class={cn(proseStyles.prose, className)}
+    class={cn(richStyles.richContent, proseStyles.prose, className)}
     data-viewer-scope={viewerScope ? "" : undefined}
     {...rest}
   >
