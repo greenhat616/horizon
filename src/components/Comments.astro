@@ -1,17 +1,13 @@
 ---
 /**
- * Comments.astro — Artalk comment widget mount point.
- * Mirrors diary's partials/comment.html (comment branch).
+ * Comments.astro — Artalk comment widget mount point & Shadcn `<Skeleton>` loading state.
  *
- * The actual Artalk CSS + JS are loaded lazily by src/scripts/comments.ts
- * (IntersectionObserver + click fallback). This component only provides
- * the mount point that comments.ts looks for via [data-comments].
- *
- * Layout layer is responsible for calling initComments() after DOM ready.
- *
- * Props
- *   disabled — render a "comments disabled" notice instead (optional)
+ * Imports `@horizon/ui/artalk-theme.module.css` so Artalk runtime DOM styles
+ * are bundled only on pages that render comments.
  */
+
+import "@horizon/ui/artalk-theme.module.css";
+import Skeleton from "@horizon/ui/components/Skeleton.astro";
 
 interface Props {
   disabled?: boolean;
@@ -20,26 +16,37 @@ interface Props {
 const { disabled = false } = Astro.props;
 ---
 
-<div class="post-comment-wrapper">
+<div
+  class="mt-2 border-t border-divider px-[35px] py-5 max-desktop:px-5 [&_iframe]:overflow-hidden!"
+>
   {disabled ? (
-    <p style="opacity: 0.6; text-align: center">
+    <p class="text-center opacity-60">
       <small>评论已关闭</small>
     </p>
   ) : (
     <div id="artalk" data-comments>
       <div
-        class="artalk-skeleton"
+        class="flex min-h-[220px] flex-col gap-3 rounded-[var(--hz-radius)] border border-border bg-[var(--hz-surface-subtle)] px-4 py-3.5"
         data-comments-skeleton
         aria-busy="true"
         aria-live="polite"
       >
-        <div class="artalk-skeleton__bar" />
-        <div class="artalk-skeleton__body" />
-        <div class="artalk-skeleton__foot">
-          <span class="artalk-skeleton__status" data-comments-status>
+        <Skeleton class="h-3.5 w-[48%]" />
+        <Skeleton class="min-h-[92px] flex-1 bg-brand/5 dark:bg-white/6" />
+        <div
+          class="flex items-center justify-between gap-3 pt-1"
+          data-comments-foot
+        >
+          <span
+            class="text-[13px] leading-[1.5] text-[#63737c] dark:text-[#8f98a0]"
+            data-comments-status
+          >
             评论区加载中…
           </span>
-          <span class="artalk-skeleton__btn" />
+          <Skeleton
+            class="h-[30px] w-[84px] rounded-[var(--hz-radius)] bg-brand/12 dark:bg-[#58b4d8]/18"
+            data-comments-placeholder-btn
+          />
         </div>
       </div>
     </div>

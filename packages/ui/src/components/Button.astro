@@ -1,0 +1,38 @@
+---
+/**
+ * @horizon/ui · Button.astro — Shadcn-style polymorphic button/link primitive.
+ */
+
+import type { VariantProps } from "class-variance-authority";
+import type { HTMLAttributes } from "astro/types";
+import { cn } from "../lib/cn";
+import { buttonVariants } from "../lib/variants";
+
+export interface Props
+  extends HTMLAttributes<"button">, VariantProps<typeof buttonVariants> {
+  href?: string;
+  target?: string;
+  rel?: string;
+  type?: "button" | "submit" | "reset";
+}
+
+const {
+  variant,
+  href,
+  type = "button",
+  class: className,
+  ...rest
+} = Astro.props;
+
+const classes = cn(buttonVariants({ variant }), className);
+---
+
+{href !== undefined ? (
+  <a href={href} class={classes} {...rest}>
+    <slot />
+  </a>
+) : (
+  <button type={type} class={classes} {...rest}>
+    <slot />
+  </button>
+)}

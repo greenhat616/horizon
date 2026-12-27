@@ -1,19 +1,10 @@
 ---
 /**
- * PostCard.astro — List item card for the home/taxonomy pages.
- * Mirrors diary's layouts/index.html post-item structure.
+ * PostCard.astro — List item card for home and taxonomy feeds.
  *
- * Props
- *   href         — URL to the post
- *   title        — post title
- *   summary      — excerpt or description text
- *   featuredImage — URL string (remote CDN or relative)
- *   date         — publish date
- *   categories   — array of category strings
- *   tags         — array of tag strings
- *   readingSeconds — reading time in seconds (optional)
- *   draft        — show draft badge (optional)
+ * Pure Tailwind CSS + `@horizon/ui` primitives; zero legacy SCSS or `<style>` block.
  */
+
 import PostMeta from "./PostMeta.astro";
 import DraftBadge from "./DraftBadge.astro";
 
@@ -52,40 +43,50 @@ const {
 } = Astro.props;
 ---
 
-<a href={href} class="a-block">
-  <div class="post-item-wrapper">
-    <div class="post-item post-item-no-divider">
-      <div class="post-item-info-wrapper">
-        <div class="post-item-title">{title}</div>
-        {summary && <div class="post-item-summary">{summary}</div>}
-        <PostMeta
-          date={date}
-          categories={categories}
-          tags={tags}
-          readingSeconds={readingSeconds}
-          draft={draft}
-          variant="item"
-          {...metaOptions}
-        />
+<a
+  href={href}
+  class="group/card block cursor-pointer no-underline hover:bg-black/3 hover:no-underline dark:hover:bg-white/3 max-desktop:mb-[15px] max-desktop:bg-surface max-desktop:shadow-[0_0_8px_rgba(0,0,0,0.1)]"
+>
+  <div
+    class="mr-[28px] ml-[35px] flex flex-row items-center border-b border-divider py-[30px] group-last/card:border-b-0 max-desktop:m-0 max-desktop:flex-col-reverse max-desktop:border-b-0 max-desktop:p-0"
+  >
+    <div
+      class="min-w-0 flex-1 max-desktop:w-full max-desktop:bg-surface max-desktop:px-5 max-desktop:py-[15px]"
+    >
+      <div
+        class="mb-[10px] text-[30px] leading-[1.5em] font-semibold not-italic text-foreground group-hover/card:text-accent-hover group-hover/card:underline group-hover/card:[text-underline-position:under] max-desktop:mb-[5px] max-desktop:text-[22px] max-desktop:group-hover/card:no-underline"
+      >
+        {title}
       </div>
-
-      {featuredImage && <div class="post-item-image-wrapper">
-        <div class="post-item-image">
-          <div
-            class="post-item-image-inner"
-            style={`background-image: url('${featuredImage}')`}
-          />
-          {draft && <DraftBadge />}
-        </div>
+      {summary && <div
+        class="mb-[10px] text-[16px] leading-[1.5em] text-foreground group-hover/card:text-accent-hover max-desktop:mb-[5px]"
+      >
+        {summary}
       </div>}
+      <PostMeta
+        date={date}
+        categories={categories}
+        tags={tags}
+        readingSeconds={readingSeconds}
+        draft={draft}
+        variant="item"
+        class="group-hover/card:text-accent-hover"
+        {...metaOptions}
+      />
     </div>
+
+    {featuredImage && <div
+      class="ml-5 shrink-0 max-desktop:ml-0 max-desktop:w-full"
+    >
+      <div
+        class="relative aspect-video w-[230px] overflow-hidden rounded-[5px] max-desktop:w-full max-desktop:rounded-none dark:brightness-80"
+      >
+        <div
+          class="h-full w-full bg-cover bg-center bg-no-repeat transition-transform duration-300 ease-linear group-hover/card:scale-130"
+          style={`background-image: url('${featuredImage}')`}
+        />
+        {draft && <DraftBadge />}
+      </div>
+    </div>}
   </div>
 </a>
-
-<style>
-  /* journal.scss's .post-item-image has overflow:hidden but no positioning
-     context; supply one so DraftBadge can anchor to its top-right corner. */
-  .post-item-image {
-    position: relative;
-  }
-</style>

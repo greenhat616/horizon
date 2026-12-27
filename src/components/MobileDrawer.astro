@@ -1,31 +1,18 @@
 ---
 /**
- * MobileDrawer.astro — Mobile slide-in navigation drawer.
+ * MobileDrawer.astro — Mobile slide-in navigation drawer (≤ 1020px).
  *
- * Replicates the .single-column-drawer-container portion of
- * themes/diary/layouts/partials/mobile-header.html.
- *
- * DOM contracts (required by src/scripts/nav.ts):
- *   [data-drawer]  — the drawer element; nav.ts toggles .is-open on this
- *
- * The drawer backdrop click-to-close is handled by nav.ts's initDrawer().
- * Class names match journal.scss (same contract as the original Vue theme):
- *   .single-column-drawer-container  (+ .single-column-drawer-container-active when open)
- *   .single-column-drawer-mask       — added to the backdrop ONLY while open
- *                                       (the class itself makes the mask visible;
- *                                        journal.scss forces display:block!important)
- *   .drawer-content → .drawer-menu → .drawer-menu-item (+ .active)
- *
- * Nav items come from the single site config (site.config.ts), pre-sorted by
- * weight — same list as the desktop SidebarNav.
+ * DOM contracts consumed by `src/scripts/nav.ts`:
+ *   [data-drawer]      — nav.ts toggles `data-open="true"` to slide in
+ *   [data-drawer-mask] — nav.ts toggles `data-open="true"` to reveal backdrop
  */
 
+import NavItem from "@horizon/ui/components/NavItem.astro";
 import site from "../../site.config";
 
 const { nav: NAV_ITEMS } = site;
 
 interface Props {
-  /** Current page pathname — used to highlight the active nav item. */
   pathname?: string;
 }
 
@@ -37,33 +24,30 @@ function isActive(itemUrl: string): boolean {
 }
 ---
 
-{/* Slide-in drawer — nav.ts toggles .is-open */}
 <div
   data-drawer
   id="drawer"
-  class="single-column-drawer-container"
+  class="fixed top-0 -left-[260px] z-[1800] hidden h-screen w-[260px] transition-all duration-300 ease-in-out data-[open=true]:left-0 data-[open=true]:shadow-[0_0_8px_rgba(0,0,0,0.2)] max-desktop:block"
   aria-hidden="true"
 >
-  <div class="drawer-content">
-    <div class="drawer-menu">
-      {NAV_ITEMS.map((item) => <a
-        class:list={[
-          "a-block",
-          "drawer-menu-item",
-          isActive(item.url) ? "active" : "false",
-        ]}
+  <div class="flex h-full w-full bg-surface pt-[50px] pb-20">
+    <nav class="flex flex-1 flex-col justify-center" aria-label="移动端导航">
+      {NAV_ITEMS.map((item) => <NavItem
+        variant="drawer"
         href={item.url}
+        active={isActive(item.url)}
         target={item.url.startsWith("http") ? "_blank" : undefined}
         rel={item.url.startsWith("http") ? "noopener noreferrer" : undefined}
       >
         {item.name}
-      </a>)}
-      {/* ToC slot — PostLayout fills this via a portal or separate component */}
-    </div>
+      </NavItem>)}
+    </nav>
   </div>
 </div>
 
-{/* Backdrop — nav.ts adds .single-column-drawer-mask while the drawer is open
-    (the class makes it visible) and removes it on close / backdrop click.
-    Rendered class-less so it stays invisible by default. */}
-<div id="drawer-mask" data-drawer-mask aria-hidden="true"></div>
+<div
+  id="drawer-mask"
+  data-drawer-mask
+  class="fixed inset-0 z-[1600] hidden bg-black/80 transition-all duration-300 ease-in-out max-desktop:data-[open=true]:block"
+  aria-hidden="true"
+></div>

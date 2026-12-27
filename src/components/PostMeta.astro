@@ -1,27 +1,14 @@
 ---
 /**
- * PostMeta.astro — Post metadata row (date, categories, reading time).
- * Mirrors diary's partials/post-item-meta.html and the .post-meta block
- * inside single.html.
+ * PostMeta.astro — Post metadata row (date, categories, tags, reading time, draft badge).
  *
- * Every part except the date is optional and toggleable, so the list card can
- * show only "date · reading time" (matching i.a632079.me) while the article
- * header keeps the full row. The date is always rendered.
- *
- * Props
- *   date            — publish date (required, always shown)
- *   categories      — array of category strings
- *   tags            — array of tag strings
- *   readingSeconds  — reading time in seconds (from remark-reading-time-cjk),
- *                     rendered as Hugo's "min s" string
- *   draft           — show draft badge when true
- *   variant         — 'item' (list card) | 'post' (article header, default)
- *   showCategories  — render categories (default: post only)
- *   showTags        — render tags (default: post only)
- *   showReadingTime — render reading time (default: true)
- *   dateStyle       — 'cn' (2026年6月20日) | 'dash' (2026-06-20)
- *                     (default: 'dash' for item, 'cn' for post)
+ * Built with `@horizon/ui` Icon (`variant="meta"`) and Badge (`variant="draftInline"`).
+ * Zero `<style>` block or SCSS mixin dependency.
  */
+
+import Badge from "@horizon/ui/components/Badge.astro";
+import Icon from "@horizon/ui/components/Icon.astro";
+import { cn } from "@horizon/ui/cn";
 import { formatDate, formatDateDash } from "../lib/dates";
 import { formatReadingTime } from "../lib/reading-time";
 import { urlizeTerm } from "../lib/taxonomy";
@@ -33,10 +20,13 @@ interface Props {
   readingSeconds?: number;
   draft?: boolean;
   variant?: "item" | "post";
+  /** True when rendered on top of a featured-image hero overlay (white text). */
+  onHero?: boolean;
   showCategories?: boolean;
   showTags?: boolean;
   showReadingTime?: boolean;
   dateStyle?: "cn" | "dash";
+  class?: string;
 }
 
 const {
@@ -46,22 +36,29 @@ const {
   readingSeconds,
   draft = false,
   variant = "post",
+  onHero = false,
   showCategories = variant === "post",
   showTags = variant === "post",
   showReadingTime = true,
   dateStyle = variant === "item" ? "dash" : "cn",
+  class: className,
 } = Astro.props;
 
 const formattedDate =
   dateStyle === "dash" ? formatDateDash(date) : formatDate(date);
-const cssClass = variant === "item" ? "post-item-meta" : "post-meta";
-
-// Reading time rendered exactly as the Hugo diary theme: "24 min 30 s".
 const readingTimeText =
   readingSeconds != null ? formatReadingTime(readingSeconds) : "";
 ---
 
-<div class={cssClass}>
+<div
+  class={cn(
+    "m-0 text-[16px] leading-[1.7] font-normal max-desktop:text-[14px]",
+    onHero
+      ? "text-white [&_a]:text-white [&_a]:no-underline [&_a]:hover:text-white [&_a]:hover:underline"
+      : "text-foreground [&_a]:text-accent [&_a]:no-underline [&_a]:hover:text-accent-hover [&_a]:hover:underline",
+    className,
+  )}
+>
   <time itemprop="datePublished" datetime={date.toISOString()}>
     {formattedDate}
   </time>
@@ -69,7 +66,7 @@ const readingTimeText =
   {showCategories && categories.length > 0 && (
     <>
       &emsp;
-      <i class="material-icons">folder</i>
+      <Icon name="folder" variant="meta" />
       {categories.map((cat) => <a href={`/categories/${urlizeTerm(cat)}/`}
         >{cat}</a
       >)}
@@ -79,7 +76,7 @@ const readingTimeText =
   {showTags && tags.length > 0 && (
     <>
       &emsp;
-      <i class="material-icons">label</i>
+      <Icon name="label" variant="meta" />
       {tags.map((tag, i) => (
         <>
           <a href={`/tags/${urlizeTerm(tag)}/`}>{tag}</a>
@@ -92,7 +89,7 @@ const readingTimeText =
   {showReadingTime && readingSeconds != null && (
     <>
       &emsp;
-      <i class="material-icons">schedule</i>
+      <Icon name="schedule" variant="meta" />
       {readingTimeText}
     </>
   )}
@@ -100,29 +97,7 @@ const readingTimeText =
   {draft && (
     <>
       &emsp;
-      <span class="draft-label">草稿</span>
+      <Badge variant="draftInline">草稿</Badge>
     </>
   )}
 </div>
-
-<style>
-  /* Inline amber pill — visually consistent with DraftBadge. Used as the
-     fallback draft indicator on cards/headers with no featured image to
-     anchor the corner badge to. */
-  .draft-label {
-    display: inline-block;
-    padding: 0 8px;
-    border-radius: 999px;
-    font-size: 12px;
-    line-height: 1.7;
-    font-weight: 600;
-    color: #fff;
-    background: rgba(217, 119, 6, 0.92); /* amber-600 */
-    vertical-align: middle;
-  }
-
-  :global(html.night) .draft-label {
-    background: rgba(245, 158, 11, 0.92); /* amber-500 */
-    color: #1a1a1a;
-  }
-</style>

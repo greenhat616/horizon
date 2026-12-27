@@ -3,18 +3,11 @@
  * Zero runtime npm deps. Artalk CSS+JS are injected from CDN with SRI only
  * when the comment container enters the viewport (or is clicked).
  *
- * CDN URLs + SRI sourced from src/lib/cdn.ts (zstatic primary, cdnjs fallback).
- * Assets are NOT loaded on page load — they are injected only when the
- * #artalk container scrolls into view (IntersectionObserver, 200 px margin)
- * or is clicked.
- *
- * Expected DOM:
- *   <div id="artalk" data-comments>…skeleton…</div>
- *
- * Exports:
- *   initComments()  — call once on DOMContentLoaded
+ * Uses type-safe CSS Module class exports from `@horizon/ui/artalk-theme.module.css`
+ * for dynamically created UI controls (retry button).
  */
 
+import artalkStyles from "@horizon/ui/artalk-theme.module.css";
 import { CDN, type CdnResource } from "../lib/cdn";
 import { ARTALK_SERVER } from "../lib/site";
 import site from "../../site.config";
@@ -22,7 +15,6 @@ import site from "../../site.config";
 const ARTALK_SITE = site.artalkSite;
 const CSS_LOAD_TIMEOUT_MS = 3000;
 
-// Resolve CDN entries at module load time (build-time constants via cdn.ts).
 const ARTALK_CSS = CDN["artalk-css"];
 const ARTALK_JS = CDN["artalk-js"];
 
@@ -66,7 +58,6 @@ function injectCSS(res: CdnResource): Promise<void> {
       resolve();
     };
 
-    // Guard against slow or blocked stylesheets stalling widget init forever.
     const timer = window.setTimeout(finish, CSS_LOAD_TIMEOUT_MS);
 
     const link = document.createElement("link");
@@ -133,14 +124,15 @@ function showLoadError(container: HTMLElement, onRetry: () => void): void {
     status.textContent = "评论区加载失败，请检查网络后重试。";
   }
 
-  const foot = skeleton.querySelector<HTMLElement>(".artalk-skeleton__foot");
+  const foot = skeleton.querySelector<HTMLElement>("[data-comments-foot]");
   if (!foot) return;
 
-  foot.querySelector(".artalk-skeleton__btn")?.remove();
-  if (!foot.querySelector(".artalk-skeleton__retry")) {
+  foot.querySelector("[data-comments-placeholder-btn]")?.remove();
+  if (!foot.querySelector("[data-comments-retry]")) {
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "artalk-skeleton__retry";
+    btn.className = artalkStyles.retryBtn;
+    btn.setAttribute("data-comments-retry", "");
     btn.textContent = "点击重试";
     btn.addEventListener("click", (event) => {
       event.stopPropagation();
@@ -156,8 +148,6 @@ function showLoadError(container: HTMLElement, onRetry: () => void): void {
 // ─── Artalk init ─────────────────────────────────────────────────────────────
 
 async function loadArtalk(container: HTMLElement): Promise<void> {
-  // Fetch CSS and JS in parallel; wait for both so the widget never mounts
-  // unstyled DOM before Artalk.css arrives.
   await Promise.all([injectCSS(ARTALK_CSS), injectJS(ARTALK_JS)]);
 
   const Artalk = window.Artalk;
@@ -167,29 +157,20 @@ async function loadArtalk(container: HTMLElement): Promise<void> {
 
   const artalk = Artalk.init({
     el: container,
-    // Invariant: pageKey MUST equal location.pathname. Historical comments were
-    // imported with path-style page keys (url_resolver:false) — never derive
-    // this from canonical / Astro.url / a normalised URL. trailingSlash:'always'
-    // means the path carries a trailing slash, matching the imported data.
+    // Invariant: pageKey MUST equal location.pathname.
     pageKey: location.pathname,
     pageTitle: document.title,
     server: ARTALK_SERVER,
     site: ARTALK_SITE || undefined,
-    // Lock UI copy to zh-CN so initial paint and network errors never flash English.
-    // Gravatar mirror is intentionally left to backend Artalk config (useBackendConf).
     locale: "zh-CN",
     placeholder: "写下你的想法，支持 Markdown 语法…",
     noComment: "暂无评论，欢迎留下你的想法",
     flatMode: "auto",
-    // Boolean, not 'auto': dark mode follows html.night, not prefers-color-scheme.
     darkMode: isNight(),
-    // Show each commenter's OS + browser, parsed from the backend-stored User-Agent.
     uaBadge: true,
     imgUpload: false,
   });
 
-  // Keep the widget in sync with runtime theme toggles (theme.ts flips
-  // html.night). Zero coupling — we only observe the class attribute.
   new MutationObserver(() => artalk.setDarkMode(isNight())).observe(
     document.documentElement,
     {
@@ -201,11 +182,6 @@ async function loadArtalk(container: HTMLElement): Promise<void> {
 
 // ─── public API ──────────────────────────────────────────────────────────────
 
-/**
- * Observe the comment container with IntersectionObserver. Artalk assets are
- * fetched only when the element scrolls into view or is clicked.
- * Call once on DOMContentLoaded.
- */
 export function initComments(): void {
   const container = document.querySelector<HTMLElement>("[data-comments]");
   if (!container) return;
@@ -227,10 +203,8 @@ export function initComments(): void {
       });
   };
 
-  // click fallback
   container.addEventListener("click", load);
 
-  // IntersectionObserver — trigger 200 px before viewport edge
   if ("IntersectionObserver" in window) {
     const io = new IntersectionObserver(
       (entries) => {
@@ -243,7 +217,6 @@ export function initComments(): void {
     );
     io.observe(container);
   } else {
-    // No IO support — load immediately
     load();
   }
 }

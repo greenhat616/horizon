@@ -2,27 +2,11 @@
 /**
  * ListLayout.astro — Post list page layout (home, taxonomy, archive).
  *
- * Wraps BaseLayout and renders the diary index.html structure:
- *   .post-list-container.post-list-container-no-background
- *     PostCard  × N
- *
- * Pagination state is forwarded to BaseLayout, which routes it to ExtraBar
- * (desktop) and Footer (mobile) for the actual paginator controls. The mobile
- * paginator deliberately lives in Footer — OUTSIDE .stream-container — so it
- * is not a following sibling of .post-list-container (which would make the
- * list's last card render a stray divider; see journal.scss).
- *
- * Props:
- *   title       — page <title> (optional; defaults to site title on home)
- *   description — meta description
- *   isHome      — true on the home page (title = siteTitle only)
- *   posts       — array of post card data to render
- *   page        — current page number (1-based)
- *   totalPages  — total number of pages
- *   prevUrl     — href for previous page (undefined on first page)
- *   nextUrl     — href for next page (undefined on last page)
+ * Wraps BaseLayout and renders the post feed inside `@horizon/ui`'s `<Surface variant="feed">`.
+ * Pagination state is forwarded to BaseLayout (ExtraBar on desktop, Footer on mobile).
  */
 
+import Surface from "@horizon/ui/components/Surface.astro";
 import BaseLayout from "./BaseLayout.astro";
 import PostCard, { type MetaOptions } from "../components/PostCard.astro";
 
@@ -47,11 +31,6 @@ interface Props {
   totalPages?: number;
   prevUrl?: string;
   nextUrl?: string;
-  /**
-   * Override the per-card meta row. Defaults (set in PostMeta) already give the
-   * list the desired "date · reading time" look with tags/categories hidden;
-   * pass overrides to, e.g., re-enable tags on a specific list page.
-   */
   metaOptions?: MetaOptions;
 }
 
@@ -77,7 +56,7 @@ const {
   prevUrl={prevUrl}
   nextUrl={nextUrl}
 >
-  <div class="post-list-container post-list-container-no-background">
+  <Surface variant="feed">
     {posts.map((post) => (
       <PostCard
         href={post.href}
@@ -92,5 +71,5 @@ const {
         metaOptions={metaOptions}
       />
     ))}
-  </div>
+  </Surface>
 </BaseLayout>

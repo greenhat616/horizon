@@ -1,19 +1,9 @@
 ---
 /**
  * FriendsGrid.astro — Friends page card grid.
- * Mirrors diary's shortcodes/friends-list.html.
  *
- * Avatar resolution priority (same as friends-list.html):
- *   qq    → qq2.qlogo.cn headimg_dl
- *   hash  → cravatar.cn/avatar/:hash
- *   email → cravatar.cn/avatar/:md5(email)  (real MD5 via Node crypto)
- *   icon  → direct URL
- *
- * Cards are rendered as <a> links opening the friend's site in a new tab.
- * Images are lazy-loaded with a placeholder fallback.
- *
- * Props
- *   friends — array of Friend objects from page frontmatter
+ * Pure Tailwind CSS with zero `!important` cascade overrides (global unlayered
+ * SCSS has been replaced by `@horizon/ui`'s layered tokens & scoped Prose).
  */
 
 import { createHash } from "node:crypto";
@@ -38,7 +28,6 @@ const DEFAULT_AVATAR =
   "https://static.a632079.me/assets/images/default_icon.png";
 const GRAVATAR_HOST = "gravatar.loli.net";
 
-/** MD5 hex digest — matches Go template md5 and Gravatar/Cravatar convention. */
 function md5(str: string): string {
   return createHash("md5").update(str.trim().toLowerCase()).digest("hex");
 }
@@ -57,25 +46,18 @@ function resolveAvatar(f: Friend): string {
   return DEFAULT_AVATAR;
 }
 
-/**
- * Validate that href is an absolute http/https URL.
- * Returns href if valid, undefined otherwise (card is skipped).
- */
 function validateHref(href: string): string | undefined {
   if (href.startsWith("https://") || href.startsWith("http://")) return href;
   return undefined;
 }
 
-// Shuffle at build time (mirrors Hugo's `shuffle`)
 const shuffled = [...friends].sort(() => Math.random() - 0.5);
 ---
 
-{/* Two-up on large screens (mirrors Bootstrap col-lg-6); single column below.
-    Tailwind utilities replace the dropped Bootstrap card/grid chrome. */}
-<div class="friendship mt-6 grid grid-cols-1 gap-x-5 gap-y-3 lg:grid-cols-2">
+<div class="mt-6 grid grid-cols-1 gap-x-5 gap-y-3 lg:grid-cols-2">
   {shuffled.map((friend) => {
     const href = validateHref(friend.href);
-    if (!href) return null; // skip cards with invalid/missing href
+    if (!href) return null;
 
     const avatar = resolveAvatar(friend);
     return <a
@@ -83,7 +65,7 @@ const shuffled = [...friends].sort(() => Math.random() - 0.5);
       target="_blank"
       rel="noopener noreferrer"
       title={friend.name}
-      class="group flex items-center gap-3 rounded-xl border border-black/6 bg-white p-3 no-underline transition-all duration-300 hover:-translate-y-0.5 hover:bg-[rgba(1,80,111,0.05)] hover:shadow-md dark:border-white/6 dark:bg-[#2d2d2d] dark:hover:bg-[#333333]"
+      class="group flex items-center gap-3 rounded-xl border border-black/6 bg-white p-3 no-underline transition-all duration-300 hover:-translate-y-0.5 hover:bg-brand/5 hover:no-underline hover:shadow-md dark:border-white/6 dark:bg-[#2d2d2d] dark:hover:bg-[#333333]"
     >
       <img
         loading="lazy"
@@ -92,16 +74,16 @@ const shuffled = [...friends].sort(() => Math.random() - 0.5);
         data-placeholder={DEFAULT_AVATAR}
         alt={friend.name}
         onerror={`this.src=this.dataset.placeholder`}
-        class="lazyload h-16 w-16 shrink-0 rounded-full! border border-gray-200 object-cover transition-transform duration-500 group-hover:rotate-360 dark:border-white/10"
+        class="lazyload h-16 w-16 shrink-0 rounded-full border border-gray-200 object-cover transition-transform duration-500 group-hover:rotate-360 dark:border-white/10"
       />
       <div class="flex min-w-0 flex-col justify-center">
         <span
-          class="truncate text-[0.95rem] leading-snug font-semibold text-[#01313f]! group-hover:text-[#012e3f]! dark:text-neutral-100! dark:group-hover:text-[#7ec0db]!"
+          class="truncate text-[0.95rem] leading-snug font-semibold text-[#01313f] group-hover:text-[#012e3f] dark:text-neutral-100 dark:group-hover:text-brand-sky-soft"
         >
           {friend.name}
         </span>
         {friend.desc && <span
-          class="truncate text-xs leading-snug text-black/55! dark:text-white/50!"
+          class="truncate text-xs leading-snug text-black/55 dark:text-white/50"
         >
           {friend.desc}
         </span>}
@@ -111,7 +93,6 @@ const shuffled = [...friends].sort(() => Math.random() - 0.5);
 </div>
 
 <script>
-  // Native lazy-load for [data-src] images (replaces lazyload lib dependency)
   document.addEventListener("DOMContentLoaded", () => {
     const imgs = document.querySelectorAll<HTMLImageElement>(
       "img.lazyload[data-src]",

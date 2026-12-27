@@ -1,0 +1,16 @@
+---
+/**
+ * @horizon/ui · Skeleton.astro — Shadcn-style loading placeholder block.
+ *
+ * Replaces `.artalk-skeleton*` rules previously duplicated in artalk-theme.scss.
+ */
+
+import type { HTMLAttributes } from "astro/types";
+import { cn } from "../lib/cn";
+
+export type Props = HTMLAttributes<"div">;
+
+const { class: className, ...rest } = Astro.props;
+---
+
+<div class={cn("rounded bg-brand/8 dark:bg-white/10", className)} {...rest} />

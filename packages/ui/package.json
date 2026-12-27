@@ -1,0 +1,31 @@
+{
+  "name": "@horizon/ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./cn": "./src/lib/cn.ts",
+    "./variants": "./src/lib/variants.ts",
+    "./theme.css": "./src/styles/theme.css",
+    "./prose.module.css": "./src/styles/prose.module.css",
+    "./artalk-theme.module.css": "./src/styles/artalk-theme.module.css",
+    "./components/Surface.astro": "./src/components/Surface.astro",
+    "./components/PageHeader.astro": "./src/components/PageHeader.astro",
+    "./components/Prose.astro": "./src/components/Prose.astro",
+    "./components/Button.astro": "./src/components/Button.astro",
+    "./components/Badge.astro": "./src/components/Badge.astro",
+    "./components/NavItem.astro": "./src/components/NavItem.astro",
+    "./components/Notice.astro": "./src/components/Notice.astro",
+    "./components/Skeleton.astro": "./src/components/Skeleton.astro",
+    "./components/Icon.astro": "./src/components/Icon.astro"
+  },
+  "dependencies": {
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^3.7.3"
+  },
+  "peerDependencies": {
+    "astro": ">=6.0.0",
+    "tailwindcss": ">=4.0.0"
+  }
+}

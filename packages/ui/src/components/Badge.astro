@@ -1,0 +1,28 @@
+---
+/**
+ * @horizon/ui · Badge.astro — Shadcn-style badge/pill primitive.
+ */
+
+import type { VariantProps } from "class-variance-authority";
+import type { HTMLAttributes } from "astro/types";
+import { cn } from "../lib/cn";
+import { badgeVariants } from "../lib/variants";
+
+export interface Props
+  extends HTMLAttributes<"span">, VariantProps<typeof badgeVariants> {
+  href?: string;
+}
+
+const { variant, href, class: className, ...rest } = Astro.props;
+const classes = cn(badgeVariants({ variant }), className);
+---
+
+{href ? (
+  <a href={href} class={classes} {...rest}>
+    <slot />
+  </a>
+) : (
+  <span class={classes} {...rest}>
+    <slot />
+  </span>
+)}

@@ -1,20 +1,17 @@
 /**
  * nav.ts — Scroll-driven nav transparency, mobile drawer, back-to-top.
- * Pure DOM, zero runtime deps. Replicates journal-module.js behaviour.
- *
- * Exports:
- *   initNav()  — call once on DOMContentLoaded
+ * Pure DOM, zero runtime deps. Uses semantic `data-*` state attributes
+ * consumed directly by Tailwind `data-[...]:` variants.
  *
  * Expected DOM:
- *   [data-nav]        — the top navigation bar element
- *   [data-page-head]  — the page hero / header element whose height drives the fade
- *   [data-drawer]     — mobile side-drawer element
- *   [data-drawer-toggle]  — button(s) that open/close the drawer
- *   [data-back-to-top]    — back-to-top button (shown when scrollY > 300)
+ *   [data-nav]           — mobile sticky <nav> (receives data-nav-opaque="true|false")
+ *   [data-page-head]     — page hero whose height drives nav fade
+ *   [data-drawer]        — mobile drawer (receives data-open="true|false")
+ *   [data-drawer-mask]   — mobile drawer backdrop (receives data-open="true|false")
+ *   [data-drawer-toggle] — hamburger button(s)
+ *   [data-back-to-top]   — back-to-top button
  */
 
-// ─── sgn: smooth step used in original journal-module.js ────────────────────
-// sgn(t, x) → 0 when x≤t, 1 when x≥1-t, linear ramp in between.
 function sgn(t: number, x: number): number {
   if (x <= t) return 0;
   if (x >= 1 - t) return 1;
@@ -22,7 +19,6 @@ function sgn(t: number, x: number): number {
   return k * (x - t);
 }
 
-// ─── debounce (minimal, matches original semantics) ─────────────────────────
 function debounce<T extends (...args: unknown[]) => void>(
   fn: T,
   wait: number,
@@ -34,7 +30,6 @@ function debounce<T extends (...args: unknown[]) => void>(
   } as T;
 }
 
-// ─── scroll top compat ───────────────────────────────────────────────────────
 function getScrollTop(): number {
   return (
     window.pageYOffset ??
@@ -45,7 +40,6 @@ function getScrollTop(): number {
   );
 }
 
-// ─── nav transparency ────────────────────────────────────────────────────────
 function initNavScroll(nav: HTMLElement, pageHead: HTMLElement): () => void {
   function update(): void {
     const scrollY = getScrollTop();
@@ -54,7 +48,6 @@ function initNavScroll(nav: HTMLElement, pageHead: HTMLElement): () => void {
     const ratio = headH - navH * 0.8 > 0 ? scrollY / (headH - navH * 0.8) : 1;
     const clamped = Math.min(1, Math.max(0, ratio));
     const opacity = sgn(0.0, clamped) >= 1 ? 1 : 0;
-    // opacity 0 → nav is transparent (original behaviour: class toggle)
     nav.setAttribute("data-nav-opaque", String(opacity === 1));
     nav.style.setProperty("--nav-opacity", String(opacity));
   }
@@ -64,7 +57,7 @@ function initNavScroll(nav: HTMLElement, pageHead: HTMLElement): () => void {
 
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onResize, { passive: true });
-  update(); // initial paint
+  update();
 
   return () => {
     window.removeEventListener("scroll", onScroll);
@@ -72,24 +65,17 @@ function initNavScroll(nav: HTMLElement, pageHead: HTMLElement): () => void {
   };
 }
 
-// ─── mobile drawer ───────────────────────────────────────────────────────────
-// Mirrors the original Vue theme: the drawer slides in via the
-// `single-column-drawer-container-active` class, and the backdrop is made
-// visible by adding `single-column-drawer-mask` (the class itself supplies
-// the fixed full-screen dark overlay in journal.scss). Both classes are
-// present only while the drawer is open.
-const DRAWER_OPEN_CLASS = "single-column-drawer-container-active";
-const MASK_VISIBLE_CLASS = "single-column-drawer-mask";
-
 function initDrawer(
   drawer: HTMLElement,
   toggleBtns: NodeListOf<HTMLElement>,
   mask: HTMLElement | null,
 ): void {
+  const isOpen = (): boolean => drawer.dataset["open"] === "true";
+
   function setOpen(opened: boolean): void {
-    drawer.classList.toggle(DRAWER_OPEN_CLASS, opened);
+    drawer.setAttribute("data-open", String(opened));
     drawer.setAttribute("aria-hidden", String(!opened));
-    mask?.classList.toggle(MASK_VISIBLE_CLASS, opened);
+    mask?.setAttribute("data-open", String(opened));
     mask?.setAttribute("aria-hidden", String(!opened));
     toggleBtns.forEach((btn) =>
       btn.setAttribute("aria-expanded", String(opened)),
@@ -98,31 +84,27 @@ function initDrawer(
 
   toggleBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
-      setOpen(!drawer.classList.contains(DRAWER_OPEN_CLASS));
+      setOpen(!isOpen());
     });
   });
 
-  // close on backdrop click
   mask?.addEventListener("click", () => setOpen(false));
 
-  // close after navigating via a drawer link
   drawer.querySelectorAll<HTMLAnchorElement>("a[href]").forEach((link) => {
     link.addEventListener("click", () => setOpen(false));
   });
 
-  // close on Escape
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && drawer.classList.contains(DRAWER_OPEN_CLASS)) {
+    if (e.key === "Escape" && isOpen()) {
       setOpen(false);
     }
   });
 }
 
-// ─── back-to-top ─────────────────────────────────────────────────────────────
 function initBackToTop(btn: HTMLElement): void {
   function syncVisibility(): void {
     const visible = getScrollTop() > 300;
-    btn.classList.toggle("is-visible", visible);
+    btn.setAttribute("data-visible", String(visible));
     btn.setAttribute("aria-hidden", String(!visible));
   }
 
@@ -134,20 +116,6 @@ function initBackToTop(btn: HTMLElement): void {
   });
   syncVisibility();
 }
-
-// ─── table striping (mirrors journal-module.js onMounted side-effect) ────────
-function initTables(): void {
-  document.querySelectorAll<HTMLTableElement>("table").forEach((el) => {
-    el.classList.add(
-      "table",
-      "table-striped",
-      "table-responsive",
-      "table-hover",
-    );
-  });
-}
-
-// ─── public API ──────────────────────────────────────────────────────────────
 
 /** Wire up all navigation behaviours. Call once after DOMContentLoaded. */
 export function initNav(): void {
@@ -163,5 +131,4 @@ export function initNav(): void {
   if (nav && pageHead) initNavScroll(nav, pageHead);
   if (drawer && toggleBtns.length) initDrawer(drawer, toggleBtns, drawerMask);
   if (backToTop) initBackToTop(backToTop);
-  initTables();
 }

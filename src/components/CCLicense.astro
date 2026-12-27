@@ -1,17 +1,14 @@
 ---
 /**
  * CCLicense.astro — Creative Commons license block.
- * Mirrors diary's partials/copyright.html and the .post-cc block in single.html.
  *
- * The CC watermark background image is referenced from `/images/cc.svg`
- * (public/images/cc.svg — must be present in the Astro public/ directory).
- * See journal.scss .post-cc::after for the mask-image rule.
- *
- * Props
- *   title     — post title
- *   siteTitle — site name (optional, appended as "title - siteTitle")
- *   url       — canonical URL of the article
+ * Layout, spacing, and typography use Tailwind utilities; only the rotated
+ * `/images/cc.svg` CSS mask pseudo-element lives in `CCLicense.module.css`
+ * (typed via `CCLicense.module.css.d.ts`).
  */
+
+import { cn } from "@horizon/ui/cn";
+import styles from "./CCLicense.module.css";
 
 interface Props {
   title: string;
@@ -25,7 +22,13 @@ const displayTitle =
   siteTitle && title !== siteTitle ? `${title} - ${siteTitle}` : title;
 ---
 
-<div class="post-cc">
+<div
+  data-cc-license
+  class={cn(
+    styles.watermark,
+    "relative z-0 -mx-[30px] mt-[40.8px] overflow-hidden bg-brand/5 px-[30px] pt-[35px] pb-[30px] text-accent-hover [&_p]:mb-0 dark:text-brand-bright dark:[&_a]:text-brand-bright max-desktop:-mx-5 max-desktop:px-5 max-desktop:pt-5 max-desktop:pb-[30px]",
+  )}
+>
   <p>文章标题：{displayTitle}</p>
   <p>文章地址：<a href={url} target="_blank" rel="noopener">{url}</a></p>
   <p>

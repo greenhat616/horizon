@@ -25,6 +25,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Check CSS Module types
+        run: pnpm css:types:check
+
       - name: Check formatting (Prettier)
         run: pnpm fmt:check
 

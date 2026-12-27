@@ -1,33 +1,10 @@
 ---
 /**
  * OutdatedNotice.astro — Build-time + runtime outdated article warning.
- *
- * Composes <Notice type="info"> so all notice styling lives in ONE place
- * (Notice.astro's scoped <style>). This component only supplies the outdated-
- * specific data-* contract, the conditional `hidden`, and the body copy.
- *
- * Design (plan.md §3f / analysis.md §OutdatedNotice 双计算设计):
- *
- *   Build time:
- *     staleAfter = lastmod + 6 months   (via lib/outdated.ts)
- *     If build date >= staleAfter → render visible (SEO-friendly static HTML).
- *     Otherwise                  → render with `hidden` attribute.
- *     data-* attributes carry timestamps for the runtime pass.
- *
- *   Runtime (outdated-runtime.ts):
- *     Re-checks against visitor's actual Date.now().
- *     Removes `hidden` and refreshes [data-relative-time] text when stale.
- *
- * data-* contract (consumed by outdated-runtime.ts), spread onto the .notice root:
- *   data-outdated-notice  — selector marker
- *   data-lastmod          — lastmod as ISO-8601
- *   data-stale-after      — staleAfter as ISO-8601
- *   [data-relative-time]  — inner span; runtime replaces textContent
- *
- * Props
- *   lastmod — last-modified Date of the article
+ * Composes `@horizon/ui/components/Notice.astro`.
  */
-import Notice from "./Notice.astro";
+
+import Notice from "@horizon/ui/components/Notice.astro";
 import { staleAfter, isStaleAt } from "../lib/outdated";
 
 interface Props {
@@ -40,9 +17,8 @@ const staleAfterDate = staleAfter(lastmod);
 const buildNow = new Date();
 const staleAtBuild = isStaleAt(staleAfterDate, buildNow);
 
-// Build-time relative time fallback (zh-CN, shown until runtime updates it)
 const rtf = new Intl.RelativeTimeFormat("zh-CN", { numeric: "auto" });
-const diffMs = lastmod.getTime() - buildNow.getTime(); // negative for past
+const diffMs = lastmod.getTime() - buildNow.getTime();
 const diffMonths = diffMs / (1000 * 60 * 60 * 24 * 30.4375);
 let buildTimeRelative: string;
 if (Math.abs(diffMonths) >= 12) {

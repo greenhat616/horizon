@@ -1,0 +1,49 @@
+---
+/**
+ * @horizon/ui · Prose.astro — Scoped Markdown prose container backed by `prose.module.css`.
+ *
+ * Isolates Markdown HTML typography, Shiki code cards, rehype-code-group tabs,
+ * and GFM footnotes inside a typed CSS Module class so global UI components
+ * remain free of cascading Markdown overrides.
+ */
+
+import type { HTMLAttributes } from "astro/types";
+import { cn } from "../lib/cn";
+import proseStyles from "../styles/prose.module.css";
+
+export interface Props extends HTMLAttributes<"div"> {
+  /** Apply standard article body wrapper padding (default true). */
+  padded?: boolean;
+  /** Enable ViewerJS image lightbox scope (`data-viewer-scope`). */
+  viewerScope?: boolean;
+}
+
+const {
+  padded = true,
+  viewerScope = false,
+  class: className,
+  ...rest
+} = Astro.props;
+---
+
+{padded ? (
+  <div
+    class="px-[30px] pt-[35px] pb-[30px] max-desktop:px-5 max-desktop:pt-5 max-desktop:pb-[30px]"
+  >
+    <div
+      class={cn(proseStyles.prose, className)}
+      data-viewer-scope={viewerScope ? "" : undefined}
+      {...rest}
+    >
+      <slot />
+    </div>
+  </div>
+) : (
+  <div
+    class={cn(proseStyles.prose, className)}
+    data-viewer-scope={viewerScope ? "" : undefined}
+    {...rest}
+  >
+    <slot />
+  </div>
+)}
