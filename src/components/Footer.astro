@@ -1,26 +1,6 @@
 ---
 /**
- * Footer.astro — Mobile footer (paginator + copyright).
- *
- * Replicates themes/diary/layouts/partials/mobile-footer.html, which renders
- *   partial "mobile-paginator.html"   → .pagination (page X/Y, mobile only)
- *   #single-column-footer             → copyright
- * as direct children of #app, OUTSIDE .stream-container.
- *
- * Keeping the paginator here (not inline after the list) mirrors the original
- * theme and is what prevents the list's last card from inheriting a stray
- * divider — see journal.scss `.post-list-container > *:not(:last-child)`.
- *
- * Both children are mobile-only and self-gate via journal.scss:
- *   .pagination          → display:none desktop / flex ≤1020px
- *   #single-column-footer → display:none desktop / block ≤1020px
- * (desktop copyright + pagination live in SidebarNav / ExtraBar instead.)
- *
- * Props:
- *   prevUrl    — href for previous-page link (list pages)
- *   nextUrl    — href for next-page link (list pages)
- *   page       — current page number (list pages)
- *   totalPages — total page count (list pages; paginator hidden when ≤ 1)
+ * Footer.astro — Mobile-only footer (list paginator + copyright attribution).
  */
 
 import PostPager from "./PostPager.astro";
@@ -34,11 +14,9 @@ interface Props {
 }
 
 const { prevUrl, nextUrl, page = 1, totalPages = 1 } = Astro.props;
-
 const { copyright: SITE_COPYRIGHT } = site;
 ---
 
-{/* Mobile paginator (page X/Y) — mirrors mobile-paginator.html */}
 <PostPager
   variant="list"
   page={page}
@@ -47,8 +25,10 @@ const { copyright: SITE_COPYRIGHT } = site;
   nextHref={nextUrl}
 />
 
-{/* Copyright — mirrors copyright.html; preserve attribution per MIT licence */}
-<div id="single-column-footer">
+<footer
+  id="single-column-footer"
+  class="hidden px-5 py-10 text-center font-ui text-[13px] text-foreground max-desktop:block [&_a]:no-underline"
+>
   Design based on
   <a href="https://github.com/amazingrise/hugo-theme-diary">Diary</a> by{" "}
   <a href="https://risehere.net">Rise</a> &amp;
@@ -64,4 +44,4 @@ const { copyright: SITE_COPYRIGHT } = site;
   <a href="https://beian.miit.gov.cn/" target="_blank" rel="noreferrer noopener"
     >苏ICP备17002503号</a
   >
-</div>
+</footer>

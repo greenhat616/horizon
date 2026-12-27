@@ -2,44 +2,20 @@
 /**
  * BaseLayout.astro — Root page shell for every page.
  *
- * Replicates themes/diary/layouts/_default/baseof.html's #app structure:
+ * Structure:
  *   #app
- *     MobileHeader  (nav + page hero, mobile only)
- *     MobileDrawer  (slide-in nav, mobile only)
+ *     MobileHeader  (sticky nav + page hero, mobile ≤ 1020px only)
+ *     MobileDrawer  (slide-in nav, mobile ≤ 1020px only)
  *     #content > #streamContainer   ← <slot /> lands here
- *     SidebarNav    (desktop fixed sidebar)
+ *     SidebarNav    (desktop fixed sidebar, ≥ 1021px)
  *     ExtraBar      (desktop right panel; ToC slot forwarded via named slot)
- *     Footer        (mobile footer + copyright)
+ *     Footer        (mobile paginator + copyright)
  *
- * This component owns the sole <head> element in the document.
- * HeadMeta.astro outputs only a content fragment (no <head> wrapper).
- *
- * Dark mode no-FOUC:
- *   An inline is:inline script runs before any stylesheet to read the
- *   `night` cookie (native document.cookie — no js-cookie dependency) and
- *   toggle html.night / html.dark.  This mirrors head.html's getNightRawMode.
- *
- * Runtime init (after DOM ready):
- *   initTheme()  — syncs dark-mode state from cookie / media-query
- *   initNav()    — scroll transparency, mobile drawer, back-to-top
- *
- * Props:
- *   title           — page <title> text (falls back to site title on home)
- *   description     — meta description
- *   canonicalUrl    — explicit canonical href
- *   ogImage         — Open Graph image URL
- *   enableLaTeX     — load KaTeX assets (default false)
- *   disableViewerJS — reserved for post layout; not used in head (viewer.ts lazy-loads)
- *   isHome          — true on the home page
- *   prevUrl         — href for previous-page pagination (list pages)
- *   nextUrl         — href for next-page pagination (list pages)
- *   page            — current page number (list pages, for ExtraBar indicator)
- *   totalPages      — total page count (list pages, for ExtraBar indicator)
+ * Styling comes from `@horizon/ui/theme.css` (imported via `../styles/global.css`)
+ * and pure Tailwind utilities — zero legacy global SCSS.
  */
 
 import "../styles/global.css";
-import "../styles/dark-mode.scss";
-import "../styles/artalk-theme.scss";
 
 import HeadMeta from "../components/HeadMeta.astro";
 import MobileHeader from "../components/MobileHeader.astro";
@@ -87,11 +63,7 @@ const pathname = Astro.url.pathname;
 <!doctype html>
 <html lang="zh-cn">
   <head>
-    {/*
-      No-FOUC dark mode detection — MUST run before any stylesheet renders.
-      Reads the `night` cookie via native document.cookie (no js-cookie dep).
-      Mirrors head.html's getNightRawMode() logic exactly.
-    */}
+    {/* No-FOUC dark mode detection — MUST run before any stylesheet renders. */}
     <script is:inline>
       (function () {
         function getCookie(n) {
@@ -111,7 +83,6 @@ const pathname = Astro.url.pathname;
         } else {
           document.documentElement.classList.remove("night", "dark");
         }
-        // create theme-color meta (mirrors head.html)
         const meta = document.createElement("meta");
         meta.name = "theme-color";
         meta.content = getComputedStyle(
@@ -133,23 +104,20 @@ const pathname = Astro.url.pathname;
 
   <body>
     <div id="app">
-      {/* Mobile top nav + page hero — hidden on desktop via journal.scss */}
       <MobileHeader />
-
-      {/* Mobile slide-in drawer */}
       <MobileDrawer pathname={pathname} />
 
-      {/* Main content column */}
       <div id="content">
-        <div id="streamContainer" class="stream-container">
+        <div
+          id="streamContainer"
+          class="min-h-screen w-full pr-[25%] pl-[25%] max-desktop:min-h-0 max-desktop:p-0"
+        >
           <slot />
         </div>
       </div>
 
-      {/* Desktop fixed sidebar */}
       <SidebarNav pathname={pathname} />
 
-      {/* Desktop right extra panel — ToC slot forwarded from child layouts */}
       <ExtraBar
         prevUrl={prevUrl}
         nextUrl={nextUrl}
@@ -159,7 +127,6 @@ const pathname = Astro.url.pathname;
         <slot name="toc" slot="toc" />
       </ExtraBar>
 
-      {/* Mobile footer (copyright + optional paginator) */}
       <Footer
         prevUrl={prevUrl}
         nextUrl={nextUrl}
@@ -168,7 +135,6 @@ const pathname = Astro.url.pathname;
       />
     </div>
 
-    {/* Runtime scripts — bundled by Astro, executed after DOM ready */}
     <script>
       import { initTheme } from "../scripts/theme";
       import { initNav } from "../scripts/nav";

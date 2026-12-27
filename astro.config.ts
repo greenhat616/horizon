@@ -10,6 +10,7 @@ import rehypeFootnoteRefs from "./src/plugins/rehype-footnote-refs.ts";
 import remarkModifiedTime from "./src/plugins/remark-modified-time.ts";
 import remarkHugoShortcodes from "./src/plugins/remark-hugo-shortcodes.ts";
 import { transformerCodeCard } from "./src/plugins/shiki-code-card.ts";
+import { cssModuleDtsPlugin } from "./src/plugins/vite-css-module-dts.ts";
 
 // The canonical origin must be known here (it feeds `site:` → sitemap / RSS /
 // canonical URLs), but astro:env/client isn't available during config bootstrap.
@@ -63,7 +64,7 @@ export default defineConfig({
     mdx(),
   ],
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [tailwindcss(), cssModuleDtsPlugin()],
   },
   markdown: {
     // Astro v7 defaults to the native Sätteri pipeline, but our toolchain is built

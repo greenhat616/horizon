@@ -1,0 +1,31 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+ * CCLicense.module.css — Rotated CC SVG mask watermark for CCLicense.astro.
+ *
+ * Layout, spacing, and typography live as Tailwind utilities in CCLicense.astro;
+ * only the rotated `-webkit-mask-image` pseudo-element stays in this CSS Module.
+ * ───────────────────────────────────────────────────────────────────────────── */
+
+.watermark {
+  &::after {
+    content: " ";
+    position: absolute;
+    left: -57px;
+    top: -55px;
+    z-index: -1;
+    display: block;
+    width: 175px;
+    height: 175px;
+    transform: rotate(325deg);
+    background-color: rgb(0 0 0 / 0.05);
+    -webkit-mask-image: url("/images/cc.svg");
+    mask-image: url("/images/cc.svg");
+    -webkit-mask-size: cover;
+    mask-size: cover;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+  }
+}
+
+:global(:is(html.night, html.dark)) .watermark::after {
+  background-color: rgb(2 171 237 / 0.05);
+}

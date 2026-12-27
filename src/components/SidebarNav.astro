@@ -1,17 +1,9 @@
 ---
 /**
- * SidebarNav.astro — Desktop fixed sidebar.
- *
- * Replicates themes/diary/layouts/partials/sidebar.html.
- * DOM class names match journal.scss so existing styles apply automatically:
- *   #sideContainer.side-container → .nav-head → .nav-title / .nav-subtitle
- *   .nav-link-list → .nav-link-item (active class on match)
- *   .nav-footer
- *
- * Title, subtitle, copyright and nav items come from the single site config
- * (site.config.ts → defineSiteConfig); nav is pre-sorted by weight there.
+ * SidebarNav.astro — Desktop fixed sidebar built on `@horizon/ui/components/NavItem`.
  */
 
+import NavItem from "@horizon/ui/components/NavItem.astro";
 import site from "../../site.config";
 
 const {
@@ -22,52 +14,43 @@ const {
 } = site;
 
 interface Props {
-  /** Current page pathname — used to highlight the active nav item. */
   pathname?: string;
 }
 
 const { pathname = "/" } = Astro.props;
 
-/** True when the current path starts with the nav item's URL prefix. */
 function isActive(itemUrl: string): boolean {
-  if (!itemUrl.startsWith("/")) return false; // external links never active
+  if (!itemUrl.startsWith("/")) return false;
   return pathname === itemUrl || pathname.startsWith(itemUrl);
 }
 ---
 
-<div id="sideContainer" class="side-container">
-  {/* Site title / home link — mirrors sidebar.html nav-head */}
-  <a
-    class:list={[
-      "a-block",
-      "nav-head",
-      isActive("/") && pathname === "/" ? "active" : "false",
-    ]}
-    href="/"
-  >
-    <div class="nav-title">{SITE_TITLE}</div>
-    {SITE_SUBTITLE && <div class="nav-subtitle">{SITE_SUBTITLE}</div>}
-  </a>
+<aside
+  id="sideContainer"
+  class="fixed top-0 flex h-screen w-[25%] flex-col justify-between pt-5 pb-[50px] text-right font-ui max-desktop:hidden"
+>
+  <NavItem variant="sidebarHead" href="/" active={pathname === "/"}>
+    <div class="text-[30px] leading-[42px] font-bold">{SITE_TITLE}</div>
+    {SITE_SUBTITLE && <div class="mt-2 text-[19px] font-normal">
+      {SITE_SUBTITLE}
+    </div>}
+  </NavItem>
 
-  <div class="nav-link-list">
-    {NAV_ITEMS.map((item) => <a
-      class:list={[
-        "a-block",
-        "nav-link-item",
-        isActive(item.url) ? "active" : "false",
-      ]}
+  <nav class="flex-1" aria-label="主导航">
+    {NAV_ITEMS.map((item) => <NavItem
+      variant="sidebar"
       href={item.url}
+      active={isActive(item.url)}
       target={item.url.startsWith("http") ? "_blank" : undefined}
       rel={item.url.startsWith("http") ? "noopener noreferrer" : undefined}
     >
       {item.name}
-    </a>)}
-  </div>
+    </NavItem>)}
+  </nav>
 
-  {/* No dark-mode toggle here: the original diary sidebar.html had none.
-      The desktop toggle lives in the right-side ExtraBar; mobile uses MobileHeader. */}
-  <div class="nav-footer">
-    {/* Mirrors copyright.html — preserve attribution per MIT licence requirement */}
+  <div
+    class="pt-5 pr-[30px] pl-5 text-[12px] text-foreground [&_a]:text-accent [&_a]:no-underline [&_a]:hover:text-accent-hover dark:[&_a]:text-foreground dark:[&_a]:underline dark:[&_a]:hover:text-brand-bright"
+  >
     Design based on
     <a href="https://github.com/amazingrise/hugo-theme-diary">Diary</a> by{" "}
     <a href="https://risehere.net">Rise</a> &amp;
@@ -87,4 +70,4 @@ function isActive(itemUrl: string): boolean {
       >苏ICP备17002503号</a
     >
   </div>
-</div>
+</aside>

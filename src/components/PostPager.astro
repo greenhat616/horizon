@@ -1,22 +1,11 @@
 ---
 /**
- * PostPager.astro — Article prev/next navigation.
- * Mirrors diary's single.html .post-pagination block and
- * mobile-paginator.html .pagination block.
- *
- * For desktop the `.post-pagination` layout is used (inline in the post body).
- * For mobile the `.pagination` class is shown by journal.scss media queries.
- *
- * Props
- *   prevHref   — URL of the older post (optional)
- *   prevTitle  — title of the older post (optional)
- *   nextHref   — URL of the newer post (optional)
- *   nextTitle  — title of the newer post (optional)
- *   variant    — 'post' (prev/next inside article, default) |
- *                'list' (page X/Y paginator used on list pages)
- *   page       — current page number (list variant)
- *   totalPages — total page count (list variant)
+ * PostPager.astro — Article prev/next navigation (`variant="post"`) and
+ * mobile list paginator (`variant="list"`).
  */
+
+import Button from "@horizon/ui/components/Button.astro";
+import Icon from "@horizon/ui/components/Icon.astro";
 
 interface Props {
   prevHref?: string;
@@ -39,53 +28,63 @@ const {
 } = Astro.props;
 ---
 
-{variant === "post" && <nav class="post-pagination">
+{variant === "post" && <nav
+  class="flex w-full justify-between px-[35px] py-5 max-desktop:px-5 [&_a]:no-underline"
+  aria-label="上下篇文章导航"
+>
   {nextHref ? (
-    <a class="newer-posts" href={nextHref}>
+    <a class="w-1/2 pr-[5px] text-left" href={nextHref}>
       ← 较新的文章
       <br />
       {nextTitle}
     </a>
   ) : (
-    <a class="newer-posts">
+    <span class="w-1/2 pr-[5px] text-left text-accent dark:text-foreground">
       ← 较新的文章
       <br />
       已是最新
-    </a>
+    </span>
   )}
 
   {prevHref ? (
-    <a class="older-posts" href={prevHref}>
+    <a class="w-1/2 pl-[5px] text-right" href={prevHref}>
       较旧的文章 →<br />
       {prevTitle}
     </a>
   ) : (
-    <a class="older-posts"> 较旧的文章 →<br /> 已是最旧 </a>
+    <span class="w-1/2 pl-[5px] text-right text-accent dark:text-foreground">
+      较旧的文章 →<br /> 已是最旧
+    </span>
   )}
 </nav>}
 
-{variant === "list" && totalPages > 1 && <div class="pagination">
+{variant === "list" && totalPages > 1 && <nav
+  class="mt-[15px] hidden flex-row justify-between max-desktop:flex"
+  aria-label="分页导航"
+>
   {prevHref ? (
-    <a class="pagination-action" href={prevHref} style="opacity: 1">
-      <i class="material-icons pagination-action-icon">chevron_left</i>
-    </a>
+    <Button variant="action" href={prevHref} aria-label="上一页">
+      <Icon name="chevron_left" />
+    </Button>
   ) : (
-    <a class="pagination-action" style="opacity: 0">
-      <i class="material-icons pagination-action-icon">chevron_left</i>
-    </a>
+    <span class="w-16 opacity-0" aria-hidden="true">
+      <Icon name="chevron_left" />
+    </span>
   )}
 
-  <div class="pagination-indicator">
+  <div
+    class="flex w-1/4 flex-col items-center justify-center py-[15px] font-mono text-[12px] text-foreground"
+  >
     <span> {page}/{totalPages} </span>
   </div>
 
   {nextHref ? (
-    <a class="pagination-action" href={nextHref} style="opacity: 1">
-      <i class="material-icons pagination-action-icon">chevron_right</i>
-    </a>
+    <Button variant="action" href={nextHref} aria-label="下一页">
+      <Icon name="chevron_right" />
+    </Button>
   ) : (
-    <a class="pagination-action" style="opacity: 0">
-      <i class="material-icons pagination-action-icon">chevron_right</i>
-    </a>
+    <span class="w-16 opacity-0" aria-hidden="true">
+      <Icon name="chevron_right" />
+    </span>
   )}
-</div>}
+</nav>}

@@ -1,0 +1,59 @@
+---
+/**
+ * @horizon/ui · PageHeader.astro — Article & page title header (hero image or text-only).
+ */
+
+import type { VariantProps } from "class-variance-authority";
+import type { HTMLAttributes } from "astro/types";
+import { cn } from "../lib/cn";
+import { pageHeaderVariants } from "../lib/variants";
+
+export interface Props
+  extends HTMLAttributes<"div">, VariantProps<typeof pageHeaderVariants> {
+  title: string;
+  subtitle?: string;
+  featuredImage?: string | null;
+}
+
+const {
+  title,
+  subtitle,
+  featuredImage,
+  variant = featuredImage ? "hero" : "text",
+  class: className,
+  style,
+  ...rest
+} = Astro.props;
+
+const isHero = variant === "hero";
+const bgStyle =
+  isHero && featuredImage
+    ? `background-image: url('${featuredImage}');${typeof style === "string" ? ` ${style}` : ""}`
+    : style;
+---
+
+<div
+  class={cn(pageHeaderVariants({ variant }), className)}
+  style={bgStyle}
+  {...rest}
+>
+  <slot name="badge" />
+  <div
+    class={cn(
+      "text-[30px] leading-[1.5em] font-semibold not-italic max-desktop:text-[22px]",
+      isHero &&
+        "bg-gradient-to-b from-black/0 to-black/75 px-[35px] pt-[80px] pb-[30px] text-white max-desktop:px-5 [&_*]:text-white",
+    )}
+  >
+    {title}
+    {subtitle && <div
+      class={cn(
+        "w-4/5 pb-2 text-[14px] opacity-60",
+        isHero && "leading-[1.2em]",
+      )}
+    >
+      {subtitle}
+    </div>}
+    <slot />
+  </div>
+</div>
