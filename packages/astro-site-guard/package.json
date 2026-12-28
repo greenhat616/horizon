@@ -1,18 +1,45 @@
 {
   "name": "@horizon/astro-site-guard",
   "version": "0.1.0",
-  "private": true,
+  "license": "MIT",
   "type": "module",
-  "description": "Zero-dependency Astro integration for build-time URL manifest parity verification and CDN/SRI HTML output scanning.",
+  "description": "Zero-dependency Astro integration and CLI for build-time URL manifest parity verification, CDN/SRI HTML output scanning, and SRI digest generation.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/greenhat616/horizon.git",
+    "directory": "packages/astro-site-guard"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "files": [
+    "dist",
+    "bin"
+  ],
+  "scripts": {
+    "build": "tsdown"
+  },
   "bin": {
     "astro-site-guard": "./bin/astro-site-guard.mjs"
   },
   "exports": {
-    ".": "./src/index.ts",
-    "./cdn": "./src/cdn.ts",
-    "./url-manifest": "./src/url-manifest.ts"
+    ".": {
+      "types": "./dist/index.d.mts",
+      "default": "./dist/index.mjs"
+    },
+    "./cdn": {
+      "types": "./dist/cdn.d.mts",
+      "default": "./dist/cdn.mjs"
+    },
+    "./url-manifest": {
+      "types": "./dist/url-manifest.d.mts",
+      "default": "./dist/url-manifest.mjs"
+    }
   },
   "peerDependencies": {
-    "astro": ">=6.0.0"
+    "astro": "^6.0.0 || ^7.0.0"
   }
 }

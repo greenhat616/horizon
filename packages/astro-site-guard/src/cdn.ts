@@ -3,8 +3,26 @@
  * HTML output scanning, and `__cdnfb` inline failover loader.
  */
 
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+
+/** CDN providers that are permanently banned by default (compromised / injected). */
+export const DEFAULT_BANNED_CDN = [
+  "staticfile",
+  "bytecdntp",
+  "bootcdn",
+] as const;
+
+/** Compute a W3C Subresource Integrity hash string for raw asset bytes. */
+export function computeSriHash(
+  data: Uint8Array | ArrayBuffer,
+  algorithm: "sha256" | "sha384" | "sha512" = "sha384",
+): string {
+  const bytes = data instanceof Uint8Array ? data : new Uint8Array(data);
+  const digest = createHash(algorithm).update(bytes).digest("base64");
+  return `${algorithm}-${digest}`;
+}
 
 export interface CdnAssetEntry {
   primary: string;

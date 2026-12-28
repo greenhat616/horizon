@@ -5,8 +5,8 @@
 
 import type { VariantProps } from "class-variance-authority";
 import type { HTMLAttributes } from "astro/types";
-import { cn } from "../lib/cn";
-import { pageHeaderVariants } from "../lib/variants";
+import { cn } from "@horizon/ui/cn";
+import { pageHeaderVariants } from "@horizon/ui/variants";
 
 export interface Props
   extends HTMLAttributes<"div">, VariantProps<typeof pageHeaderVariants> {

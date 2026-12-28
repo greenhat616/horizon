@@ -1,13 +1,43 @@
 {
   "name": "@horizon/comments-artalk",
   "version": "0.1.0",
-  "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Pluggable Artalk comment backend for Horizon with lazy loading, dual-CDN SRI failover, shared rich-content styling, and terminal code-card enhancement.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/greenhat616/horizon.git",
+    "directory": "packages/comments-artalk"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist",
+    "src/styles"
+  ],
+  "scripts": {
+    "build": "tsdown"
+  },
   "exports": {
-    ".": "./src/index.ts",
-    "./client": "./src/client.ts",
-    "./artalk-theme.module.css": "./src/styles/artalk-theme.module.css"
+    ".": {
+      "types": "./dist/index.d.mts",
+      "default": "./dist/index.mjs"
+    },
+    "./client": {
+      "types": "./dist/client.d.mts",
+      "default": "./dist/client.mjs"
+    },
+    "./artalk-theme.module.css": {
+      "types": "./src/styles/artalk-theme.module.css.d.ts",
+      "default": "./src/styles/artalk-theme.module.css"
+    }
   },
   "dependencies": {
     "@horizon/astro-markdown": "workspace:*",

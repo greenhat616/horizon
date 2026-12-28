@@ -1,20 +1,44 @@
 {
   "name": "@horizon/astro-css-dts",
   "version": "0.1.0",
-  "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Astro integration and CLI that auto-generates *.module.css.d.ts declarations via Lightning CSS.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/greenhat616/horizon.git",
+    "directory": "packages/astro-css-dts"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "files": [
+    "dist",
+    "bin"
+  ],
+  "scripts": {
+    "build": "tsdown"
+  },
   "bin": {
     "astro-css-dts": "./bin/astro-css-dts.mjs"
   },
   "exports": {
-    ".": "./src/index.ts",
-    "./core": "./src/core.ts"
+    ".": {
+      "types": "./dist/index.d.mts",
+      "default": "./dist/index.mjs"
+    },
+    "./core": {
+      "types": "./dist/core.d.mts",
+      "default": "./dist/core.mjs"
+    }
   },
   "dependencies": {
     "lightningcss": "^1.33.0"
   },
   "peerDependencies": {
-    "astro": ">=6.0.0"
+    "astro": "^6.0.0 || ^7.0.0"
   }
 }

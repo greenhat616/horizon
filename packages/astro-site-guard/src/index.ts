@@ -30,6 +30,8 @@ import {
 export {
   assertNoBannedCdnUrl,
   CDNFB_SCRIPT,
+  computeSriHash,
+  DEFAULT_BANNED_CDN,
   isBannedCdnUrl,
   isValidSriHash,
   matchBannedCdnHost,
@@ -121,7 +123,7 @@ export function siteGuard(options: SiteGuardOptions = {}): AstroIntegration {
             } else {
               throw new Error(
                 `[@horizon/astro-site-guard] URL manifest not found at ${relPath}. ` +
-                  `Run with UPDATE_URL_MANIFEST=1 (or \`pnpm freeze-urls\`) to generate it.`,
+                  `Run with UPDATE_URL_MANIFEST=1 (or \`astro-site-guard update-manifest\`) to generate it.`,
               );
             }
           } else {
@@ -135,7 +137,7 @@ export function siteGuard(options: SiteGuardOptions = {}): AstroIntegration {
               const list = missing.map((r) => `  - ${r}`).join("\n");
               throw new Error(
                 `[@horizon/astro-site-guard] URL parity check failed — ${missing.length} baseline route(s) missing from build output:\n${list}\n` +
-                  `If this removal is intentional, refresh the baseline with \`pnpm freeze-urls\` (or UPDATE_URL_MANIFEST=1 pnpm build).`,
+                  `If this removal is intentional, refresh the baseline with \`astro-site-guard update-manifest\` (or UPDATE_URL_MANIFEST=1).`,
               );
             }
 
@@ -143,7 +145,7 @@ export function siteGuard(options: SiteGuardOptions = {}): AstroIntegration {
               const list = added.map((r) => `  + ${r}`).join("\n");
               throw new Error(
                 `[@horizon/astro-site-guard] URL parity check failed — ${added.length} unfrozen new route(s) detected:\n${list}\n` +
-                  `Refresh the baseline with \`pnpm freeze-urls\`.`,
+                  `Refresh the baseline with \`astro-site-guard update-manifest\`.`,
               );
             }
 

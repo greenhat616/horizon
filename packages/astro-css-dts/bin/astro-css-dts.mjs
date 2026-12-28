@@ -7,9 +7,8 @@
  *   astro-css-dts [--root src --root packages] [--check]
  */
 
-import fs from "node:fs";
 import path from "node:path";
-import { syncCssModuleDts } from "../src/core.ts";
+import { syncCssModuleDts } from "../dist/core.mjs";
 
 const args = process.argv.slice(2);
 const checkOnly = args.includes("--check");
@@ -43,9 +42,6 @@ for (let i = 0; i < args.length; i += 1) {
 
 if (roots.length === 0) {
   roots.push("src");
-  if (fs.existsSync(path.resolve(process.cwd(), "packages"))) {
-    roots.push("packages");
-  }
 }
 
 const resolvedDirs = roots.map((dir) => path.resolve(process.cwd(), dir));
@@ -57,7 +53,7 @@ if (checkOnly) {
     for (const file of changed) {
       console.error(`  - ${path.relative(process.cwd(), file)}`);
     }
-    console.error("Run `pnpm css:types` to regenerate.");
+    console.error("Run `astro-css-dts` to regenerate.");
     process.exit(1);
   }
   console.log(`CSS Module types up to date (${total} module(s) checked).`);

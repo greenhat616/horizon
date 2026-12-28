@@ -11,6 +11,7 @@
  *     cleanly without forking the package.
  */
 
+import { fileURLToPath } from "node:url";
 import type { AstroIntegration } from "astro";
 import {
   isUnifiedProcessor,
@@ -270,15 +271,21 @@ export function horizonMarkdown(
           },
         });
 
-        // 7. Automatically inject delegated copy listener into every page
+        // 7. Automatically inject delegated copy listener into every page.
+        // Resolve the compiled client module relative to `import.meta.url` so
+        // strict pnpm isolation (`shamefully-hoist=false`) works even when
+        // `@horizon/astro-markdown` is an indirect dependency of a theme package.
         if (
           codeCardOpts !== false &&
           codeCardOpts.enabled !== false &&
           codeCardOpts.injectCopyScript !== false
         ) {
+          const clientPath = fileURLToPath(
+            new URL("./code-card-client.mjs", import.meta.url),
+          ).replaceAll("\\", "/");
           injectScript(
             "page",
-            'import { initCodeCard } from "@horizon/astro-markdown/code-card-client"; initCodeCard();',
+            `import { initCodeCard } from ${JSON.stringify(clientPath)}; initCodeCard();`,
           );
         }
       },

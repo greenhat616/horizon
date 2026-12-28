@@ -9,8 +9,9 @@
  * CSS `color-mix()`.
  * ───────────────────────────────────────────────────────────────────────────── */
 
-/* Scan @horizon/ui Astro/TS source files for Tailwind v4 utility classes. */
-@source "../";
+/* Scan @horizon/ui Astro components and compiled CVA variants for Tailwind v4 utility classes. */
+@source "../components";
+@source "../../dist/lib";
 
 /* Wire Tailwind's `dark:` variant to manual class toggles (`.night` or `.dark`). */
 @custom-variant dark (&:where(.night, .night *, .dark, .dark *));
