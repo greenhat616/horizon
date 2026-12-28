@@ -1,0 +1,20 @@
+{
+  "name": "@horizon/comments-artalk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Pluggable Artalk comment backend for Horizon with lazy loading, dual-CDN SRI failover, shared rich-content styling, and terminal code-card enhancement.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./client": "./src/client.ts",
+    "./artalk-theme.module.css": "./src/styles/artalk-theme.module.css"
+  },
+  "dependencies": {
+    "@horizon/astro-markdown": "workspace:*",
+    "@horizon/astro-site-guard": "workspace:*",
+    "@horizon/ui": "workspace:*"
+  },
+  "peerDependencies": {
+    "astro": "^7.0.0"
+  }
+}

@@ -10,7 +10,7 @@
  * astro:env/client (PUBLIC_*) and re-exported here; see .env.example.
  */
 
-import { PUBLIC_SITE_URL, PUBLIC_ARTALK_SERVER } from "astro:env/client";
+import { PUBLIC_SITE_URL } from "astro:env/client";
 
 // ─── Schema ──────────────────────────────────────────────────────────────────
 
@@ -59,6 +59,3 @@ export function defineSiteConfig(config: SiteConfig): SiteConfig {
 
 /** Canonical origin (PUBLIC_SITE_URL; mirrors astro.config `site`). */
 export const SITE_URL = PUBLIC_SITE_URL;
-
-/** Artalk comment-server origin (PUBLIC_ARTALK_SERVER). */
-export const ARTALK_SERVER = PUBLIC_ARTALK_SERVER;

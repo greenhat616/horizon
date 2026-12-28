@@ -9,7 +9,6 @@
     "./theme.css": "./src/styles/theme.css",
     "./rich-content.module.css": "./src/styles/rich-content.module.css",
     "./prose.module.css": "./src/styles/prose.module.css",
-    "./artalk-theme.module.css": "./src/styles/artalk-theme.module.css",
     "./components/Surface.astro": "./src/components/Surface.astro",
     "./components/PageHeader.astro": "./src/components/PageHeader.astro",
     "./components/Prose.astro": "./src/components/Prose.astro",

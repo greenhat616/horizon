@@ -1,22 +1,24 @@
 ---
 /**
- * Comments.astro — Artalk comment widget mount point & Shadcn `<Skeleton>` loading state.
+ * Comments.astro — Pluggable comment widget mount point & Shadcn `<Skeleton>` loading state.
  *
- * Imports `@horizon/ui/artalk-theme.module.css` so Artalk runtime DOM styles
- * are bundled only on pages that render comments.
+ * Delegates runtime mounting & styles to `virtual:horizon/comments-runtime`
+ * provided by `horizonComments()`. When `comments.provider === "none"`,
+ * renders zero DOM and pulls zero comment backend JS/CSS into the bundle.
  */
 
-import "@horizon/ui/artalk-theme.module.css";
 import Skeleton from "@horizon/ui/components/Skeleton.astro";
+import { commentsProvider } from "virtual:horizon/comments-runtime";
 
 interface Props {
   disabled?: boolean;
 }
 
 const { disabled = false } = Astro.props;
+const isActive = commentsProvider !== "none";
 ---
 
-<div
+{isActive && <div
   class="mt-2 border-t border-divider px-[35px] py-5 max-desktop:px-5 [&_iframe]:overflow-hidden!"
 >
   {disabled ? (
@@ -24,7 +26,7 @@ const { disabled = false } = Astro.props;
       <small>评论已关闭</small>
     </p>
   ) : (
-    <div id="artalk" data-comments>
+    <div id={commentsProvider} data-comments>
       <div
         class="flex min-h-[220px] flex-col gap-3 rounded-[var(--hz-radius)] border border-border bg-[var(--hz-surface-subtle)] px-4 py-3.5"
         data-comments-skeleton
@@ -51,4 +53,20 @@ const { disabled = false } = Astro.props;
       </div>
     </div>
   )}
-</div>
+</div>}
+
+<script>
+  import { mountComments } from "virtual:horizon/comments-runtime";
+
+  const init = () => {
+    const container = document.querySelector<HTMLElement>("[data-comments]");
+    if (!container) return;
+    mountComments(container);
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init, { once: true });
+  } else {
+    init();
+  }
+</script>

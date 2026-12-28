@@ -1,35 +1,75 @@
 /**
- * comments.ts — Lazy-load the Artalk comment widget & attach `@horizon/ui`
+ * client.ts — Lazy-load the Artalk comment widget & attach `@horizon/ui`
  * shared rich-content styling + code card / terminal window enhancement.
  *
  * Zero runtime npm deps. Artalk CSS+JS are injected from CDN with SRI only
  * when the comment container enters the viewport (or is clicked).
  *
- * Uses type-safe CSS Module exports from `@horizon/ui/artalk-theme.module.css`
+ * Uses type-safe CSS Module exports from `./styles/artalk-theme.module.css`
  * and `@horizon/ui/rich-content.module.css`, and reuses
  * `@horizon/astro-markdown/shell-lines` + the injected code-card copy listener
  * so comment Markdown matches post typography, rounded 8px tables, and
  * terminal code cards identically.
  */
 
-import artalkStyles from "@horizon/ui/artalk-theme.module.css";
+import artalkStyles from "./styles/artalk-theme.module.css";
 import richStyles from "@horizon/ui/rich-content.module.css";
-import { CDN, type CdnResource } from "../lib/cdn";
 import {
   classifyShellLines,
   resolveCodeFrame,
   shortLangLabel,
   terminalCaption,
 } from "@horizon/astro-markdown/shell-lines";
-import { ARTALK_SERVER } from "../lib/site";
-import site from "../../site.config";
+import { ARTALK_CDN_ASSETS, type ArtalkCdnAsset } from "./cdn.ts";
 
-const ARTALK_SITE = site.artalkSite;
 const CSS_LOAD_TIMEOUT_MS = 3000;
-
-const ARTALK_CSS = CDN["artalk-css"];
-const ARTALK_JS = CDN["artalk-js"];
+const ARTALK_CSS = ARTALK_CDN_ASSETS["artalk-css"];
+const ARTALK_JS = ARTALK_CDN_ASSETS["artalk-js"];
 const SVG_NS = "http://www.w3.org/2000/svg";
+
+export interface ArtalkClientOptions {
+  readonly server: string;
+  readonly site?: string;
+  readonly locale?: string;
+  readonly placeholder?: string;
+  readonly noComment?: string;
+  readonly flatMode?: boolean | "auto";
+  readonly uaBadge?: boolean;
+  readonly imgUpload?: boolean;
+}
+
+export interface ArtalkMountContext {
+  readonly locale?: string;
+  readonly i18n?: {
+    readonly loading?: string;
+    readonly loadFailed?: string;
+    readonly reloading?: string;
+    readonly retry?: string;
+    readonly placeholder?: string;
+    readonly noComment?: string;
+    readonly copyCode?: string;
+    readonly copyCommandsOnly?: string;
+    readonly copyCommandsTitle?: string;
+    readonly copied?: string;
+  };
+}
+
+const DEFAULT_I18N = {
+  loading: "评论区加载中…",
+  loadFailed: "评论区加载失败，请检查网络后重试。",
+  reloading: "评论区重新加载中…",
+  retry: "点击重试",
+  placeholder: "写下你的想法，支持 Markdown 语法…",
+  noComment: "暂无评论，欢迎留下你的想法",
+  copyCode: "复制代码",
+  copyCommandsOnly: "仅复制命令",
+  copyCommandsTitle: "仅复制命令（跳过输出与提示符）",
+  copied: "已复制",
+} as const;
+
+type ResolvedI18n = {
+  readonly [K in keyof typeof DEFAULT_I18N]: string;
+};
 
 // Minimal Artalk type surface — avoids importing the artalk package into the bundle.
 // `opts` uses `unknown` values because Artalk's config bag accepts mixed
@@ -50,7 +90,25 @@ declare global {
 }
 
 const isNight = (): boolean =>
-  document.documentElement.classList.contains("night");
+  document.documentElement.classList.contains("night") ||
+  document.documentElement.classList.contains("dark");
+
+function resolveI18n(context?: ArtalkMountContext): ResolvedI18n {
+  const custom = context?.i18n;
+  return {
+    loading: custom?.loading ?? DEFAULT_I18N.loading,
+    loadFailed: custom?.loadFailed ?? DEFAULT_I18N.loadFailed,
+    reloading: custom?.reloading ?? DEFAULT_I18N.reloading,
+    retry: custom?.retry ?? DEFAULT_I18N.retry,
+    placeholder: custom?.placeholder ?? DEFAULT_I18N.placeholder,
+    noComment: custom?.noComment ?? DEFAULT_I18N.noComment,
+    copyCode: custom?.copyCode ?? DEFAULT_I18N.copyCode,
+    copyCommandsOnly: custom?.copyCommandsOnly ?? DEFAULT_I18N.copyCommandsOnly,
+    copyCommandsTitle:
+      custom?.copyCommandsTitle ?? DEFAULT_I18N.copyCommandsTitle,
+    copied: custom?.copied ?? DEFAULT_I18N.copied,
+  };
+}
 
 // ─── shared rich-content & code-card DOM enhancement for Artalk ──────────────
 
@@ -89,7 +147,11 @@ function createSvgIcon(kind: "copy" | "done"): SVGSVGElement {
   return svg;
 }
 
-function buildCopySlot(lang: string, commandsOnly: boolean): HTMLDivElement {
+function buildCopySlot(
+  lang: string,
+  commandsOnly: boolean,
+  i18n: ResolvedI18n,
+): HTMLDivElement {
   const slot = document.createElement("div");
   slot.className = "code-card__slot";
 
@@ -100,15 +162,18 @@ function buildCopySlot(lang: string, commandsOnly: boolean): HTMLDivElement {
   const btn = document.createElement("button");
   btn.type = "button";
   btn.className = "code-card__copy";
-  btn.setAttribute("aria-label", commandsOnly ? "仅复制命令" : "复制代码");
-  btn.title = commandsOnly ? "仅复制命令（跳过输出与提示符）" : "复制代码";
+  btn.setAttribute(
+    "aria-label",
+    commandsOnly ? i18n.copyCommandsOnly : i18n.copyCode,
+  );
+  btn.title = commandsOnly ? i18n.copyCommandsTitle : i18n.copyCode;
   if (commandsOnly) {
     btn.dataset.copyMode = "commands";
   }
 
   const label = document.createElement("span");
   label.className = "code-card__copied-label";
-  label.textContent = "已复制";
+  label.textContent = i18n.copied;
 
   btn.append(createSvgIcon("copy"), createSvgIcon("done"), label);
   slot.append(langEl, btn);
@@ -123,7 +188,10 @@ function detectCodeLang(codeEl: HTMLElement): string {
   return "text";
 }
 
-function upgradeCommentCodeBlock(pre: HTMLPreElement): void {
+function upgradeCommentCodeBlock(
+  pre: HTMLPreElement,
+  i18n: ResolvedI18n,
+): void {
   if (pre.dataset.hzCodeUpgraded === "1" || pre.closest(".code-card")) return;
 
   const code = pre.querySelector("code");
@@ -185,7 +253,11 @@ function upgradeCommentCodeBlock(pre: HTMLPreElement): void {
     caption.className = "code-card__caption";
     caption.textContent = terminalCaption(lang);
 
-    bar.append(dots, caption, buildCopySlot(lang, shell.mode === "session"));
+    bar.append(
+      dots,
+      caption,
+      buildCopySlot(lang, shell.mode === "session", i18n),
+    );
     pre.replaceWith(figure);
     figure.append(bar, pre);
     return;
@@ -193,14 +265,14 @@ function upgradeCommentCodeBlock(pre: HTMLPreElement): void {
 
   figure.className = "code-card code-card--bare";
   pre.replaceWith(figure);
-  figure.append(buildCopySlot(lang, false), pre);
+  figure.append(buildCopySlot(lang, false, i18n), pre);
 }
 
 /**
  * Attach `@horizon/ui` shared rich-content classes, scroll-wrap rounded tables,
  * and upgrade `pre > code` blocks inside Artalk comments and live preview.
  */
-function enhanceArtalkMarkdown(root: ParentNode): void {
+function enhanceArtalkMarkdown(root: ParentNode, i18n: ResolvedI18n): void {
   const containers = root.querySelectorAll<HTMLElement>(
     ".atk-content, .atk-editor-plug-preview",
   );
@@ -219,14 +291,14 @@ function enhanceArtalkMarkdown(root: ParentNode): void {
     }
 
     for (const pre of el.querySelectorAll("pre")) {
-      upgradeCommentCodeBlock(pre);
+      upgradeCommentCodeBlock(pre, i18n);
     }
   }
 }
 
 // ─── asset injection helpers ─────────────────────────────────────────────────
 
-function injectCSS(res: CdnResource): Promise<void> {
+function injectCSS(res: ArtalkCdnAsset): Promise<void> {
   return new Promise((resolve) => {
     const existing = document.querySelector<HTMLLinkElement>(
       `link[href="${res.primary}"], link[href="${res.fallback}"]`,
@@ -267,7 +339,7 @@ function injectCSS(res: CdnResource): Promise<void> {
   });
 }
 
-function injectJS(res: CdnResource): Promise<void> {
+function injectJS(res: ArtalkCdnAsset): Promise<void> {
   return new Promise((resolve, reject) => {
     if (window.Artalk) {
       resolve();
@@ -298,7 +370,11 @@ function injectJS(res: CdnResource): Promise<void> {
 
 // ─── skeleton error / retry UI ───────────────────────────────────────────────
 
-function showLoadError(container: HTMLElement, onRetry: () => void): void {
+function showLoadError(
+  container: HTMLElement,
+  i18n: ResolvedI18n,
+  onRetry: () => void,
+): void {
   const skeleton = container.querySelector<HTMLElement>(
     "[data-comments-skeleton]",
   );
@@ -307,7 +383,7 @@ function showLoadError(container: HTMLElement, onRetry: () => void): void {
   skeleton.setAttribute("aria-busy", "false");
   const status = skeleton.querySelector<HTMLElement>("[data-comments-status]");
   if (status) {
-    status.textContent = "评论区加载失败，请检查网络后重试。";
+    status.textContent = i18n.loadFailed;
   }
 
   const foot = skeleton.querySelector<HTMLElement>("[data-comments-foot]");
@@ -319,12 +395,12 @@ function showLoadError(container: HTMLElement, onRetry: () => void): void {
     btn.type = "button";
     btn.className = artalkStyles.retryBtn;
     btn.setAttribute("data-comments-retry", "");
-    btn.textContent = "点击重试";
+    btn.textContent = i18n.retry;
     btn.addEventListener("click", (event) => {
       event.stopPropagation();
       btn.remove();
       skeleton.setAttribute("aria-busy", "true");
-      if (status) status.textContent = "评论区重新加载中…";
+      if (status) status.textContent = i18n.reloading;
       onRetry();
     });
     foot.appendChild(btn);
@@ -333,7 +409,12 @@ function showLoadError(container: HTMLElement, onRetry: () => void): void {
 
 // ─── Artalk init ─────────────────────────────────────────────────────────────
 
-async function loadArtalk(container: HTMLElement): Promise<void> {
+async function loadArtalk(
+  container: HTMLElement,
+  options: ArtalkClientOptions,
+  context: ArtalkMountContext | undefined,
+  i18n: ResolvedI18n,
+): Promise<void> {
   await Promise.all([injectCSS(ARTALK_CSS), injectJS(ARTALK_JS)]);
 
   const Artalk = window.Artalk;
@@ -346,18 +427,18 @@ async function loadArtalk(container: HTMLElement): Promise<void> {
     // Invariant: pageKey MUST equal location.pathname.
     pageKey: location.pathname,
     pageTitle: document.title,
-    server: ARTALK_SERVER,
-    site: ARTALK_SITE || undefined,
-    locale: "zh-CN",
-    placeholder: "写下你的想法，支持 Markdown 语法…",
-    noComment: "暂无评论，欢迎留下你的想法",
-    flatMode: "auto",
+    server: options.server,
+    site: options.site || undefined,
+    locale: options.locale ?? context?.locale ?? "zh-CN",
+    placeholder: options.placeholder ?? i18n.placeholder,
+    noComment: options.noComment ?? i18n.noComment,
+    flatMode: options.flatMode ?? "auto",
     darkMode: isNight(),
-    uaBadge: true,
-    imgUpload: false,
+    uaBadge: options.uaBadge ?? true,
+    imgUpload: options.imgUpload ?? false,
   });
 
-  const syncMarkdown = () => enhanceArtalkMarkdown(container);
+  const syncMarkdown = () => enhanceArtalkMarkdown(container, i18n);
   artalk.on?.("comment-rendered", syncMarkdown);
   artalk.on?.("list-fetched", syncMarkdown);
   syncMarkdown();
@@ -383,16 +464,18 @@ async function loadArtalk(container: HTMLElement): Promise<void> {
 
 // ─── public API ──────────────────────────────────────────────────────────────
 
-export function initComments(): void {
-  const container = document.querySelector<HTMLElement>("[data-comments]");
-  if (!container) return;
-
+export function mount(
+  container: HTMLElement,
+  options: ArtalkClientOptions,
+  context?: ArtalkMountContext,
+): void {
+  const i18n = resolveI18n(context);
   let loadingOrLoaded = false;
 
   const load = () => {
     if (loadingOrLoaded) return;
     loadingOrLoaded = true;
-    loadArtalk(container)
+    loadArtalk(container, options, context, i18n)
       .then(() => {
         container.removeEventListener("click", load);
       })
@@ -400,7 +483,7 @@ export function initComments(): void {
         // `error` is typed `unknown` in catch callbacks; log and offer manual retry.
         console.error(error);
         loadingOrLoaded = false;
-        showLoadError(container, load);
+        showLoadError(container, i18n, load);
       });
   };
 

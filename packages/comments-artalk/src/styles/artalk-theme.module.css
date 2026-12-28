@@ -172,7 +172,7 @@
 /* Shared Markdown content inside `.atk-content` & `.atk-editor-plug-preview`
  * (tables, blockquotes, lists, code cards, terminal windows) is styled by the
  * unified `@horizon/ui/rich-content.module.css` abstraction attached by
- * `src/scripts/comments.ts` — no isolated Markdown rules duplicated here. */
+ * `@horizon/comments-artalk/client` — no isolated Markdown rules duplicated here. */
 
 /* ── 4. Editor styling ────────────────────────────────────────────────────── */
 :global(html .artalk .atk-main-editor) {
