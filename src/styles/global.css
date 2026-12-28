@@ -1,12 +1,8 @@
 @import "tailwindcss";
 @import "@horizon/ui/theme.css";
 
-/* ─── Site-level theme customization (「藤之青」) ──────────────────────────────
- * All Horizon UI primitives, Prose Markdown styles, and Artalk comments read
- * `--hz-*` tokens defined in `@horizon/ui/theme.css`. Override any token here
- * to customize brand palette, geometry, or typography site-wide.
+/* ─── Site-level theme customization ─────────────────────────────────────────
+ * All Horizon UI primitives, Prose Markdown styles, and comment plugins derive
+ * their full light/dark scales from `--hz-accent` via `color-mix()`. Prefer
+ * configuring `theme.accent` in `horizon.config.ts`, or override tokens here.
  */
-:root {
-  --hz-accent: #01506f;
-  --hz-accent-hover: #012c3c;
-}

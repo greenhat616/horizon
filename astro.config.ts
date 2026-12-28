@@ -26,6 +26,33 @@ const t = createTranslator(
 );
 const urlManifestConfig = horizonConfig.guard?.urlManifest;
 
+const sriAllowlist: (string | RegExp)[] = [];
+const fontPreset = resolvedConfig.theme.fonts.preset;
+if (
+  fontPreset === "yecdn" ||
+  resolvedConfig.theme.fonts.stylesheets.some((u) =>
+    u.startsWith("https://fonts.yecdn.com/"),
+  )
+) {
+  sriAllowlist.push(/^https:\/\/fonts\.yecdn\.com\//);
+}
+if (
+  fontPreset === "google" ||
+  resolvedConfig.theme.fonts.stylesheets.some((u) =>
+    u.startsWith("https://fonts.googleapis.com/"),
+  )
+) {
+  sriAllowlist.push(/^https:\/\/fonts\.googleapis\.com\//);
+}
+for (const sheetUrl of resolvedConfig.theme.fonts.stylesheets) {
+  if (
+    !sheetUrl.startsWith("https://fonts.yecdn.com/") &&
+    !sheetUrl.startsWith("https://fonts.googleapis.com/")
+  ) {
+    sriAllowlist.push(sheetUrl);
+  }
+}
+
 export default defineConfig({
   output: "static",
   site: resolvedConfig.site.url,
@@ -105,7 +132,7 @@ export default defineConfig({
         bannedHosts: BANNED_CDN,
         scanBuiltHtml: true,
         requireSri: true,
-        sriAllowlist: [/^https:\/\/fonts\.yecdn\.com\//],
+        sriAllowlist,
         injectFallbackScript: true,
       },
     }),

@@ -97,16 +97,4 @@ export const CDN: Record<string, CdnResource> = {
     crossorigin: "anonymous",
     type: "script",
   },
-
-  // ── Animate.css ───────────────────────────────────────────────────────
-  "animate-css": {
-    primary:
-      "https://s4.zstatic.net/ajax/libs/animate.css/4.1.1/animate.min.css",
-    fallback:
-      "https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css",
-    integrity:
-      "sha384-Gu3KVV2H9d+yA4QDpVB7VcOyhJlAVrcXd0thEjr4KznfaFPLe0xQJyonVxONa4ZC",
-    crossorigin: "anonymous",
-    type: "style",
-  },
 };

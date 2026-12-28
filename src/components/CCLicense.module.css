@@ -27,5 +27,5 @@
 }
 
 :global(:is(html.night, html.dark)) .watermark::after {
-  background-color: rgb(2 171 237 / 0.05);
+  background-color: color-mix(in srgb, var(--hz-accent) 6%, transparent);
 }

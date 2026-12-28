@@ -39,6 +39,7 @@ export default defineHorizonConfig({
     { url: "/index.xml", name: "RSS", weight: 5 },
   ],
   theme: {
+    fonts: { preset: "yecdn" },
     pageSize: 10,
     toc: { minDepth: 1, maxDepth: 4 },
     outdatedNotice: { enabled: true, months: 6 },

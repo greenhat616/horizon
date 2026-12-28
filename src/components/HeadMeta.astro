@@ -7,11 +7,12 @@
  *   - Drops Vue / Bootstrap / dayjs / js-cookie (plan decision; replaced by
  *     vanilla TS scripts and Astro-native rendering)
  *   - CDN fallback loader (`window.__cdnfb`) is injected automatically into `<head>` by `@horizon/astro-site-guard`
- *   - Google Fonts via fonts.yecdn.com (same URL as original)
+ *   - Font stylesheets are driven by `horizonConfig.theme.fonts` (`system` = zero
+ *     external links; `yecdn` / `google` / custom `stylesheets`, with unused Lora
+ *     and Material Icons removed)
  *   - KaTeX loaded conditionally via ExternalAsset when enableLaTeX is true
  *   - ViewerJS is NOT loaded here; viewer.ts lazy-loads it on first image click
- *   - Artalk CSS is NOT loaded here; comments.ts lazy-loads it on scroll/click
- *   - Animate.css loaded via ExternalAsset
+ *   - Artalk CSS is NOT loaded here; `@horizon/comments-artalk` lazy-loads it on scroll/click
  *
  * Title rule:
  *   - Home page:   siteTitle only
@@ -37,6 +38,23 @@ const {
   ogImage: DEFAULT_OG_IMAGE,
 } = horizonConfig.site;
 const FAVICON_URL = withBase(SITE_FAVICON);
+
+const FONT_PRESET_URLS: Record<"system" | "yecdn" | "google", readonly string[]> = {
+  system: [],
+  yecdn: [
+    "https://fonts.yecdn.com/css?family=Fira+Mono|Montserrat|ZCOOL+XiaoWei&display=swap",
+  ],
+  google: [
+    "https://fonts.googleapis.com/css2?family=Fira+Mono:wght@400;500&family=Montserrat:wght@400;600;700&family=ZCOOL+XiaoWei&display=swap",
+  ],
+};
+
+const fontStylesheets = [
+  ...new Set([
+    ...FONT_PRESET_URLS[horizonConfig.theme.fonts.preset],
+    ...horizonConfig.theme.fonts.stylesheets,
+  ]),
+];
 
 interface Props {
   title?: string;
@@ -97,17 +115,12 @@ const canonical = canonicalUrl ?? new URL(Astro.url.pathname, SITE_URL).href;
 {/* Favicon */}
 <link rel="icon" href={FAVICON_URL} />
 
-{/* Google Fonts via yecdn — same URL as original head.html.
-    CSS @import font loading cannot carry SRI hashes; this is a known
-    acceptable trade-off (self-hosting would be the alternative). */}
-<link
-  type="text/css"
-  rel="stylesheet"
-  href="https://fonts.yecdn.com/css?family=Lora|Fira+Mono|Montserrat|Material+Icons|ZCOOL+XiaoWei&display=swap"
-/>
-
-{/* Animate.css (failover handled by @horizon/astro-site-guard's injected __cdnfb) */}
-<ExternalAsset cdnKey="animate-css" />
+{/* Optional web font stylesheets driven by `horizonConfig.theme.fonts`.
+    CSS @import font endpoints cannot carry stable SRI hashes; `"system"` preset
+    emits zero external font requests. */}
+{fontStylesheets.map((href) => (
+  <link type="text/css" rel="stylesheet" href={href} />
+))}
 
 {/* KaTeX (math) — only when the page opts in */}
 {enableLaTeX && (

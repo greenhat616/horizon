@@ -1,9 +1,12 @@
 /* ─────────────────────────────────────────────────────────────────────────────
  * @horizon/ui/theme.css — Customizable CSS-variable design tokens & Tailwind v4
- * theme bindings for Horizon UI primitives, Prose, and Artalk comments.
+ * theme bindings for Horizon UI primitives, Prose, and comment plugins.
  *
- * Host sites can re-skin the entire component library by overriding `--hz-*`
- * variables on `:root` and `html.night` / `html.dark` after importing this file.
+ * Host sites can re-skin the entire component library by overriding only
+ * `--hz-accent` on `:root` and `:is(html.night, html.dark)` (or via
+ * `horizon.config.ts` `theme.accent`). Every derived tint, border, hover shade,
+ * blockquote, table, code card, and Tailwind `brand*` utility updates live via
+ * CSS `color-mix()`.
  * ───────────────────────────────────────────────────────────────────────────── */
 
 /* Scan @horizon/ui Astro/TS source files for Tailwind v4 utility classes. */
@@ -16,75 +19,87 @@
 :root {
   --hz-bg: #fcfcfc;
   --hz-surface: #ffffff;
-  --hz-surface-subtle: rgb(1 80 111 / 0.025);
   --hz-fg: #000000;
   --hz-fg-body: #1a262b;
   --hz-muted: rgb(0 14 20 / 0.55);
 
-  /* Brand & interactive accent scale */
+  /* Single light accent source — all shades derive dynamically via color-mix() */
   --hz-accent: #01506f;
-  --hz-accent-hover: #012c3c;
-  --hz-accent-active: #00070a;
-  --hz-accent-deep: #000000;
-  --hz-accent-bright: #0cb9fd;
-  --hz-accent-soft: rgb(1 80 111 / 0.08);
-  --hz-accent-soft-hover: rgb(1 80 111 / 0.15);
-  --hz-accent-border: rgb(1 80 111 / 0.24);
+  --hz-accent-hover: color-mix(in srgb, var(--hz-accent) 60%, black);
+  --hz-accent-active: color-mix(in srgb, var(--hz-accent) 28%, black);
+  --hz-accent-deep: color-mix(in srgb, var(--hz-accent) 14%, black);
+  --hz-accent-light: color-mix(in srgb, var(--hz-accent) 82%, white);
+  --hz-accent-bright: color-mix(in srgb, var(--hz-accent) 68%, white);
+  --hz-accent-sky: color-mix(in srgb, var(--hz-accent) 34%, white);
+  --hz-accent-sky-soft: color-mix(in srgb, var(--hz-accent) 50%, white);
+  --hz-accent-soft: color-mix(in srgb, var(--hz-accent) 8%, transparent);
+  --hz-accent-soft-hover: color-mix(in srgb, var(--hz-accent) 15%, transparent);
+  --hz-accent-border: color-mix(in srgb, var(--hz-accent) 24%, transparent);
   --hz-accent-fg: #ffffff;
-  --hz-accent-btn: #01506f;
-  --hz-accent-btn-hover: #013d55;
+  --hz-accent-btn: var(--hz-accent);
+  --hz-accent-btn-hover: color-mix(in srgb, var(--hz-accent) 76%, black);
 
-  /* Chrome, borders & dividers */
-  --hz-border: rgb(1 80 111 / 0.14);
+  /* Surfaces, chrome, borders & dividers */
+  --hz-surface-subtle: color-mix(in srgb, var(--hz-accent) 2.5%, transparent);
+  --hz-border: color-mix(in srgb, var(--hz-accent) 14%, transparent);
   --hz-divider: rgb(128 128 128 / 0.12);
   --hz-nav-bar-bg: rgb(255 255 255 / 0.7);
   /* Legacy alias read by BaseLayout/theme.ts for <meta name="theme-color"> */
   --nav-bar-background-color: var(--hz-nav-bar-bg);
 
-  /* Code / terminal / blockquote / table tokens (shared by Prose & Artalk) */
-  --hz-inline-code-bg: rgb(1 80 111 / 0.075);
-  --hz-inline-code-fg: #013d55;
-  --hz-quote-bg: rgb(1 80 111 / 0.05);
-  --hz-quote-border: rgb(1 80 111 / 0.72);
+  /* Code / terminal / blockquote / table tokens (shared by Prose & comments) */
+  --hz-inline-code-bg: color-mix(in srgb, var(--hz-accent) 7.5%, transparent);
+  --hz-inline-code-fg: color-mix(in srgb, var(--hz-accent) 76%, black);
+  --hz-quote-bg: color-mix(in srgb, var(--hz-accent) 5%, transparent);
+  --hz-quote-border: color-mix(in srgb, var(--hz-accent) 72%, transparent);
   --hz-quote-fg: var(--hz-accent-hover);
 
   --hz-code-bg: #f8fafb;
-  --hz-code-bar: rgb(1 80 111 / 0.045);
-  --hz-code-border: rgb(1 80 111 / 0.13);
+  --hz-code-bar: color-mix(in srgb, var(--hz-accent) 4.5%, transparent);
+  --hz-code-border: color-mix(in srgb, var(--hz-accent) 13%, transparent);
   --hz-code-shadow:
-    0 1px 2px rgb(1 80 111 / 0.04), inset 0 1px 0 rgb(255 255 255 / 0.85);
-  --hz-code-lang: rgb(1 80 111 / 0.56);
+    0 1px 2px color-mix(in srgb, var(--hz-accent) 4%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 0.85);
+  --hz-code-lang: color-mix(in srgb, var(--hz-accent) 56%, transparent);
   --hz-code-title: #4a6069;
   --hz-code-copy-bg: rgb(248 250 251 / 0.9);
-  --hz-code-copy-border: rgb(1 80 111 / 0.15);
+  --hz-code-copy-border: color-mix(in srgb, var(--hz-accent) 15%, transparent);
   --hz-code-copy-fg: #4a6069;
-  --hz-code-copy-hover-bg: rgb(1 80 111 / 0.09);
-  --hz-code-copy-hover-border: rgb(1 80 111 / 0.28);
-  --hz-code-copy-hover-fg: #01506f;
+  --hz-code-copy-hover-bg: color-mix(in srgb, var(--hz-accent) 9%, transparent);
+  --hz-code-copy-hover-border: color-mix(
+    in srgb,
+    var(--hz-accent) 28%,
+    transparent
+  );
+  --hz-code-copy-hover-fg: var(--hz-accent);
   --hz-code-copied-fg: #1d7a47;
   --hz-code-copied-bg: rgb(46 158 91 / 0.12);
   --hz-code-copied-border: rgb(46 158 91 / 0.36);
-  --hz-code-prompt: rgb(1 80 111 / 0.74);
-  --hz-code-cont: rgb(1 80 111 / 0.28);
+  --hz-code-prompt: color-mix(in srgb, var(--hz-accent) 74%, transparent);
+  --hz-code-cont: color-mix(in srgb, var(--hz-accent) 28%, transparent);
   --hz-code-out: #63737c;
   --hz-code-gutter-fg: rgb(0 0 0 / 0.3);
   --hz-code-gutter-border: rgb(0 0 0 / 0.1);
 
-  --hz-wt-well: rgb(1 80 111 / 0.085);
-  --hz-wt-tab-hover: rgb(1 80 111 / 0.06);
-  --hz-wt-tab-active-fg: #01506f;
-  --hz-wt-tab-active-accent: rgb(1 80 111 / 0.18);
+  --hz-wt-well: color-mix(in srgb, var(--hz-accent) 8.5%, transparent);
+  --hz-wt-tab-hover: color-mix(in srgb, var(--hz-accent) 6%, transparent);
+  --hz-wt-tab-active-fg: var(--hz-accent);
+  --hz-wt-tab-active-accent: color-mix(
+    in srgb,
+    var(--hz-accent) 18%,
+    transparent
+  );
 
   --hz-tl-red: #e06c65;
   --hz-tl-amber: #e5b55c;
   --hz-tl-green: #63b967;
 
   --hz-table-bg: transparent;
-  --hz-table-head: rgb(1 80 111 / 0.065);
-  --hz-table-head-fg: #013d55;
-  --hz-table-stripe: rgb(1 80 111 / 0.025);
-  --hz-table-hover: rgb(1 80 111 / 0.055);
-  --hz-table-border: rgb(1 80 111 / 0.16);
+  --hz-table-head: color-mix(in srgb, var(--hz-accent) 6.5%, transparent);
+  --hz-table-head-fg: color-mix(in srgb, var(--hz-accent) 76%, black);
+  --hz-table-stripe: color-mix(in srgb, var(--hz-accent) 2.5%, transparent);
+  --hz-table-hover: color-mix(in srgb, var(--hz-accent) 5.5%, transparent);
+  --hz-table-border: color-mix(in srgb, var(--hz-accent) 16%, transparent);
 
   /* Geometry */
   --hz-radius: 6px;
@@ -117,28 +132,32 @@
   --hz-fg-body: #e6e6e6;
   --hz-muted: rgb(255 255 255 / 0.5);
 
-  --hz-accent: #0174a2;
-  --hz-accent-hover: #0cb9fd;
-  --hz-accent-active: #0299d4;
-  --hz-accent-deep: #0cb9fd;
-  --hz-accent-bright: #0cb9fd;
-  --hz-accent-soft: rgb(88 180 216 / 0.14);
-  --hz-accent-soft-hover: rgb(88 180 216 / 0.22);
-  --hz-accent-border: rgb(88 180 216 / 0.34);
+  /* Single dark accent source — all dark shades derive dynamically via color-mix() */
+  --hz-accent: #38bdf8;
+  --hz-accent-hover: color-mix(in srgb, var(--hz-accent) 78%, white);
+  --hz-accent-active: color-mix(in srgb, var(--hz-accent) 88%, white);
+  --hz-accent-deep: color-mix(in srgb, var(--hz-accent) 74%, white);
+  --hz-accent-light: color-mix(in srgb, var(--hz-accent) 82%, white);
+  --hz-accent-bright: color-mix(in srgb, var(--hz-accent) 76%, white);
+  --hz-accent-sky: color-mix(in srgb, var(--hz-accent) 56%, white);
+  --hz-accent-sky-soft: color-mix(in srgb, var(--hz-accent) 70%, white);
+  --hz-accent-soft: color-mix(in srgb, var(--hz-accent) 14%, transparent);
+  --hz-accent-soft-hover: color-mix(in srgb, var(--hz-accent) 22%, transparent);
+  --hz-accent-border: color-mix(in srgb, var(--hz-accent) 34%, transparent);
   --hz-accent-fg: #ffffff;
-  --hz-accent-btn: #02638a;
-  --hz-accent-btn-hover: #0174a2;
+  --hz-accent-btn: color-mix(in srgb, var(--hz-accent) 55%, black);
+  --hz-accent-btn-hover: color-mix(in srgb, var(--hz-accent) 70%, black);
 
   --hz-border: rgb(255 255 255 / 0.1);
   --hz-divider: rgb(255 255 255 / 0.08);
   --hz-nav-bar-bg: rgb(40 40 40 / 0.7);
   --nav-bar-background-color: var(--hz-nav-bar-bg);
 
-  --hz-inline-code-bg: rgb(88 180 216 / 0.13);
-  --hz-inline-code-fg: #7ec0db;
-  --hz-quote-bg: rgb(88 180 216 / 0.09);
-  --hz-quote-border: #58b4d8;
-  --hz-quote-fg: #cfeaf5;
+  --hz-inline-code-bg: color-mix(in srgb, var(--hz-accent) 13%, transparent);
+  --hz-inline-code-fg: var(--hz-accent-sky-soft);
+  --hz-quote-bg: color-mix(in srgb, var(--hz-accent) 9%, transparent);
+  --hz-quote-border: var(--hz-accent);
+  --hz-quote-fg: color-mix(in srgb, var(--hz-accent) 28%, white);
 
   --hz-code-bg: #1a1c1e;
   --hz-code-bar: rgb(255 255 255 / 0.032);
@@ -150,13 +169,21 @@
   --hz-code-copy-bg: rgb(32 35 38 / 0.88);
   --hz-code-copy-border: rgb(255 255 255 / 0.12);
   --hz-code-copy-fg: #a4aeb6;
-  --hz-code-copy-hover-bg: rgb(88 180 216 / 0.16);
-  --hz-code-copy-hover-border: rgb(88 180 216 / 0.36);
-  --hz-code-copy-hover-fg: #7ec0db;
+  --hz-code-copy-hover-bg: color-mix(
+    in srgb,
+    var(--hz-accent) 16%,
+    transparent
+  );
+  --hz-code-copy-hover-border: color-mix(
+    in srgb,
+    var(--hz-accent) 36%,
+    transparent
+  );
+  --hz-code-copy-hover-fg: var(--hz-accent-sky-soft);
   --hz-code-copied-fg: #52c07a;
   --hz-code-copied-bg: rgb(46 158 91 / 0.14);
   --hz-code-copied-border: rgb(46 158 91 / 0.4);
-  --hz-code-prompt: #58b4d8;
+  --hz-code-prompt: var(--hz-accent);
   --hz-code-cont: rgb(255 255 255 / 0.24);
   --hz-code-out: #8b949c;
   --hz-code-gutter-fg: rgb(255 255 255 / 0.32);
@@ -164,19 +191,23 @@
 
   --hz-wt-well: #141618;
   --hz-wt-tab-hover: rgb(255 255 255 / 0.055);
-  --hz-wt-tab-active-fg: #7ec0db;
-  --hz-wt-tab-active-accent: rgb(88 180 216 / 0.26);
+  --hz-wt-tab-active-fg: var(--hz-accent-sky-soft);
+  --hz-wt-tab-active-accent: color-mix(
+    in srgb,
+    var(--hz-accent) 26%,
+    transparent
+  );
 
   --hz-table-bg: rgb(255 255 255 / 0.02);
-  --hz-table-head: rgb(88 180 216 / 0.11);
-  --hz-table-head-fg: #d9eef7;
+  --hz-table-head: color-mix(in srgb, var(--hz-accent) 11%, transparent);
+  --hz-table-head-fg: color-mix(in srgb, var(--hz-accent) 24%, white);
   --hz-table-stripe: rgb(255 255 255 / 0.024);
-  --hz-table-hover: rgb(88 180 216 / 0.08);
+  --hz-table-hover: color-mix(in srgb, var(--hz-accent) 8%, transparent);
   --hz-table-border: rgb(255 255 255 / 0.11);
 }
 
-@theme inline {
-  /* Semantic tokens bound to customizable `--hz-*` CSS variables */
+@theme {
+  /* Semantic tokens bound to customizable runtime `--hz-*` CSS variables */
   --color-background: var(--hz-bg);
   --color-surface: var(--hz-surface);
   --color-foreground: var(--hz-fg);
@@ -190,14 +221,14 @@
   --color-border: var(--hz-border);
   --color-divider: var(--hz-divider);
 
-  /* Static brand palette (for mode-invariant tints & borders) */
-  --color-brand: #01506f;
-  --color-brand-dark: #012c3c;
-  --color-brand-light: #0174a2;
-  --color-brand-mid: #0299d4;
-  --color-brand-bright: #0cb9fd;
-  --color-brand-sky: #a9d6ea;
-  --color-brand-sky-soft: #7ec0db;
+  /* Runtime brand palette (Tailwind bg-brand/*, text-brand*, border-brand/* re-skin live) */
+  --color-brand: var(--hz-accent);
+  --color-brand-dark: var(--hz-accent-hover);
+  --color-brand-light: var(--hz-accent-light);
+  --color-brand-mid: var(--hz-accent-active);
+  --color-brand-bright: var(--hz-accent-bright);
+  --color-brand-sky: var(--hz-accent-sky);
+  --color-brand-sky-soft: var(--hz-accent-sky-soft);
 
   /* Typography */
   --font-sans: var(--hz-font-sans);
@@ -265,15 +296,6 @@
 
   :is(html.night, html.dark) .viewer-canvas img {
     filter: brightness(1);
-  }
-
-  /* Material Icons ligature fix (fonts.yecdn.com omits font-feature-settings). */
-  .material-icons {
-    font-feature-settings: "liga";
-    -webkit-font-feature-settings: "liga";
-    -moz-font-feature-settings: "liga";
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
   }
 
   mjx-container {
