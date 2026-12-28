@@ -132,7 +132,7 @@ export function cssModuleDts(
             .map((file) => `  - ${path.relative(projectRoot, file)}`)
             .join("\n");
           throw new Error(
-            `[@horizon/astro-css-dts] Stale or missing CSS Module type declarations:\n${list}\nRun \`pnpm css:types\` to regenerate.`,
+            `[@horizon/astro-css-dts] Stale or missing CSS Module type declarations:\n${list}\nRun \`astro-css-dts\` to regenerate.`,
           );
         }
 

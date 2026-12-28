@@ -1,23 +1,73 @@
 {
   "name": "@horizon/astro-markdown",
   "version": "0.1.0",
-  "private": true,
+  "license": "MIT",
   "type": "module",
-  "description": "Configurable Astro integration and standalone remark/rehype/Shiki plugins for terminal & bare code cards, shell line lexing, responsive table wrapping, reading time, git lastmod protection, footnote pills, and shared Markdown rendering.",
+  "description": "Configurable Astro 7 integration and standalone remark/rehype/Shiki plugins for terminal & bare code cards, shell line lexing, responsive table wrapping, reading time, git lastmod protection, footnote pills, optional Hugo shortcode compatibility, and shared Markdown rendering.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/greenhat616/horizon.git",
+    "directory": "packages/astro-markdown"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown"
+  },
   "exports": {
-    ".": "./src/index.ts",
-    "./code-card": "./src/code-card.ts",
-    "./code-card-client": "./src/code-card-client.ts",
-    "./shell-lines": "./src/shell-lines.ts",
-    "./table-wrap": "./src/table-wrap.ts",
-    "./reading-time": "./src/reading-time.ts",
-    "./modified-time": "./src/modified-time.ts",
-    "./footnote-refs": "./src/footnote-refs.ts",
-    "./hugo-compat": "./src/hugo-compat.ts",
-    "./processor": "./src/processor.ts"
+    ".": {
+      "types": "./dist/index.d.mts",
+      "default": "./dist/index.mjs"
+    },
+    "./code-card": {
+      "types": "./dist/code-card.d.mts",
+      "default": "./dist/code-card.mjs"
+    },
+    "./code-card-client": {
+      "types": "./dist/code-card-client.d.mts",
+      "default": "./dist/code-card-client.mjs"
+    },
+    "./shell-lines": {
+      "types": "./dist/shell-lines.d.mts",
+      "default": "./dist/shell-lines.mjs"
+    },
+    "./table-wrap": {
+      "types": "./dist/table-wrap.d.mts",
+      "default": "./dist/table-wrap.mjs"
+    },
+    "./reading-time": {
+      "types": "./dist/reading-time.d.mts",
+      "default": "./dist/reading-time.mjs"
+    },
+    "./modified-time": {
+      "types": "./dist/modified-time.d.mts",
+      "default": "./dist/modified-time.mjs"
+    },
+    "./footnote-refs": {
+      "types": "./dist/footnote-refs.d.mts",
+      "default": "./dist/footnote-refs.mjs"
+    },
+    "./hugo-compat": {
+      "types": "./dist/hugo-compat.d.mts",
+      "default": "./dist/hugo-compat.mjs"
+    },
+    "./processor": {
+      "types": "./dist/processor.d.mts",
+      "default": "./dist/processor.mjs"
+    }
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.4.0",
+    "@types/hast": "^3.0.5",
+    "@types/mdast": "^4.0.4",
+    "@types/unist": "^3.0.3",
     "rehype-code-group": "^2.0.1",
     "rehype-stringify": "^10.0.1",
     "remark-directive": "^4.0.0",
@@ -30,12 +80,7 @@
     "unist-util-visit": "^5.2.0",
     "vfile": "^6.0.3"
   },
-  "devDependencies": {
-    "@types/hast": "^3.0.5",
-    "@types/mdast": "^4.0.4",
-    "@types/unist": "^3.0.3"
-  },
   "peerDependencies": {
-    "astro": ">=6.0.0"
+    "astro": "^7.0.0"
   }
 }

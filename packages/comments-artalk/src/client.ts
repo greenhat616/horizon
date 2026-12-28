@@ -12,7 +12,7 @@
  * terminal code cards identically.
  */
 
-import artalkStyles from "./styles/artalk-theme.module.css";
+import artalkStyles from "@horizon/comments-artalk/artalk-theme.module.css";
 import richStyles from "@horizon/ui/rich-content.module.css";
 import {
   classifyShellLines,

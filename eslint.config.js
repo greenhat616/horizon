@@ -8,6 +8,7 @@ export default tseslint.config(
     // Not source — generated, vendored, or content.
     ignores: [
       "dist/**",
+      "packages/*/dist/**",
       ".astro/**",
       "node_modules/**",
       "src/content/**",

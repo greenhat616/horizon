@@ -1,14 +1,49 @@
 {
   "name": "@horizon/ui",
   "version": "0.1.0",
-  "private": true,
+  "license": "MIT",
   "type": "module",
+  "description": "Zero-framework Tailwind v4 design tokens, color-mix() dynamic theming, inline SVG icons, and Astro UI primitives for Horizon.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/greenhat616/horizon.git",
+    "directory": "packages/ui"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist",
+    "src/components",
+    "src/styles"
+  ],
+  "scripts": {
+    "build": "tsdown"
+  },
   "exports": {
-    "./cn": "./src/lib/cn.ts",
-    "./variants": "./src/lib/variants.ts",
+    "./cn": {
+      "types": "./dist/lib/cn.d.mts",
+      "default": "./dist/lib/cn.mjs"
+    },
+    "./variants": {
+      "types": "./dist/lib/variants.d.mts",
+      "default": "./dist/lib/variants.mjs"
+    },
     "./theme.css": "./src/styles/theme.css",
-    "./rich-content.module.css": "./src/styles/rich-content.module.css",
-    "./prose.module.css": "./src/styles/prose.module.css",
+    "./rich-content.module.css": {
+      "types": "./src/styles/rich-content.module.css.d.ts",
+      "default": "./src/styles/rich-content.module.css"
+    },
+    "./prose.module.css": {
+      "types": "./src/styles/prose.module.css.d.ts",
+      "default": "./src/styles/prose.module.css"
+    },
     "./components/Surface.astro": "./src/components/Surface.astro",
     "./components/PageHeader.astro": "./src/components/PageHeader.astro",
     "./components/Prose.astro": "./src/components/Prose.astro",
@@ -25,7 +60,7 @@
     "tailwind-merge": "^3.7.3"
   },
   "peerDependencies": {
-    "astro": ">=6.0.0",
-    "tailwindcss": ">=4.0.0"
+    "astro": "^6.0.0 || ^7.0.0",
+    "tailwindcss": "^4.0.0"
   }
 }
