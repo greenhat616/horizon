@@ -1,8 +1,0 @@
-@import "tailwindcss";
-@import "@horizon/ui/theme.css";
-
-/* ─── Site-level theme customization ─────────────────────────────────────────
- * All Horizon UI primitives, Prose Markdown styles, and comment plugins derive
- * their full light/dark scales from `--hz-accent` via `color-mix()`. Prefer
- * configuring `theme.accent` in `horizon.config.ts`, or override tokens here.
- */

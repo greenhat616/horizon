@@ -1,0 +1,32 @@
+---
+/**
+ * index.astro — Site home page (post list, page 1).
+ */
+
+import { getCollection } from "astro:content";
+import { horizonConfig, withBase } from "virtual:horizon/config";
+import { toCardData } from "@horizon/theme/internal/post-card";
+import { isListable } from "@horizon/theme/internal/posts";
+import ListLayout from "../layouts/ListLayout.astro";
+
+const PAGE_SIZE = horizonConfig.theme.pageSize;
+
+const allPosts = (await getCollection("posts")).filter(isListable);
+
+const sorted = allPosts.sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+
+const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
+const pagePosts = sorted.slice(0, PAGE_SIZE);
+
+const posts = await Promise.all(pagePosts.map(toCardData));
+---
+
+<ListLayout
+  isHome={true}
+  posts={posts}
+  page={1}
+  totalPages={totalPages}
+  nextUrl={totalPages > 1 ? withBase("/posts/page/2/") : undefined}
+/>

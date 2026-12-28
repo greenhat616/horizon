@@ -1,0 +1,96 @@
+---
+/**
+ * [...page].astro — Generic standalone page route driven by the `pages` collection.
+ */
+
+import { getCollection, render } from "astro:content";
+import Surface from "@horizon/ui/components/Surface.astro";
+import Prose from "@horizon/ui/components/Prose.astro";
+import { horizonConfig } from "virtual:horizon/config";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PostLayout from "../layouts/PostLayout.astro";
+
+export async function getStaticPaths() {
+  const resolvePageSlug = (entry: {
+    id: string;
+    data: { slug?: string | null };
+  }): string => {
+    const raw = entry.data.slug ?? entry.id.replace(/\.mdx?$/i, "");
+    return raw.replace(/^\/+|\/+$/g, "");
+  };
+
+  const isProd = import.meta.env.PROD;
+  const pages = await getCollection("pages");
+
+  return pages
+    .filter((entry) => {
+      if (isProd && entry.data.draft) return false;
+      const slug = resolvePageSlug(entry);
+      return slug !== "" && slug !== "friends";
+    })
+    .map((entry) => ({
+      params: { page: resolvePageSlug(entry) },
+      props: { entry },
+    }));
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const {
+  Content,
+  headings: rawHeadings,
+  remarkPluginFrontmatter,
+} = await render(entry);
+
+const headings = rawHeadings.filter((h) => h.slug !== "footnote-label");
+const rawReadingSeconds = remarkPluginFrontmatter?.readingSeconds as
+  number | undefined;
+const readingSeconds =
+  typeof rawReadingSeconds === "number" ? rawReadingSeconds : undefined;
+const gitLastModified = remarkPluginFrontmatter?.lastModified as
+  string | undefined;
+const effectiveLastmod: Date | undefined =
+  data.lastmod ??
+  data.updated ??
+  (gitLastModified ? new Date(gitLastModified) : undefined);
+
+const enableImageViewer =
+  horizonConfig.theme.imageViewer && !(data.disableImageViewer ?? false);
+---
+
+{data.layout === "plain" ? (
+  <BaseLayout
+    title={data.title}
+    description={data.description ?? undefined}
+    enableLaTeX={data.enableLaTeX}
+  >
+    <Surface variant="plain">
+      <Prose padded={false} viewerScope={enableImageViewer}>
+        <Content />
+      </Prose>
+    </Surface>
+  </BaseLayout>
+) : (
+  <PostLayout
+    title={data.title}
+    description={data.description ?? undefined}
+    date={data.date}
+    lastmod={effectiveLastmod}
+    categories={data.categories ?? []}
+    tags={data.tags ?? []}
+    readingSeconds={readingSeconds}
+    featuredImage={data.featured_image ?? undefined}
+    headings={headings}
+    enableLaTeX={data.enableLaTeX}
+    disableToC={data.disableToC ?? false}
+    disableMetaInfo={data.disableMetaInfo ?? false}
+    disablePagination={data.disablePagination ?? true}
+    disableImageViewer={data.disableImageViewer ?? false}
+    disableCC={data.disableCC ?? false}
+    disableOutdatedNotice={data.disableOutdatedNotice ?? false}
+    comment={data.comment}
+    draft={data.draft}
+  >
+    <Content />
+  </PostLayout>
+)}

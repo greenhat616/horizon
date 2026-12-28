@@ -1,0 +1,32 @@
+---
+/**
+ * Footer.astro — Mobile-only footer (list paginator + copyright attribution).
+ */
+
+import PostPager from "virtual:horizon/components/PostPager";
+import SiteAttribution from "virtual:horizon/components/SiteAttribution";
+
+interface Props {
+  prevUrl?: string;
+  nextUrl?: string;
+  page?: number;
+  totalPages?: number;
+}
+
+const { prevUrl, nextUrl, page = 1, totalPages = 1 } = Astro.props;
+---
+
+<PostPager
+  variant="list"
+  page={page}
+  totalPages={totalPages}
+  prevHref={prevUrl}
+  nextHref={nextUrl}
+/>
+
+<footer
+  id="single-column-footer"
+  class="hidden px-5 py-10 text-center font-ui text-[13px] text-foreground max-desktop:block [&_a]:no-underline"
+>
+  <SiteAttribution />
+</footer>

@@ -1,0 +1,93 @@
+---
+/**
+ * posts/[...id].astro — Single post detail route (/posts/<slug>/).
+ */
+
+import { getCollection, render } from "astro:content";
+import { withBase } from "virtual:horizon/config";
+import {
+  assertUniqueSlugs,
+  isListable,
+  postSlug,
+} from "@horizon/theme/internal/posts";
+import PostLayout from "../../layouts/PostLayout.astro";
+
+export async function getStaticPaths() {
+  const allPosts = (await getCollection("posts")).filter(isListable);
+  assertUniqueSlugs(allPosts);
+
+  const sorted = allPosts.sort(
+    (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+  );
+
+  return sorted.map((post, index) => {
+    const newerPost = index > 0 ? sorted[index - 1] : undefined;
+    const olderPost = index < sorted.length - 1 ? sorted[index + 1] : undefined;
+
+    return {
+      params: { id: postSlug(post) },
+      props: {
+        post,
+        prevHref: olderPost
+          ? withBase(`/posts/${postSlug(olderPost)}/`)
+          : undefined,
+        prevTitle: olderPost?.data.title,
+        nextHref: newerPost
+          ? withBase(`/posts/${postSlug(newerPost)}/`)
+          : undefined,
+        nextTitle: newerPost?.data.title,
+      },
+    };
+  });
+}
+
+const { post, prevHref, prevTitle, nextHref, nextTitle } = Astro.props;
+const { data } = post;
+
+const {
+  Content,
+  headings: rawHeadings,
+  remarkPluginFrontmatter,
+} = await render(post);
+
+const headings = rawHeadings.filter((h) => h.slug !== "footnote-label");
+
+const rawReadingSeconds = remarkPluginFrontmatter?.readingSeconds as
+  number | undefined;
+const readingSeconds =
+  typeof rawReadingSeconds === "number" ? rawReadingSeconds : undefined;
+
+const gitLastModified = remarkPluginFrontmatter?.lastModified as
+  string | undefined;
+const effectiveLastmod: Date | undefined =
+  data.lastmod ??
+  data.updated ??
+  (gitLastModified ? new Date(gitLastModified) : undefined);
+---
+
+<PostLayout
+  title={data.title}
+  description={data.description ?? undefined}
+  date={data.date}
+  lastmod={effectiveLastmod}
+  categories={data.categories ?? []}
+  tags={data.tags ?? []}
+  readingSeconds={readingSeconds}
+  featuredImage={data.featured_image ?? undefined}
+  headings={headings}
+  enableLaTeX={data.enableLaTeX}
+  disableToC={data.disableToC ?? false}
+  disableMetaInfo={data.disableMetaInfo ?? false}
+  disablePagination={data.disablePagination ?? false}
+  disableImageViewer={data.disableImageViewer ?? false}
+  disableCC={data.disableCC ?? false}
+  disableOutdatedNotice={data.disableOutdatedNotice ?? false}
+  comment={data.comment}
+  draft={data.draft}
+  prevHref={prevHref}
+  prevTitle={prevTitle}
+  nextHref={nextHref}
+  nextTitle={nextTitle}
+>
+  <Content />
+</PostLayout>

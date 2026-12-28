@@ -1,0 +1,69 @@
+---
+/**
+ * Comments.astro — Pluggable comment widget mount point & Shadcn `<Skeleton>` loading state.
+ */
+
+import Skeleton from "@horizon/ui/components/Skeleton.astro";
+import { commentsProvider } from "virtual:horizon/comments-runtime";
+import { t } from "virtual:horizon/i18n";
+
+interface Props {
+  disabled?: boolean;
+}
+
+const { disabled = false } = Astro.props;
+const isActive = commentsProvider !== "none";
+---
+
+{isActive && <div
+  class="mt-2 border-t border-divider px-[35px] py-5 max-desktop:px-5 [&_iframe]:overflow-hidden!"
+>
+  {disabled ? (
+    <p class="text-center opacity-60">
+      <small>{t("comments.closed")}</small>
+    </p>
+  ) : (
+    <div id={commentsProvider} data-comments>
+      <div
+        class="flex min-h-[220px] flex-col gap-3 rounded-[var(--hz-radius)] border border-border bg-[var(--hz-surface-subtle)] px-4 py-3.5"
+        data-comments-skeleton
+        aria-busy="true"
+        aria-live="polite"
+      >
+        <Skeleton class="h-3.5 w-[48%]" />
+        <Skeleton class="min-h-[92px] flex-1 bg-brand/5 dark:bg-white/6" />
+        <div
+          class="flex items-center justify-between gap-3 pt-1"
+          data-comments-foot
+        >
+          <span
+            class="text-[13px] leading-[1.5] text-[#63737c] dark:text-[#8f98a0]"
+            data-comments-status
+          >
+            {t("comments.loading")}
+          </span>
+          <Skeleton
+            class="h-[30px] w-[84px] rounded-[var(--hz-radius)] bg-brand/12 dark:bg-brand/18"
+            data-comments-placeholder-btn
+          />
+        </div>
+      </div>
+    </div>
+  )}
+</div>}
+
+<script>
+  import { mountComments } from "virtual:horizon/comments-runtime";
+
+  const init = () => {
+    const container = document.querySelector<HTMLElement>("[data-comments]");
+    if (!container) return;
+    mountComments(container);
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init, { once: true });
+  } else {
+    init();
+  }
+</script>

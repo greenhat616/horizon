@@ -1,0 +1,10 @@
+---
+/**
+ * DraftBadge.astro — Draft corner pill overlaid on a post's featured image.
+ */
+
+import Badge from "@horizon/ui/components/Badge.astro";
+import { t } from "virtual:horizon/i18n";
+---
+
+<Badge variant="draftCorner">{t("post.draft")}</Badge>

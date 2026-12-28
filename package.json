@@ -21,22 +21,17 @@
     "lint:fix": "eslint . --fix",
     "fmt": "prettier --write .",
     "fmt:check": "prettier --check .",
-    "post:new": "node scripts/new-post.mjs",
-    "post:publish": "node scripts/publish-post.mjs",
+    "post:new": "horizon post new",
+    "post:publish": "horizon post publish",
     "freeze-urls": "astro-site-guard update-manifest",
-    "check:friends": "node scripts/check-friends.mjs",
+    "check:friends": "horizon friends check",
     "prepare": "husky"
   },
   "dependencies": {
-    "@astrojs/markdown-remark": "^7.4.0",
-    "@astrojs/mdx": "^8.2.1",
-    "@astrojs/rss": "^4.0.20",
-    "@astrojs/sitemap": "^3.7.8",
     "@horizon/astro-css-dts": "workspace:*",
-    "@horizon/astro-markdown": "workspace:*",
     "@horizon/astro-site-guard": "workspace:*",
     "@horizon/comments-artalk": "workspace:*",
-    "@horizon/ui": "workspace:*",
+    "@horizon/theme": "workspace:*",
     "astro": "^7.5.3"
   },
   "devDependencies": {

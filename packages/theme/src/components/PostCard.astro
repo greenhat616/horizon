@@ -1,0 +1,85 @@
+---
+/**
+ * PostCard.astro — List item card for home and taxonomy feeds.
+ */
+
+import type { PostCardMetaOptions } from "@horizon/theme/internal/post-card";
+import PostMeta from "virtual:horizon/components/PostMeta";
+import DraftBadge from "virtual:horizon/components/DraftBadge";
+
+export type MetaOptions = PostCardMetaOptions;
+
+interface Props {
+  href: string;
+  title: string;
+  summary?: string;
+  featuredImage?: string | null;
+  date: Date;
+  categories?: string[];
+  tags?: string[];
+  readingSeconds?: number;
+  draft?: boolean;
+  metaOptions?: PostCardMetaOptions;
+}
+
+const {
+  href,
+  title,
+  summary,
+  featuredImage,
+  date,
+  categories = [],
+  tags = [],
+  readingSeconds,
+  draft = false,
+  metaOptions = {},
+} = Astro.props;
+---
+
+<a
+  href={href}
+  class="group/card block cursor-pointer no-underline hover:bg-black/3 hover:no-underline dark:hover:bg-white/3 max-desktop:mb-[15px] max-desktop:bg-surface max-desktop:shadow-[0_0_8px_rgba(0,0,0,0.1)]"
+>
+  <div
+    class="mr-[28px] ml-[35px] flex flex-row items-center border-b border-divider py-[30px] group-last/card:border-b-0 max-desktop:m-0 max-desktop:flex-col-reverse max-desktop:border-b-0 max-desktop:p-0"
+  >
+    <div
+      class="min-w-0 flex-1 max-desktop:w-full max-desktop:bg-surface max-desktop:px-5 max-desktop:py-[15px]"
+    >
+      <div
+        class="mb-[10px] text-[30px] leading-[1.5em] font-semibold not-italic text-foreground group-hover/card:text-accent-hover group-hover/card:underline group-hover/card:[text-underline-position:under] max-desktop:mb-[5px] max-desktop:text-[22px] max-desktop:group-hover/card:no-underline"
+      >
+        {title}
+      </div>
+      {summary && <div
+        class="mb-[10px] text-[16px] leading-[1.5em] text-foreground group-hover/card:text-accent-hover max-desktop:mb-[5px]"
+      >
+        {summary}
+      </div>}
+      <PostMeta
+        date={date}
+        categories={categories}
+        tags={tags}
+        readingSeconds={readingSeconds}
+        draft={draft}
+        variant="item"
+        class="group-hover/card:text-accent-hover"
+        {...metaOptions}
+      />
+    </div>
+
+    {featuredImage && <div
+      class="ml-5 shrink-0 max-desktop:ml-0 max-desktop:w-full"
+    >
+      <div
+        class="relative aspect-video w-[230px] overflow-hidden rounded-[5px] max-desktop:w-full max-desktop:rounded-none dark:brightness-80"
+      >
+        <div
+          class="h-full w-full bg-cover bg-center bg-no-repeat transition-transform duration-300 ease-linear group-hover/card:scale-130"
+          style={`background-image: url('${featuredImage}')`}
+        />
+        {draft && <DraftBadge />}
+      </div>
+    </div>}
+  </div>
+</a>

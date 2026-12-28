@@ -5,7 +5,7 @@ export default {
   plugins: ["prettier-plugin-astro", "prettier-plugin-tailwindcss"],
   // Tailwind v4 has no tailwind.config.js — point the sorter at the CSS entry
   // (where `@import "tailwindcss"` and `@theme` live) so it knows the layer order.
-  tailwindStylesheet: "./src/styles/global.css",
+  tailwindStylesheet: "./packages/theme/src/styles/theme.css",
   overrides: [
     {
       files: "*.astro",

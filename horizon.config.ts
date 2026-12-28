@@ -12,8 +12,7 @@
  */
 
 import { artalkPlugin } from "@horizon/comments-artalk";
-import { defineHorizonConfig } from "./src/lib/horizon-config.ts";
-import { loadLocalEnv } from "./src/lib/load-env.ts";
+import { defineHorizonConfig, loadLocalEnv } from "@horizon/theme/config";
 
 loadLocalEnv();
 
@@ -70,6 +69,7 @@ export default defineHorizonConfig({
     rss: { enabled: true, fullContent: true },
     latex: true,
     hugoCompat: true,
+    cssDts: { roots: ["src", "packages"] },
   },
   commentPlugins: [artalkPlugin()],
   comments: artalkServer
