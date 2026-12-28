@@ -1,0 +1,70 @@
+name: Sync Starter Template
+
+on:
+  workflow_run:
+    workflows: ["Release"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      target_repo:
+        description: "Target GitHub template repository (owner/repo)"
+        required: false
+        default: "greenhat616/horizon-starter"
+
+jobs:
+  sync-starter:
+    if: >-
+      (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success') &&
+      secrets.STARTER_SYNC_TOKEN != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 10
+
+      - name: Stage standalone starter without workspace:* references
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const path = require("node:path");
+            const themePkg = JSON.parse(fs.readFileSync("packages/theme/package.json", "utf8"));
+            const stage = path.resolve(".starter-stage");
+            fs.rmSync(stage, { recursive: true, force: true });
+            fs.cpSync("templates/starter", stage, {
+              recursive: true,
+              filter: (src) => !["node_modules", "dist", ".astro"].includes(path.basename(src)),
+            });
+            const pkgPath = path.join(stage, "package.json");
+            const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
+            if (pkg.dependencies && pkg.dependencies["@horizon/theme"] === "workspace:*") {
+              pkg.dependencies["@horizon/theme"] = "^" + themePkg.version;
+            }
+            fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + "\n", "utf8");
+          '
+
+      - name: Generate standalone lockfile
+        working-directory: .starter-stage
+        run: pnpm install --lockfile-only --ignore-scripts
+
+      - name: Push to horizon-starter template repository
+        env:
+          TARGET_REPO: ${{ inputs.target_repo || 'greenhat616/horizon-starter' }}
+          STARTER_SYNC_TOKEN: ${{ secrets.STARTER_SYNC_TOKEN }}
+        run: |
+          cd .starter-stage
+          git init -b main
+          git config user.name "horizon-bot"
+          git config user.email "horizon-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "chore(starter): sync from horizon@${GITHUB_SHA::7}"
+          git remote add origin "https://x-access-token:${STARTER_SYNC_TOKEN}@github.com/${TARGET_REPO}.git"
+          git push --force origin main

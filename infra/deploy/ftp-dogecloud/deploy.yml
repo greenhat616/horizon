@@ -1,0 +1,94 @@
+name: Deploy via FTP + DogeCloud CDN
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 10
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Type check
+        run: pnpm check
+        env:
+          PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL || 'https://example.org' }}
+          PUBLIC_ARTALK_SERVER: ${{ vars.PUBLIC_ARTALK_SERVER }}
+
+      - name: Reject placeholder production domain
+        run: |
+          SITE_URL="${{ vars.PUBLIC_SITE_URL }}"
+          if [ -z "$SITE_URL" ] || echo "$SITE_URL" | grep -Eq 'https?://(example\.org|example\.com)(/|$)'; then
+            echo "::error::PUBLIC_SITE_URL must be set to a real production origin before deploying."
+            exit 1
+          fi
+
+      - name: Build
+        run: pnpm build
+        env:
+          PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL }}
+          PUBLIC_ARTALK_SERVER: ${{ vars.PUBLIC_ARTALK_SERVER }}
+
+      - name: Upload built site artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-dist
+          path: ./dist
+          retention-days: 7
+
+  deploy:
+    needs: [ci]
+    if: ${{ secrets.FTP_SERVER != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download built site artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: site-dist
+          path: ./dist
+
+      - name: Deploy via FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          port: ${{ secrets.FTP_PORT }}
+          protocol: ${{ secrets.FTP_PROTOCOL }}
+          server-dir: ${{ secrets.FTP_SERVER_DIR }}
+          local-dir: ./dist/
+
+      - name: Normalize site URL
+        id: site
+        if: ${{ secrets.DOGECLOUD_ACCESS_KEY != '' && secrets.DOGECLOUD_SECRET_KEY != '' }}
+        run: |
+          base="${{ vars.PUBLIC_SITE_URL }}"
+          echo "root=${base%/}/" >> "$GITHUB_OUTPUT"
+
+      - name: Refresh DogeCloud CDN cache
+        if: ${{ secrets.DOGECLOUD_ACCESS_KEY != '' && secrets.DOGECLOUD_SECRET_KEY != '' }}
+        uses: seatonjiang/dogecloud-cdn-action@1663c73df07915283caa80843f3409189aef7c32 # v1.0.0
+        with:
+          access_key: ${{ secrets.DOGECLOUD_ACCESS_KEY }}
+          secret_key: ${{ secrets.DOGECLOUD_SECRET_KEY }}
+          type: "path"
+          urls: |
+            ${{ steps.site.outputs.root }}

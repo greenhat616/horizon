@@ -1,4 +1,9 @@
 {
   "extends": "astro/tsconfigs/strict",
-  "exclude": ["dist", "packages/theme/dts-env"]
+  "exclude": [
+    "dist",
+    "packages/theme/dts-env",
+    "packages/create-horizon/template",
+    "templates"
+  ]
 }

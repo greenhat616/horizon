@@ -2,6 +2,22 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended"],
   "rebaseWhen": "conflicted",
-  "automerge": true,
-  "platformAutomerge": false
+  "packageRules": [
+    {
+      "groupName": "horizon packages",
+      "matchPackageNames": ["/^@horizon\\//"],
+      "automerge": false
+    },
+    {
+      "matchUpdateTypes": ["minor", "patch"],
+      "matchCurrentVersion": "!/^0/",
+      "automerge": true,
+      "platformAutomerge": true
+    },
+    {
+      "matchUpdateTypes": ["major"],
+      "automerge": false,
+      "labels": ["breaking-check"]
+    }
+  ]
 }

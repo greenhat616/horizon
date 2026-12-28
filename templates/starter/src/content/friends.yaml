@@ -1,0 +1,8 @@
+- id: astro-build
+  href: "https://astro.build/"
+  name: Astro
+  desc: The web framework for content-driven websites.
+- id: horizon-repo
+  href: "https://github.com/greenhat616/horizon"
+  name: Horizon
+  desc: Zero-framework static blog theme and toolkit for Astro.

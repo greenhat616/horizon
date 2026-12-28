@@ -1,0 +1,30 @@
+---
+title: MDX 与内置富文本组件
+slug: mdx-and-components
+date: 2026-01-05T09:15:00+08:00
+description: 在 MDX 文章中直接使用 @horizon/theme 提供的 Notice 提示框与脚注、注音语法。
+tags:
+  - MDX
+  - 组件
+categories:
+  - 排版示例
+draft: false
+---
+
+import Notice from "@horizon/theme/components/Notice.astro";
+
+在 `.mdx` 文章中可以直接引入 `@horizon/theme/components/*` 下的组件。
+
+<Notice type="tip" title="提示">
+  `@horizon/theme` 默认聚合了 `@astrojs/mdx` 与 `@horizon/astro-markdown`，无需在 `astro.config.ts` 中手工编排插件顺序。
+</Notice>
+
+<Notice type="warning" title="外链资源安全">
+  构建期 `@horizon/astro-site-guard` 会自动扫描产物 HTML，拦截不安全的第三方 CDN 并校验 SRI 完整性。
+</Notice>
+
+## 脚注与注音指令
+
+Horizon 内置 GFM 脚注[^1] 以及 `remark-ruby-directive` 注音语法：:ruby[地平线]{Horizon}。
+
+[^1]: 脚注标记会自动渲染为紧凑胶囊样式，并在目录（ToC）中自动过滤隐藏标题。

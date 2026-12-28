@@ -1,0 +1,29 @@
+{
+  "name": "horizon-starter",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12.0",
+    "pnpm": ">=10.0.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "post:new": "horizon post new",
+    "post:publish": "horizon post publish",
+    "check:friends": "horizon friends check"
+  },
+  "dependencies": {
+    "@horizon/theme": "workspace:*",
+    "astro": "^7.5.3",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
+  }
+}
