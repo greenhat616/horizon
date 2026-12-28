@@ -1,28 +1,23 @@
 /**
  * outdated-runtime.ts — Client-side outdated-notice reveal.
- * Zero deps. No dayjs. Uses native Intl.RelativeTimeFormat.
- *
- * Companion to OutdatedNotice.astro (build-time first pass).
- * At runtime, re-checks against the visitor's actual Date.now() so the
- * notice can appear even for cached/statically-served pages.
- *
- * Expected DOM per notice:
- *   <div data-outdated-notice
- *        data-stale-after="<ISO-8601 timestamp>"
- *        data-lastmod="<ISO-8601 timestamp>"
- *        hidden>
- *     ...
- *     <span data-relative-time></span>
- *   </div>
- *
- * Exports:
- *   initOutdatedNotices()  — call once on DOMContentLoaded
+ * Zero deps. No dayjs. Uses native Intl.RelativeTimeFormat bound to each
+ * notice's `data-lang` attribute (falling back to `<html lang>`).
  */
 
-const rtf = new Intl.RelativeTimeFormat("zh-CN", { numeric: "auto" });
+const formatters = new Map<string, Intl.RelativeTimeFormat>();
+
+function getRelativeFormatter(lang: string): Intl.RelativeTimeFormat {
+  let fmt = formatters.get(lang);
+  if (!fmt) {
+    fmt = new Intl.RelativeTimeFormat(lang, { numeric: "auto" });
+    formatters.set(lang, fmt);
+  }
+  return fmt;
+}
 
 /** Returns a human-readable relative string for a past date. */
-function relativeTime(pastMs: number): string {
+function relativeTime(pastMs: number, lang: string): string {
+  const rtf = getRelativeFormatter(lang);
   const diffMs = pastMs - Date.now(); // negative for past dates
   const diffMonths = diffMs / (1000 * 60 * 60 * 24 * 30.4375);
 
@@ -36,6 +31,7 @@ function relativeTime(pastMs: number): string {
 /** Scan all [data-outdated-notice] elements and reveal those past their stale date. */
 export function initOutdatedNotices(): void {
   const now = Date.now();
+  const docLang = document.documentElement.lang || "en";
 
   document
     .querySelectorAll<HTMLElement>("[data-outdated-notice]")
@@ -46,16 +42,15 @@ export function initOutdatedNotices(): void {
 
       const staleAfter = Date.parse(staleAfterRaw);
       const lastmod = Date.parse(lastmodRaw);
-      if (isNaN(staleAfter) || isNaN(lastmod)) return;
+      if (Number.isNaN(staleAfter) || Number.isNaN(lastmod)) return;
 
       if (now >= staleAfter) {
-        // reveal
         el.removeAttribute("hidden");
 
-        // update relative-time span
         const relSpan = el.querySelector<HTMLElement>("[data-relative-time]");
         if (relSpan) {
-          relSpan.textContent = relativeTime(lastmod);
+          const lang = el.dataset["lang"] || docLang;
+          relSpan.textContent = relativeTime(lastmod, lang);
         }
       }
     });

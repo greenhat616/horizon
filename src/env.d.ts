@@ -1,9 +1,14 @@
-declare module "virtual:horizon/comments-runtime" {
-  import type { CommentMountContext } from "./lib/comments/types.ts";
+declare module "virtual:horizon/config" {
+  export const horizonConfig: import("./lib/horizon-config.ts").ResolvedHorizonConfig;
+  export function withBase(path: string): string;
+  export function stripBase(pathname: string): string;
+  export default horizonConfig;
+}
 
+declare module "virtual:horizon/comments-runtime" {
   export const commentsProvider: string;
   export function mountComments(
     container: HTMLElement,
-    context?: CommentMountContext,
+    context?: import("./lib/comments/types.ts").CommentMountContext,
   ): void;
 }

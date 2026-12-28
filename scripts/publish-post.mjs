@@ -8,9 +8,9 @@
  * existing line endings.
  *
  * Usage:
- *   pnpm post:publish              # interactive picker over all drafts
- *   pnpm post:publish <slug>       # match by frontmatter slug
- *   pnpm post:publish <filename>   # match by file name (with or without .md)
+ *   pnpm post:publish [--tz <IANA>]              # interactive picker over all drafts
+ *   pnpm post:publish [--tz <IANA>] <slug>       # match by frontmatter slug
+ *   pnpm post:publish [--tz <IANA>] <filename>   # match by file name (with or without .md)
  *
  * After publishing, run `pnpm freeze-urls` (or `UPDATE_URL_MANIFEST=1 pnpm build`)
  * so the now-published route enters the url-manifest.json parity baseline.
@@ -21,22 +21,20 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createInterface } from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
+import { formatIsoInTimeZone, parseTimeZoneArgs } from "./lib/date-iso.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const POSTS_DIR = join(__dirname, "..", "src", "content", "posts");
+const ROOT_DIR = join(__dirname, "..");
+const POSTS_DIR = join(ROOT_DIR, "src", "content", "posts");
+const { timeZone, positional } = parseTimeZoneArgs(
+  process.argv.slice(2),
+  ROOT_DIR,
+);
 
 const FRONTMATTER_RE = /^(---\r?\n)([\s\S]*?)(\r?\n---)/;
 const SLUG_RE = /^slug:\s*['"]?(.+?)['"]?\s*$/m;
 const TITLE_RE = /^title:\s*['"]?(.*?)['"]?\s*$/m;
 const DRAFT_TRUE_RE = /^draft:\s*true\s*$/m;
-
-/** Format a Date as a bare Asia/Shanghai ISO string, e.g. 2026-06-23T15:04:09+08:00. */
-function shanghaiISO(date) {
-  const opts = { timeZone: "Asia/Shanghai" };
-  const ymd = date.toLocaleDateString("en-CA", opts);
-  const hms = date.toLocaleTimeString("en-GB", { ...opts, hour12: false });
-  return `${ymd}T${hms}+08:00`;
-}
 
 function readFrontmatter(content) {
   const m = FRONTMATTER_RE.exec(content);
@@ -64,7 +62,7 @@ const drafts = allMd
   .filter(Boolean);
 
 async function resolveTarget() {
-  const arg = process.argv[2]?.trim();
+  const arg = positional[0]?.trim();
 
   if (arg) {
     const key = arg.toLowerCase().replace(/\.md$/, "");
@@ -118,7 +116,7 @@ if (!m) {
 }
 
 const eol = m[1].includes("\r\n") ? "\r\n" : "\n";
-const now = shanghaiISO(new Date());
+const now = formatIsoInTimeZone(new Date(), timeZone);
 
 let fmBody = m[2];
 fmBody = setField(fmBody, "draft", "false", eol);

@@ -13,7 +13,9 @@
  */
 
 import { getCollection } from "astro:content";
+import { horizonConfig } from "virtual:horizon/config";
 import ListLayout from "../../layouts/ListLayout.astro";
+import { createTranslator } from "../../lib/i18n/index.ts";
 import { urlizeTerm } from "../../lib/taxonomy";
 import { toCardData } from "../../lib/post-card";
 import { isListable } from "../../lib/posts";
@@ -53,12 +55,16 @@ interface Props {
 }
 
 const { category, catPosts } = Astro.props;
+const t = createTranslator(
+  horizonConfig.site.lang,
+  horizonConfig.theme.i18nOverrides,
+);
 
 const posts = await Promise.all(catPosts.map(toCardData));
 ---
 
 <ListLayout
-  title={`分类：${category}`}
-  description={`分类 "${category}" 下的全部文章`}
+  title={t("page.categoryTitle", { name: category })}
+  description={t("page.categoryDescription", { name: category })}
   posts={posts}
 />

@@ -5,6 +5,8 @@
 
 import Button from "@horizon/ui/components/Button.astro";
 import Icon from "@horizon/ui/components/Icon.astro";
+import { horizonConfig } from "virtual:horizon/config";
+import { createTranslator } from "../lib/i18n/index.ts";
 import DarkModeToggle from "./DarkModeToggle.astro";
 
 interface Props {
@@ -16,6 +18,10 @@ interface Props {
 
 const { prevUrl, nextUrl, page, total } = Astro.props;
 const showPagination = total !== undefined && total > 1;
+const t = createTranslator(
+  horizonConfig.site.lang,
+  horizonConfig.theme.i18nOverrides,
+);
 ---
 
 <aside
@@ -32,7 +38,7 @@ const showPagination = total !== undefined && total > 1;
       data-back-to-top
       id="globalBackToTop"
       href="#top"
-      aria-label="回到顶部"
+      aria-label={t("aria.backToTop")}
       aria-hidden="true"
       class="transition-[visibility,opacity] duration-500 ease-linear"
     >
@@ -43,7 +49,11 @@ const showPagination = total !== undefined && total > 1;
 
     {showPagination && (
       <>
-        {prevUrl && <Button variant="action" href={prevUrl} aria-label="上一页">
+        {prevUrl && <Button
+          variant="action"
+          href={prevUrl}
+          aria-label={t("aria.prevPage")}
+        >
           <Icon name="chevron_left" />
         </Button>}
 
@@ -59,7 +69,11 @@ const showPagination = total !== undefined && total > 1;
           </span>
         </div>
 
-        {nextUrl && <Button variant="action" href={nextUrl} aria-label="下一页">
+        {nextUrl && <Button
+          variant="action"
+          href={nextUrl}
+          aria-label={t("aria.nextPage")}
+        >
           <Icon name="chevron_right" />
         </Button>}
       </>

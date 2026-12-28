@@ -9,9 +9,13 @@
 import Badge from "@horizon/ui/components/Badge.astro";
 import Icon from "@horizon/ui/components/Icon.astro";
 import { cn } from "@horizon/ui/cn";
-import { formatDate, formatDateDash } from "../lib/dates";
-import { formatReadingTime } from "@horizon/astro-markdown/reading-time";
-import { urlizeTerm } from "../lib/taxonomy";
+import { horizonConfig, withBase } from "virtual:horizon/config";
+import { formatDate, formatDateDash } from "../lib/dates.ts";
+import {
+  createTranslator,
+  formatReadingTimeForLocale,
+} from "../lib/i18n/index.ts";
+import { urlizeTerm } from "../lib/taxonomy.ts";
 
 interface Props {
   date: Date;
@@ -44,10 +48,20 @@ const {
   class: className,
 } = Astro.props;
 
+const {
+  site: { lang, timeZone },
+  theme: { i18nOverrides },
+} = horizonConfig;
+
+const t = createTranslator(lang, i18nOverrides);
 const formattedDate =
-  dateStyle === "dash" ? formatDateDash(date) : formatDate(date);
+  dateStyle === "dash"
+    ? formatDateDash(date, timeZone)
+    : formatDate(date, lang, timeZone);
 const readingTimeText =
-  readingSeconds != null ? formatReadingTime(readingSeconds) : "";
+  readingSeconds != null
+    ? formatReadingTimeForLocale(readingSeconds, lang, i18nOverrides)
+    : "";
 ---
 
 <div
@@ -67,7 +81,8 @@ const readingTimeText =
     <>
       &emsp;
       <Icon name="folder" variant="meta" />
-      {categories.map((cat) => <a href={`/categories/${urlizeTerm(cat)}/`}
+      {categories.map((cat) => <a
+        href={withBase(`/categories/${urlizeTerm(cat)}/`)}
         >{cat}</a
       >)}
     </>
@@ -79,7 +94,7 @@ const readingTimeText =
       <Icon name="label" variant="meta" />
       {tags.map((tag, i) => (
         <>
-          <a href={`/tags/${urlizeTerm(tag)}/`}>{tag}</a>
+          <a href={withBase(`/tags/${urlizeTerm(tag)}/`)}>{tag}</a>
           {i < tags.length - 1 && " "}
         </>
       ))}
@@ -97,7 +112,7 @@ const readingTimeText =
   {draft && (
     <>
       &emsp;
-      <Badge variant="draftInline">草稿</Badge>
+      <Badge variant="draftInline">{t("post.draft")}</Badge>
     </>
   )}
 </div>

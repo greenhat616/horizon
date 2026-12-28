@@ -8,9 +8,16 @@ import { getCollection } from "astro:content";
 import Surface from "@horizon/ui/components/Surface.astro";
 import PageHeader from "@horizon/ui/components/PageHeader.astro";
 import Badge from "@horizon/ui/components/Badge.astro";
+import { horizonConfig, withBase } from "virtual:horizon/config";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { urlizeTerm } from "../../lib/taxonomy";
-import { isListable } from "../../lib/posts";
+import { createTranslator } from "../../lib/i18n/index.ts";
+import { urlizeTerm } from "../../lib/taxonomy.ts";
+import { isListable } from "../../lib/posts.ts";
+
+const t = createTranslator(
+  horizonConfig.site.lang,
+  horizonConfig.theme.i18nOverrides,
+);
 
 const allPosts = await getCollection("posts");
 const published = allPosts.filter(isListable);
@@ -31,20 +38,23 @@ const categories = [...catMap.entries()].sort(
 );
 ---
 
-<BaseLayout title="分类" description="所有分类">
+<BaseLayout
+  title={t("page.categoriesTitle")}
+  description={t("page.categoriesDescription")}
+>
   <Surface variant="article">
     <article class="pb-5">
-      <PageHeader title="分类" />
+      <PageHeader title={t("page.categoriesTitle")} />
       <div
         class="px-[30px] pt-[35px] pb-[30px] max-desktop:px-5 max-desktop:pt-5 max-desktop:pb-[30px]"
       >
         <p class="mb-6 text-[0.95em] text-muted-foreground">
-          共 {categories.length} 个分类
+          {t("page.categoriesCount", { count: categories.length })}
         </p>
         <div class="flex flex-wrap gap-2.5">
           {categories.map(([slug, { label, count }]) => <Badge
             variant="tag"
-            href={`/categories/${slug}/`}
+            href={withBase(`/categories/${slug}/`)}
           >
             <span>{label}</span>
             <Badge variant="count">{count}</Badge>

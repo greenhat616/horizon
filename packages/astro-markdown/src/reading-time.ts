@@ -61,19 +61,40 @@ export function countWordsStandard(text: string): number {
   return count;
 }
 
+export interface ReadingTimeUnits {
+  readonly minuteSingular?: string;
+  readonly minutePlural?: string;
+  readonly secondSingular?: string;
+  readonly secondPlural?: string;
+}
+
+const DEFAULT_UNITS: Required<ReadingTimeUnits> = {
+  minuteSingular: "minute",
+  minutePlural: "min",
+  secondSingular: "second",
+  secondPlural: "s",
+};
+
 /**
- * Format reading time in seconds identically to Hugo's diary theme:
- *   e.g. 1500.0 → "25 min 0 s", 24.5 → "24 s", 61 → "1 min 1 s".
+ * Format reading time in seconds with optional localized unit strings.
+ * Defaults to Hugo's diary theme English units when `units` is omitted:
+ *   e.g. 1500.0 → "25 min 0 s", 24.5 → "24 s", 61 → "1 minute 1 second".
  */
-export function formatReadingTime(readSeconds: number): string {
+export function formatReadingTime(
+  readSeconds: number,
+  units?: ReadingTimeUnits,
+): string {
   const minutes = Math.floor(readSeconds / 60);
   const seconds = Math.trunc(readSeconds) % 60;
+  const u = { ...DEFAULT_UNITS, ...units };
 
   const parts: string[] = [];
   if (minutes > 0) {
-    parts.push(`${minutes} ${minutes === 1 ? "minute" : "min"}`);
+    parts.push(
+      `${minutes} ${minutes === 1 ? u.minuteSingular : u.minutePlural}`,
+    );
   }
-  parts.push(`${seconds} ${seconds === 1 ? "second" : "s"}`);
+  parts.push(`${seconds} ${seconds === 1 ? u.secondSingular : u.secondPlural}`);
   return parts.join(" ");
 }
 

@@ -1,4 +1,4 @@
-import { defineConfig, envField } from "astro/config";
+import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import mdx from "@astrojs/mdx";
 import tailwindcss from "@tailwindcss/vite";
@@ -6,9 +6,11 @@ import cssModuleDts from "@horizon/astro-css-dts";
 import horizonMarkdown from "@horizon/astro-markdown";
 import siteGuard from "@horizon/astro-site-guard";
 import horizonConfig from "./horizon.config.ts";
-import horizonComments, {
+import horizonCore, {
   resolveHorizonComments,
-} from "./src/integrations/horizon-comments.ts";
+} from "./src/integrations/horizon-core.ts";
+import { resolveHorizonConfig } from "./src/lib/horizon-config.ts";
+import { createTranslator } from "./src/lib/i18n/index.ts";
 import remarkHugoShortcodes from "./src/plugins/remark-hugo-shortcodes.ts";
 import { BANNED_CDN, CDN } from "./src/lib/cdn.ts";
 import { loadLocalEnv } from "./src/lib/load-env.ts";
@@ -16,31 +18,25 @@ import { loadLocalEnv } from "./src/lib/load-env.ts";
 // Ensure local .env is loaded before reading process.env (idempotent with horizon.config.ts).
 loadLocalEnv();
 
-const SITE_URL = process.env.PUBLIC_SITE_URL?.trim() || horizonConfig.site.url;
+const resolvedConfig = resolveHorizonConfig(horizonConfig);
 const resolvedComments = resolveHorizonComments(horizonConfig);
+const t = createTranslator(
+  resolvedConfig.site.lang,
+  resolvedConfig.theme.i18nOverrides,
+);
 const urlManifestConfig = horizonConfig.guard?.urlManifest;
 
 export default defineConfig({
   output: "static",
-  site: SITE_URL,
+  site: resolvedConfig.site.url,
+  base: resolvedConfig.site.base !== "/" ? resolvedConfig.site.base : undefined,
   trailingSlash: "always",
   // Astro v7 changed the default to 'jsx', which strips whitespace between inline
   // elements following JSX/React rules. Pin to the v6 HTML-aware behavior so the
   // rendered output stays byte-equivalent with the parity baseline.
   compressHTML: true,
-  env: {
-    schema: {
-      PUBLIC_SITE_URL: envField.string({
-        context: "client",
-        access: "public",
-        url: true,
-        optional: true,
-        default: horizonConfig.site.url,
-      }),
-    },
-  },
   integrations: [
-    horizonComments(horizonConfig),
+    horizonCore(horizonConfig),
     cssModuleDts({
       roots: ["src", "packages"],
       failOnDrift: Boolean(process.env.CI),
@@ -53,6 +49,10 @@ export default defineConfig({
         terminal: true,
         codeGroup: true,
         injectCopyScript: true,
+        copyLabel: t("codeCard.copy"),
+        commandsCopyLabel: t("codeCard.copyCommandsOnly"),
+        commandsCopyTitle: t("codeCard.copyCommandsTitle"),
+        copiedLabel: t("codeCard.copied"),
       },
       tableWrap: {
         className: "hz-table-scroll",
@@ -86,7 +86,7 @@ export default defineConfig({
         enabled: true,
         ruby: true,
       },
-      // Site-specific Hugo shortcode pre-processor stays in the host app.
+      // Site-specific Hugo shortcode pre-processor stays in the host app until PR 4.
       extraRemarkPlugins: [remarkHugoShortcodes],
     }),
     siteGuard({

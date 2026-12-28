@@ -1,6 +1,6 @@
 ---
 /**
- * CCLicense.astro — Creative Commons license block.
+ * CCLicense.astro — Configurable license block driven by `horizonConfig.license`.
  *
  * Layout, spacing, and typography use Tailwind utilities; only the rotated
  * `/images/cc.svg` CSS mask pseudo-element lives in `CCLicense.module.css`
@@ -8,6 +8,8 @@
  */
 
 import { cn } from "@horizon/ui/cn";
+import { horizonConfig } from "virtual:horizon/config";
+import { createTranslator } from "../lib/i18n/index.ts";
 import styles from "./CCLicense.module.css";
 
 interface Props {
@@ -17,42 +19,85 @@ interface Props {
 }
 
 const { title, siteTitle, url } = Astro.props;
+const {
+  site: { lang },
+  theme: { i18nOverrides },
+  license,
+} = horizonConfig;
+
+const t = createTranslator(lang, i18nOverrides);
 
 const displayTitle =
   siteTitle && title !== siteTitle ? `${title} - ${siteTitle}` : title;
+
+function resolveLicenseLink(): { name: string; url: string } {
+  const { preset } = license;
+  if (typeof preset === "object") {
+    return preset;
+  }
+  const isZh = lang === "zh-CN";
+  switch (preset) {
+    case "cc-by-4.0":
+      return {
+        name: t("post.licenseCcBy4"),
+        url: isZh
+          ? "https://creativecommons.org/licenses/by/4.0/deed.zh"
+          : "https://creativecommons.org/licenses/by/4.0/",
+      };
+    case "mit":
+      return {
+        name: t("post.licenseMit"),
+        url: "https://opensource.org/licenses/MIT",
+      };
+    case "cc-by-nc-sa-4.0":
+    default:
+      return {
+        name: t("post.licenseCcByNcSa4"),
+        url: isZh
+          ? "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh"
+          : "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      };
+  }
+}
+
+const resolvedLicense = resolveLicenseLink();
 ---
 
-<div
+{license.enabled && <div
   data-cc-license
   class={cn(
     styles.watermark,
     "relative z-0 -mx-[30px] mt-[40.8px] overflow-hidden bg-brand/5 px-[30px] pt-[35px] pb-[30px] text-accent-hover [&_p]:mb-0 dark:text-brand-bright dark:[&_a]:text-brand-bright max-desktop:-mx-5 max-desktop:px-5 max-desktop:pt-5 max-desktop:pb-[30px]",
   )}
 >
-  <p>文章标题：{displayTitle}</p>
-  <p>文章地址：<a href={url} target="_blank" rel="noopener">{url}</a></p>
   <p>
-    本文采用{" "}
-    <b>
-      <a
-        href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh"
-        target="_blank"
-        rel="noopener"
-      >
-        知识共享署名-非商业性使用-相同方式共享 4.0 国际许可协议
-      </a>
-    </b
-    >{" "} 进行许可。
+    {t("post.licenseTitle")}
+    {displayTitle}
   </p>
   <p>
-    文本排版遵循{" "}
+    {t("post.licenseUrl")}
+    <a href={url} target="_blank" rel="noopener">
+      {url}
+    </a>
+  </p>
+  <p>
+    {t("post.licensePrefix")}
+    <b>
+      <a href={resolvedLicense.url} target="_blank" rel="noopener">
+        {resolvedLicense.name}
+      </a>
+    </b>
+    {t("post.licenseSuffix")}
+  </p>
+  {license.showCopywritingGuide && <p>
+    {t("post.copywritingPrefix")}
     <a
       href="https://github.com/sparanoid/chinese-copywriting-guidelines"
       target="_blank"
       rel="noopener"
     >
-      中文文案排版指北
+      {t("post.copywritingGuide")}
     </a>
-    ；允许自由转载和修改，但请务必标明文章来源且不得运用于商业目的并以相同方式分享（不得破坏排版格式）。
-  </p>
-</div>
+    {t("post.copywritingSuffix")}
+  </p>}
+</div>}

@@ -1,27 +1,29 @@
 /**
  * index.xml.ts — Full-content RSS 2.0 feed at /index.xml.
  *
- * Mirrors themes/diary/layouts/index.rss.xml:
- *   - Channel title:       藤之青
- *   - Channel description: 亲眼所见，亦非真实
+ * Driven by `horizonConfig` (`virtual:horizon/config`):
+ *   - Channel title / description / site URL / language from `horizonConfig.site`
  *   - Items: published posts (draft=false, hidden=false), newest first
- *   - Per item: title, pubDate=data.date, content=full HTML,
- *               description=plain excerpt, link=absolute,
- *               guid=absolute link (matches Hugo .Permalink)
- *
- * Full-content rendering reuses the shared `createMarkdownProcessor()` from
- * `@horizon/astro-markdown/processor` so the feed shares the exact same GFM +
- * directive + ruby stack as the site while stripping legacy Hugo shortcodes.
+ *   - Full-content rendering reuses `createMarkdownProcessor()` from
+ *     `@horizon/astro-markdown/processor`.
  */
 
 import rss from "@astrojs/rss";
 import { getCollection } from "astro:content";
 import type { APIContext } from "astro";
 import { createMarkdownProcessor } from "@horizon/astro-markdown/processor";
-import site from "../../site.config";
+import { horizonConfig, withBase } from "virtual:horizon/config";
 import { stripShortcodes } from "../plugins/remark-hugo-shortcodes.ts";
 
-const { title: SITE_TITLE, description: SITE_DESCRIPTION } = site;
+const {
+  site: {
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    url: SITE_URL,
+    lang: SITE_LANG,
+  },
+  features: { rss: rssConfig },
+} = horizonConfig;
 
 const markdownProcessor = createMarkdownProcessor({
   gfm: true,
@@ -37,8 +39,7 @@ export async function GET(context: APIContext) {
     .filter((p) => !p.data.draft && !p.data.hidden)
     .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 
-  const siteOrigin =
-    context.site?.toString().replace(/\/$/, "") ?? "https://i.a632079.me";
+  const siteOrigin = (context.site?.toString() ?? SITE_URL).replace(/\/+$/, "");
 
   const items = await Promise.all(
     published.map(async (post) => {
@@ -49,15 +50,17 @@ export async function GET(context: APIContext) {
         .split("/")
         .map((seg) => encodeURIComponent(seg))
         .join("/");
-      const link = `${siteOrigin}/posts/${encodedSlug}/`;
+      const link = `${siteOrigin}${withBase(`/posts/${encodedSlug}/`)}`;
 
-      // Render markdown body to HTML for full-content feed.
+      // Render markdown body to HTML for full-content feed when enabled.
       let content: string | undefined;
-      try {
-        content = await markdownProcessor.render(post.body ?? "");
-      } catch {
-        // Render failure falls back to description-only.
-        content = undefined;
+      if (rssConfig.fullContent) {
+        try {
+          content = await markdownProcessor.render(post.body ?? "");
+        } catch {
+          // Render failure falls back to description-only.
+          content = undefined;
+        }
       }
 
       // description: plain-text excerpt for feed readers that ignore content:encoded
@@ -79,11 +82,11 @@ export async function GET(context: APIContext) {
   return rss({
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    site: context.site!,
+    site: context.site ?? SITE_URL,
     // We already include trailing slashes in each link/guid; disable auto-append.
     trailingSlash: false,
     items,
-    customData: `<language>zh-cn</language>`,
+    customData: `<language>${SITE_LANG.toLowerCase()}</language>`,
     xmlns: {
       content: "http://purl.org/rss/1.0/modules/content/",
     },

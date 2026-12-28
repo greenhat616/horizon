@@ -6,6 +6,8 @@
 
 import Button from "@horizon/ui/components/Button.astro";
 import Icon from "@horizon/ui/components/Icon.astro";
+import { horizonConfig } from "virtual:horizon/config";
+import { createTranslator } from "../lib/i18n/index.ts";
 
 interface Props {
   prevHref?: string;
@@ -26,44 +28,49 @@ const {
   page = 1,
   totalPages = 1,
 } = Astro.props;
+
+const t = createTranslator(
+  horizonConfig.site.lang,
+  horizonConfig.theme.i18nOverrides,
+);
 ---
 
 {variant === "post" && <nav
   class="flex w-full justify-between px-[35px] py-5 max-desktop:px-5 [&_a]:no-underline"
-  aria-label="上下篇文章导航"
+  aria-label={t("nav.postPager")}
 >
   {nextHref ? (
     <a class="w-1/2 pr-[5px] text-left" href={nextHref}>
-      ← 较新的文章
+      ← {t("nav.newerPost")}
       <br />
       {nextTitle}
     </a>
   ) : (
     <span class="w-1/2 pr-[5px] text-left text-accent dark:text-foreground">
-      ← 较新的文章
+      ← {t("nav.newerPost")}
       <br />
-      已是最新
+      {t("nav.newest")}
     </span>
   )}
 
   {prevHref ? (
     <a class="w-1/2 pl-[5px] text-right" href={prevHref}>
-      较旧的文章 →<br />
+      {t("nav.olderPost")} →<br />
       {prevTitle}
     </a>
   ) : (
     <span class="w-1/2 pl-[5px] text-right text-accent dark:text-foreground">
-      较旧的文章 →<br /> 已是最旧
+      {t("nav.olderPost")} →<br /> {t("nav.oldest")}
     </span>
   )}
 </nav>}
 
 {variant === "list" && totalPages > 1 && <nav
   class="mt-[15px] hidden flex-row justify-between max-desktop:flex"
-  aria-label="分页导航"
+  aria-label={t("nav.pagination")}
 >
   {prevHref ? (
-    <Button variant="action" href={prevHref} aria-label="上一页">
+    <Button variant="action" href={prevHref} aria-label={t("aria.prevPage")}>
       <Icon name="chevron_left" />
     </Button>
   ) : (
@@ -75,11 +82,14 @@ const {
   <div
     class="flex w-1/4 flex-col items-center justify-center py-[15px] font-mono text-[12px] text-foreground"
   >
-    <span> {page}/{totalPages} </span>
+    <span>
+      {" "}
+      {page}/{totalPages}{" "}
+    </span>
   </div>
 
   {nextHref ? (
-    <Button variant="action" href={nextHref} aria-label="下一页">
+    <Button variant="action" href={nextHref} aria-label={t("aria.nextPage")}>
       <Icon name="chevron_right" />
     </Button>
   ) : (

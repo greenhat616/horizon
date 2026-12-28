@@ -16,11 +16,12 @@ export const STALE_MONTHS = 6;
  * Return the absolute Date at which the article becomes stale.
  *
  * @param lastmod - The last-modified date of the article.
- * @returns        lastmod + STALE_MONTHS calendar months.
+ * @param months  - Staleness threshold in calendar months (defaults to {@link STALE_MONTHS}).
+ * @returns         lastmod + `months` calendar months.
  */
-export function staleAfter(lastmod: Date): Date {
+export function staleAfter(lastmod: Date, months = STALE_MONTHS): Date {
   const d = new Date(lastmod.getTime());
-  d.setMonth(d.getMonth() + STALE_MONTHS);
+  d.setMonth(d.getMonth() + months);
   return d;
 }
 

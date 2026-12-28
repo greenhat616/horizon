@@ -1,0 +1,70 @@
+---
+/**
+ * SiteAttribution.astro — Shared footer/sidebar attribution, copyright, and
+ * optional ICP / public-security filing links driven by `horizonConfig.footer`.
+ */
+
+import { horizonConfig } from "virtual:horizon/config";
+
+const { copyright, icp, policeBeian, showThemeCredit } = horizonConfig.footer;
+const icpHref = icp?.url ?? "https://beian.miit.gov.cn/";
+---
+
+{showThemeCredit && (
+  <>
+    Theme{" "}
+    <a
+      href="https://github.com/greenhat616/horizon"
+      target="_blank"
+      rel="noreferrer noopener"
+    >
+      Horizon
+    </a
+    >{" "} based on{" "}
+    <a
+      href="https://github.com/amazingrise/hugo-theme-diary"
+      target="_blank"
+      rel="noreferrer noopener"
+    >
+      Diary
+    </a
+    >{" "} by{" "}
+    <a href="https://risehere.net" target="_blank" rel="noreferrer noopener">
+      Rise
+    </a>
+    <br />
+    Ported from{" "}
+    <a href="https://mak1t0.cc/" target="_blank" rel="noreferrer noopener">
+      Makito
+    </a>
+  </>
+)}
+
+{copyright && (
+  <>
+    {showThemeCredit && <br />}
+    &copy; {copyright}
+  </>
+)}
+
+{icp && (
+  <>
+    {(showThemeCredit || copyright) && <br />}
+    <a href={icpHref} target="_blank" rel="noreferrer noopener">
+      {icp.text}
+    </a>
+  </>
+)}
+
+{policeBeian && (
+  <>
+    {(showThemeCredit || copyright || icp) && <br />}
+    {policeBeian.url ? (
+      <a href={policeBeian.url} target="_blank" rel="noreferrer noopener">
+        {policeBeian.text}
+      </a>
+    ) : (
+      <span>{policeBeian.text}</span>
+    )}
+  </>
+)}

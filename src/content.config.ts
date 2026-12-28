@@ -1,14 +1,18 @@
 import { defineCollection } from "astro:content";
 import { z } from "astro/zod";
 import { glob } from "astro/loaders";
-import { toDate } from "./lib/dates";
+import horizonConfig from "../horizon.config.ts";
+import { toDate } from "./lib/dates.ts";
+import { resolveHorizonConfig } from "./lib/horizon-config.ts";
+
+const SITE_TIME_ZONE = resolveHorizonConfig(horizonConfig).site.timeZone;
 
 // Preprocessor that handles bare "YYYY-MM-DD HH:mm:ss" strings without a
-// timezone by forwarding them through toDate(), which applies Asia/Shanghai.
+// timezone by forwarding them through toDate() with the configured site timezone.
 // Values that are already Date objects are passed through unchanged, which
 // covers YAML timestamps that Astro's loader already converted.
 const optionalDateField = z.preprocess(
-  (v) => (typeof v === "string" ? toDate(v) : v),
+  (v) => (typeof v === "string" ? toDate(v, SITE_TIME_ZONE) : v),
   z.date().optional(),
 );
 
@@ -30,7 +34,7 @@ const postSchema = z.object({
   // drafts it holds the draft-creation time; `pnpm post:publish` rewrites it to
   // the publish moment when flipping `draft: false`.
   date: z.preprocess(
-    (v) => (typeof v === "string" ? toDate(v) : v),
+    (v) => (typeof v === "string" ? toDate(v, SITE_TIME_ZONE) : v),
     z.date().default(new Date(0)),
   ),
   // Explicit last-modified override. When either is set it wins over the
