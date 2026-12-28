@@ -4,11 +4,10 @@
  *
  * CDN URLs + SRI sourced from src/lib/cdn.ts registry (zstatic primary, cdnjs fallback).
  * ViewerJS assets are NOT loaded on page load — they are injected only when a
- * user clicks an image inside .post-body (or [data-viewer-scope]).
+ * user clicks an image inside `[data-viewer-scope]`.
  *
  * Expected DOM:
- *   <div class="post-body"> ... <img ...> ... </div>
- *   (Or any element matching [data-viewer-scope])
+ *   <div data-viewer-scope> ... <img ...> ... </div>
  *
  * Exports:
  *   initViewer()  — call once on DOMContentLoaded
@@ -94,14 +93,14 @@ async function loadViewer(scope: HTMLElement): Promise<void> {
 // ─── public API ──────────────────────────────────────────────────────────────
 
 /**
- * Attach a one-time click listener to each image inside `.post-body`
- * (or `[data-viewer-scope]`). On first click the ViewerJS assets are fetched
- * and the lightbox opens. Call once on DOMContentLoaded.
+ * Attach a one-time click listener to each image inside `[data-viewer-scope]`.
+ * On first click the ViewerJS assets are fetched and the lightbox opens.
+ * Call once on DOMContentLoaded. When `disableImageViewer` is true (or
+ * `theme.imageViewer` is false), no `[data-viewer-scope]` exists and this
+ * function exits cleanly with zero bindings and zero CDN requests.
  */
 export function initViewer(): void {
-  const scope = document.querySelector<HTMLElement>(
-    "[data-viewer-scope], .post-body",
-  );
+  const scope = document.querySelector<HTMLElement>("[data-viewer-scope]");
   if (!scope) return;
 
   const imgs = scope.querySelectorAll<HTMLImageElement>("img");

@@ -45,7 +45,7 @@ interface Props {
   disableToC?: boolean;
   disableMetaInfo?: boolean;
   disablePagination?: boolean;
-  disableViewerJS?: boolean;
+  disableImageViewer?: boolean;
   disableCC?: boolean;
   disableOutdatedNotice?: boolean;
   comment?: boolean;
@@ -72,7 +72,7 @@ const {
   disableToC = false,
   disableMetaInfo = false,
   disablePagination = false,
-  disableViewerJS = false,
+  disableImageViewer = false,
   disableCC = false,
   disableOutdatedNotice = false,
   comment,
@@ -85,6 +85,8 @@ const {
 
 const postUrl = canonicalUrl ?? new URL(Astro.url.pathname, SITE_URL).href;
 const hasFeaturedImage = Boolean(featuredImage);
+const enableImageViewer =
+  horizonConfig.theme.imageViewer && !disableImageViewer;
 ---
 
 <BaseLayout
@@ -93,7 +95,6 @@ const hasFeaturedImage = Boolean(featuredImage);
   canonicalUrl={canonicalUrl}
   ogImage={ogImage}
   enableLaTeX={enableLaTeX}
-  disableViewerJS={disableViewerJS}
 >
   {!disableToC && headings.length > 0 && (
     <TableOfContents slot="toc" headings={headings} />
@@ -116,7 +117,7 @@ const hasFeaturedImage = Boolean(featuredImage);
         )}
       </PageHeader>
 
-      <Prose viewerScope>
+      <Prose viewerScope={enableImageViewer}>
         {lastmod && !disableOutdatedNotice && <OutdatedNotice lastmod={lastmod} />}
         <slot />
         {!disableCC && (

@@ -1,6 +1,6 @@
 import { defineCollection } from "astro:content";
 import { z } from "astro/zod";
-import { glob } from "astro/loaders";
+import { file, glob } from "astro/loaders";
 import horizonConfig from "../horizon.config.ts";
 import { toDate } from "./lib/dates.ts";
 import { resolveHorizonConfig } from "./lib/horizon-config.ts";
@@ -50,6 +50,7 @@ const postSchema = z.object({
   categories: arrayOrString,
   draft: z.boolean().default(false),
   hidden: z.boolean().default(false),
+  sitemap: z.boolean().optional(),
   enableLaTeX: z.boolean().default(false),
   comment: z.boolean().optional(),
   disableToC: z.boolean().optional(),
@@ -60,6 +61,27 @@ const postSchema = z.object({
   disableOutdatedNotice: z.boolean().optional(),
 });
 
+const pageSchema = postSchema.extend({
+  layout: z.enum(["article", "plain"]).default("article"),
+});
+
+const friendSchema = z.object({
+  name: z.string().min(1),
+  href: z
+    .url()
+    .refine((u) => u.startsWith("https://") || u.startsWith("http://"), {
+      error: "Friend href must use http:// or https://",
+    }),
+  desc: z.string().optional(),
+  qq: z.string().optional(),
+  hash: z
+    .string()
+    .regex(/^[a-f0-9]{32}$/i, "Gravatar hash must be a 32-char MD5 hex string")
+    .optional(),
+  email: z.email().optional(),
+  icon: z.url().optional(),
+});
+
 const posts = defineCollection({
   loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/posts" }),
   schema: postSchema,
@@ -67,7 +89,12 @@ const posts = defineCollection({
 
 const pages = defineCollection({
   loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/pages" }),
-  schema: postSchema,
+  schema: pageSchema,
 });
 
-export const collections = { posts, pages };
+const friends = defineCollection({
+  loader: file("src/content/friends.yaml"),
+  schema: friendSchema,
+});
+
+export const collections = { posts, pages, friends };

@@ -31,6 +31,7 @@ import {
   rehypeFootnoteRefs,
   type FootnoteRefsOptions,
 } from "./footnote-refs.ts";
+import { remarkHugoShortcodes, type HugoCompatOptions } from "./hugo-compat.ts";
 import {
   remarkModifiedTime,
   type ModifiedTimeOptions,
@@ -68,6 +69,11 @@ export {
   rehypeFootnoteRefs,
   type FootnoteRefsOptions,
 } from "./footnote-refs.ts";
+export {
+  remarkHugoShortcodes,
+  stripShortcodes,
+  type HugoCompatOptions,
+} from "./hugo-compat.ts";
 export {
   DEFAULT_IGNORE_REVS_FILE,
   DEFAULT_SKIP_COMMIT_PATTERN,
@@ -126,6 +132,8 @@ export interface HorizonMarkdownOptions {
   footnoteRefs?: FootnoteRefsOptions | false;
   /** `remark-directive` + `remark-ruby-directive` support (false to disable). */
   directives?: DirectivesOptions | false;
+  /** Optional Hugo shortcode compatibility pre-processor (default: false). */
+  hugoCompat?: boolean | HugoCompatOptions;
   /** Remark plugins prepended BEFORE directives & modifiedTime (e.g. site-specific shortcodes). */
   extraRemarkPlugins?: RemarkPlugins;
   /** Rehype plugins appended AFTER built-in rehype plugins. */
@@ -146,7 +154,12 @@ export function horizonMarkdown(
         const rehypePlugins: RehypePlugins = [];
         const transformers: ShikiTransformer[] = [];
 
-        // 1. Host-supplied remark plugins run first (e.g. Hugo shortcodes pre-processor)
+        // 1. Optional Hugo shortcode compatibility + host-supplied remark plugins
+        if (options.hugoCompat) {
+          const hugoOpts =
+            typeof options.hugoCompat === "object" ? options.hugoCompat : {};
+          remarkPlugins.push([remarkHugoShortcodes, hugoOpts]);
+        }
         if (options.extraRemarkPlugins?.length) {
           remarkPlugins.push(...options.extraRemarkPlugins);
         }

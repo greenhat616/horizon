@@ -12,8 +12,8 @@ import rss from "@astrojs/rss";
 import { getCollection } from "astro:content";
 import type { APIContext } from "astro";
 import { createMarkdownProcessor } from "@horizon/astro-markdown/processor";
+import { stripShortcodes } from "@horizon/astro-markdown/hugo-compat";
 import { horizonConfig, withBase } from "virtual:horizon/config";
-import { stripShortcodes } from "../plugins/remark-hugo-shortcodes.ts";
 
 const {
   site: {
@@ -22,7 +22,7 @@ const {
     url: SITE_URL,
     lang: SITE_LANG,
   },
-  features: { rss: rssConfig },
+  features: { rss: rssConfig, hugoCompat },
 } = horizonConfig;
 
 const markdownProcessor = createMarkdownProcessor({
@@ -30,7 +30,7 @@ const markdownProcessor = createMarkdownProcessor({
   directives: true,
   ruby: true,
   allowDangerousHtml: true,
-  preprocess: stripShortcodes,
+  preprocess: hugoCompat ? stripShortcodes : undefined,
 });
 
 export async function GET(context: APIContext) {

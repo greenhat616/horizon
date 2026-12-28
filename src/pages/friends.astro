@@ -1,6 +1,6 @@
 ---
 /**
- * friends.astro — Friends page.
+ * friends.astro — Friends page backed by the Zod-validated `friends` collection.
  *
  * Renders Markdown intro inside `<Prose>` and friend cards cleanly outside
  * Prose so Markdown image rules never collide with circular avatars.
@@ -21,28 +21,13 @@ const t = createTranslator(
   horizonConfig.theme.i18nOverrides,
 );
 
-interface Friend {
-  name: string;
-  href: string;
-  desc?: string;
-  qq?: string;
-  hash?: string;
-  email?: string;
-  icon?: string;
-}
-
 const pages = await getCollection("pages");
 const friendsPage = pages.find(
   (p) => p.id === "friends.md" || p.data.slug === "friends",
 );
 
-const rawPages = import.meta.glob<{ frontmatter: Record<string, unknown> }>(
-  "/src/content/pages/friends.md",
-  { eager: true },
-);
-const rawFriends = Object.values(rawPages)[0]?.frontmatter?.friends as
-  Friend[] | undefined;
-const friends: Friend[] = rawFriends ?? [];
+const friendEntries = await getCollection("friends");
+const friends = friendEntries.map((entry) => entry.data);
 
 const { Content } = friendsPage ? await render(friendsPage) : { Content: null };
 ---

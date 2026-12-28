@@ -1,9 +1,8 @@
 #!/usr/bin/env node
 /**
- * check-friends.mjs — Health-check every friend link in friends.md.
+ * check-friends.mjs — Health-check every friend link in src/content/friends.yaml.
  *
- * For each active (non-commented) `href` in the `friends:` frontmatter block of
- * src/content/pages/friends.md, this script:
+ * For each active (non-commented) entry in src/content/friends.yaml, this script:
  *   1. Fetches the URL (follows redirects, browser-like UA, per-request timeout).
  *   2. Classifies the HTTP outcome:
  *        OK    — 2xx and no parking/sale/placeholder/spam signature in the body.
@@ -54,14 +53,7 @@ import https from "node:https";
 import http from "node:http";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const FRIENDS_MD = join(
-  __dirname,
-  "..",
-  "src",
-  "content",
-  "pages",
-  "friends.md",
-);
+const FRIENDS_YAML = join(__dirname, "..", "src", "content", "friends.yaml");
 
 // ── CLI args ────────────────────────────────────────────────────────────────
 const argv = process.argv.slice(2);
@@ -699,46 +691,47 @@ async function whoisLookup(hostname) {
   return { status: "unknown", server, domain, note: "WHOIS 响应未识别" };
 }
 
-// ── Parse friends[] from friends.md frontmatter ──────────────────────────────
+// ── Parse friends[] from src/content/friends.yaml ────────────────────────────
 /**
- * Minimal, comment-aware parser for the `friends:` YAML block.
- * Returns [{ name, href }]. Commented-out entries (`#` lines) are skipped,
- * matching what Astro actually renders.
+ * Minimal, comment-aware parser for the top-level YAML sequence in
+ * `src/content/friends.yaml`. Returns [{ name, href }]. Commented-out entries
+ * (`#` lines) are skipped, matching what Astro's `file()` loader ingests.
  */
-function parseFriends(md) {
-  const fmMatch = /^---\r?\n([\s\S]*?)\r?\n---/.exec(md);
-  if (!fmMatch) throw new Error("No frontmatter found in friends.md");
-  const lines = fmMatch[1].split(/\r?\n/);
-
-  const startIdx = lines.findIndex((l) => /^friends:\s*$/.test(l));
-  if (startIdx === -1) throw new Error("No `friends:` block in frontmatter");
-
+function parseFriends(yaml) {
+  const lines = yaml.split(/\r?\n/);
   const friends = [];
   let current = null;
-  const stripComment = (l) => l.replace(/\s+#.*$/, ""); // trailing inline comment
+
+  const stripComment = (l) => l.replace(/\s+#.*$/, "");
   const unquote = (v) =>
     v
       .trim()
       .replace(/^['"]|['"]$/g, "")
       .trim();
 
-  for (let i = startIdx + 1; i < lines.length; i++) {
-    const raw = lines[i];
-    // A top-level (non-indented, non-list) key ends the friends block.
-    if (/^\S/.test(raw) && !/^\s*-/.test(raw)) break;
-
+  for (const raw of lines) {
     const trimmed = raw.trim();
-    if (trimmed === "" || trimmed.startsWith("#")) continue; // skip blanks/comments
+    if (trimmed === "" || trimmed.startsWith("#")) continue;
 
-    const hrefMatch = /^\s*-\s*href:\s*(.+)$/.exec(stripComment(raw));
-    if (hrefMatch) {
+    const cleaned = stripComment(raw);
+    const listItemMatch = /^\s*-\s+([a-zA-Z0-9_]+):\s*(.+)$/.exec(cleaned);
+    if (listItemMatch) {
       if (current?.href) friends.push(current);
-      current = { name: "", href: unquote(hrefMatch[1]) };
+      current = { name: "", href: "" };
+      const [, key, val] = listItemMatch;
+      if (key === "href") current.href = unquote(val);
+      if (key === "name") current.name = unquote(val);
       continue;
     }
-    const nameMatch = /^\s*name:\s*(.+)$/.exec(stripComment(raw));
-    if (nameMatch && current) current.name = unquote(nameMatch[1]);
+
+    if (!current) continue;
+    const fieldMatch = /^\s+([a-zA-Z0-9_]+):\s*(.+)$/.exec(cleaned);
+    if (!fieldMatch) continue;
+    const [, key, val] = fieldMatch;
+    if (key === "href") current.href = unquote(val);
+    if (key === "name") current.name = unquote(val);
   }
+
   if (current?.href) friends.push(current);
   return friends;
 }
@@ -881,8 +874,8 @@ async function mapLimit(items, limit, fn) {
 }
 
 // ── Main ─────────────────────────────────────────────────────────────────────
-const md = readFileSync(FRIENDS_MD, "utf-8");
-const friends = parseFriends(md);
+const yaml = readFileSync(FRIENDS_YAML, "utf-8");
+const friends = parseFriends(yaml);
 
 if (!asJson) {
   console.log(
