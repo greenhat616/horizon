@@ -42,7 +42,7 @@ jobs:
 
       - name: Create Release Pull Request or Publish to npm
         id: changesets
-        uses: changesets/action@v1
+        uses: changesets/action@v2.2.0
         with:
           publish: pnpm -r --filter "./packages/*" publish --access public --provenance --no-git-checks
           title: "chore(release): version packages"
