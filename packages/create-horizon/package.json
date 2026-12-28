@@ -1,0 +1,33 @@
+{
+  "name": "create-horizon",
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "description": "Scaffold a new Horizon static blog powered by Astro 7 and @horizon/theme.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/greenhat616/horizon.git",
+    "directory": "packages/create-horizon"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "bin": {
+    "create-horizon": "./dist/cli.mjs"
+  },
+  "files": [
+    "dist",
+    "template",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node scripts/sync-assets.mjs && tsdown"
+  },
+  "dependencies": {
+    "@clack/prompts": "^1.0.1",
+    "picocolors": "^1.1.1"
+  }
+}

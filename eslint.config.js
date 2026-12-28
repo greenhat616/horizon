@@ -9,6 +9,10 @@ export default tseslint.config(
     ignores: [
       "dist/**",
       "packages/*/dist/**",
+      "packages/create-horizon/template/**",
+      "templates/*/dist/**",
+      "templates/*/.astro/**",
+      "templates/*/src/content/**",
       ".astro/**",
       "node_modules/**",
       "src/content/**",

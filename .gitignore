@@ -1,11 +1,10 @@
-# Hugo build output — ignored; Astro's source public/ dir is tracked
-# (Hugo writes its output to public/ only when running `hugo`; Astro uses dist/)
-resources/_gen/
-.hugo_build.lock
-
-# Common dev artefacts
+# Common dev & build artefacts
 node_modules/
 dist/
+packages/*/dist/
+packages/create-horizon/template/
+templates/*/dist/
+templates/*/.astro/
 tmp/
 .DS_Store
 
@@ -16,7 +15,7 @@ tmp/
 .env
 .env.*
 !.env.example
+!infra/artalk/.env.example
 
-# Local tooling artefacts (not part of the source tree)
+# Local tooling artefacts
 .serena/
-.ccg/**/.turns.json

@@ -1,0 +1,90 @@
+# Production Artalk 2.11 stack for Horizon (@horizon/comments-artalk).
+#
+# Default (PostgreSQL):
+#   cp .env.example .env && cp artalk.example.yml artalk.yml
+#   docker compose up -d
+#
+# Lightweight single-container SQLite profile:
+#   docker compose --profile sqlite up -d artalk-sqlite
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-artalk}
+      POSTGRES_USER: ${POSTGRES_USER:-artalk}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-replace-with-strong-password}
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-artalk} -d ${POSTGRES_DB:-artalk}",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - artalk-internal
+
+  artalk:
+    image: artalk/artalk-go:2.11
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      ATK_SITE_DEFAULT: ${ATK_SITE_DEFAULT:-Horizon Blog}
+      ATK_TRUSTED_DOMAINS: ${ATK_TRUSTED_DOMAINS:-https://example.org}
+    ports:
+      - "${ARTALK_BIND_ADDR:-127.0.0.1:23366}:23366"
+    volumes:
+      - artalk-data:/data
+      - ./artalk.yml:/data/artalk.yml:ro
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget -qO- http://127.0.0.1:23366/api/v2/version || exit 1",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks:
+      - artalk-internal
+
+  artalk-sqlite:
+    image: artalk/artalk-go:2.11
+    profiles: ["sqlite"]
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      ATK_DB_TYPE: sqlite
+      ATK_DB_FILE: /data/artalk.db
+      ATK_SITE_DEFAULT: ${ATK_SITE_DEFAULT:-Horizon Blog}
+      ATK_TRUSTED_DOMAINS: ${ATK_TRUSTED_DOMAINS:-https://example.org}
+    ports:
+      - "${ARTALK_BIND_ADDR:-127.0.0.1:23366}:23366"
+    volumes:
+      - artalk-sqlite-data:/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget -qO- http://127.0.0.1:23366/api/v2/version || exit 1",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  pg-data:
+  artalk-data:
+  artalk-sqlite-data:
+
+networks:
+  artalk-internal:
+    driver: bridge

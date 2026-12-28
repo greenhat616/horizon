@@ -2,7 +2,7 @@ name: Lint
 
 on:
   push:
-    branches: [master]
+    branches: [main, master]
   pull_request:
 
 jobs:
@@ -11,6 +11,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -37,11 +39,19 @@ jobs:
       - name: Lint (ESLint)
         run: pnpm lint
 
-      - name: Type check (astro check)
-        run: pnpm typecheck
+      - name: Type check (astro check + tsc)
+        run: pnpm check && pnpm exec tsc --noEmit
         env:
-          # astro:env validates required PUBLIC_* values during `astro check`.
-          # Define these as repository Variables (Settings → Secrets and
-          # variables → Actions → Variables) — same as the build job.
-          PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL }}
+          PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL || 'https://example.org' }}
           PUBLIC_ARTALK_SERVER: ${{ vars.PUBLIC_ARTALK_SERVER }}
+
+      - name: Build main site
+        run: pnpm exec astro build
+        env:
+          PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL || 'https://example.org' }}
+          PUBLIC_ARTALK_SERVER: ${{ vars.PUBLIC_ARTALK_SERVER }}
+
+      - name: Build starter template
+        run: pnpm --dir templates/starter build
+        env:
+          PUBLIC_SITE_URL: "https://example.org"

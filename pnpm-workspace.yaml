@@ -1,6 +1,7 @@
 packages:
   - "."
   - "packages/*"
+  - "templates/*"
 
 allowBuilds:
   "@parcel/watcher": true

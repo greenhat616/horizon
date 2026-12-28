@@ -1,0 +1,54 @@
+# Copy to `artalk.yml` and replace placeholder credentials before starting Compose.
+# Matches Artalk 2.11.x used by `@horizon/comments-artalk`.
+
+host: "0.0.0.0"
+port: 23366
+app_key: "replace-with-32-byte-random-hex"
+timezone: "Asia/Shanghai"
+locale: "zh-CN"
+
+site_default: "Horizon Blog"
+trusted_domains:
+  - "https://example.org"
+  - "http://localhost:4321"
+
+db:
+  type: "pgsql"
+  host: "postgres"
+  port: 5432
+  name: "artalk"
+  user: "artalk"
+  password: "replace-with-a-long-random-password"
+  ssl: false
+
+# Anti-spam & rate limiting (switch captcha_type to "turnstile" if using Cloudflare)
+captcha:
+  enabled: true
+  always: false
+  captcha_type: "image"
+  action_limit: 3
+  action_reset: 60
+
+# Async email notifications for moderation and replies
+email:
+  enabled: false
+  send_type: "smtp"
+  send_name: "Horizon Blog"
+  send_addr: "noreply@example.org"
+  smtp:
+    host: "smtp.example.org"
+    port: 465
+    username: "noreply@example.org"
+    password: "replace-with-smtp-password"
+    from: "noreply@example.org"
+
+# Optional image uploads (keep disabled unless S3/R2 or local volume is configured
+# and `imgUpload: true` is enabled in horizon.config.ts)
+img_upload:
+  enabled: false
+  path: "./data/artalk-img/"
+  max_size: 5
+  public_path: "/static/images/"
+  # upgit:
+  #   enabled: true
+  #   exec: "upgit -c /data/upgit.toml -t /comments"
