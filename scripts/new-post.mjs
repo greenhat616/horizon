@@ -5,14 +5,14 @@
  * Zero dependencies (node:readline/promises). Prompts for title, slug,
  * description, tags, categories and draft flag, then writes a Markdown file
  * with frontmatter that matches the existing corpus:
- *   - `date` is the created-at, written in Asia/Shanghai ISO (…+08:00) to match
- *     content.config.ts#toDate and the existing posts.
+ *   - `date` is the created-at, written in the configured site timezone (or
+ *     `--tz <IANA>` / `TZ`) ISO format with accurate `±HH:MM` offset.
  *   - New posts default to `draft: true`; flip them with `pnpm post:publish`,
  *     which also rewrites `date` to the publish moment.
  *   - `lastmod` is intentionally omitted so the git-derived value drives it
  *     until the author pins an explicit override.
  *
- * Usage: pnpm post:new
+ * Usage: pnpm post:new [--tz <IANA>]
  */
 
 import { readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
@@ -20,19 +20,12 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createInterface } from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
+import { formatIsoInTimeZone, parseTimeZoneArgs } from "./lib/date-iso.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const POSTS_DIR = join(__dirname, "..", "src", "content", "posts");
-
-/** Format a Date as a bare Asia/Shanghai ISO string, e.g. 2026-06-23T15:04:09+08:00. */
-function shanghaiISO(date) {
-  // en-CA gives YYYY-MM-DD; en-GB hour12:false gives HH:mm:ss. Pin the zone so
-  // the wall-clock reads as UTC+8 regardless of the host's local timezone.
-  const opts = { timeZone: "Asia/Shanghai" };
-  const ymd = date.toLocaleDateString("en-CA", opts);
-  const hms = date.toLocaleTimeString("en-GB", { ...opts, hour12: false });
-  return `${ymd}T${hms}+08:00`;
-}
+const ROOT_DIR = join(__dirname, "..");
+const POSTS_DIR = join(ROOT_DIR, "src", "content", "posts");
+const { timeZone } = parseTimeZoneArgs(process.argv.slice(2), ROOT_DIR);
 
 /** Quote a YAML scalar defensively (double-quote + escape embedded quotes). */
 function yamlScalar(value) {
@@ -142,7 +135,7 @@ try {
     process.exit(1);
   }
 
-  const now = shanghaiISO(new Date());
+  const now = formatIsoInTimeZone(new Date(), timeZone);
   const lines = [
     "---",
     `title: ${yamlScalar(title)}`,

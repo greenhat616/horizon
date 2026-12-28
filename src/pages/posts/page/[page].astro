@@ -2,18 +2,20 @@
 /**
  * posts/page/[page].astro — Paginated post archive.
  *
- * Generates:  /posts/page/2/, /posts/page/3/, … (page 1 is posts/index.astro)
+ * Generates:  /posts/page/2/, /posts/page/3/, … (page 1 is index.astro)
  * Page 1 is intentionally excluded from getStaticPaths to avoid a duplicate
  * route — the canonical /posts/ page (posts/index.astro) already serves it.
  */
 
 import { getCollection } from "astro:content";
+import { horizonConfig, withBase } from "virtual:horizon/config";
 import ListLayout from "../../../layouts/ListLayout.astro";
-import { toCardData } from "../../../lib/post-card";
-import { isListable } from "../../../lib/posts";
+import { createTranslator } from "../../../lib/i18n/index.ts";
+import { toCardData } from "../../../lib/post-card.ts";
+import { isListable } from "../../../lib/posts.ts";
 
 export async function getStaticPaths() {
-  const PAGE_SIZE = 10;
+  const PAGE_SIZE = horizonConfig.theme.pageSize;
 
   const allPosts = (await getCollection("posts")).filter(isListable);
 
@@ -23,7 +25,7 @@ export async function getStaticPaths() {
 
   const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
 
-  // Start from page 2 — page 1 is rendered by posts/index.astro
+  // Start from page 2 — page 1 is rendered by index.astro
   return Promise.all(
     Array.from({ length: Math.max(0, totalPages - 1) }, async (_, i) => {
       const page = i + 2;
@@ -39,8 +41,12 @@ export async function getStaticPaths() {
           posts,
           page,
           totalPages,
-          prevUrl: page === 2 ? "/" : `/posts/page/${page - 1}/`,
-          nextUrl: page < totalPages ? `/posts/page/${page + 1}/` : undefined,
+          prevUrl:
+            page === 2 ? withBase("/") : withBase(`/posts/page/${page - 1}/`),
+          nextUrl:
+            page < totalPages
+              ? withBase(`/posts/page/${page + 1}/`)
+              : undefined,
         },
       };
     }),
@@ -48,10 +54,14 @@ export async function getStaticPaths() {
 }
 
 const { posts, page, totalPages, prevUrl, nextUrl } = Astro.props;
+const t = createTranslator(
+  horizonConfig.site.lang,
+  horizonConfig.theme.i18nOverrides,
+);
 ---
 
 <ListLayout
-  title={`文章 — 第 ${page} 页`}
+  title={t("page.archivePageTitle", { page })}
   posts={posts}
   page={page}
   totalPages={totalPages}

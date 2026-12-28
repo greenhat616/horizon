@@ -10,10 +10,17 @@
 
 import Button from "@horizon/ui/components/Button.astro";
 import Icon from "@horizon/ui/components/Icon.astro";
+import { horizonConfig, withBase } from "virtual:horizon/config";
+import { createTranslator } from "../lib/i18n/index.ts";
 import DarkModeToggle from "./DarkModeToggle.astro";
-import site from "../../site.config";
 
-const { title: SITE_TITLE, subtitle: SITE_SUBTITLE } = site;
+const {
+  site: { title: SITE_TITLE, subtitle: SITE_SUBTITLE, lang },
+  theme: { i18nOverrides },
+} = horizonConfig;
+
+const t = createTranslator(lang, i18nOverrides);
+const homeHref = withBase("/");
 ---
 
 <nav
@@ -30,7 +37,7 @@ const { title: SITE_TITLE, subtitle: SITE_SUBTITLE } = site;
       id="nav_dropdown_btn"
       variant="mobileNav"
       data-drawer-toggle
-      aria-label="打开导航菜单"
+      aria-label={t("aria.openMenu")}
       aria-expanded="false"
     >
       <Icon name="menu" />
@@ -39,7 +46,7 @@ const { title: SITE_TITLE, subtitle: SITE_SUBTITLE } = site;
     <a
       id="navTitle"
       class="flex-1 pl-3 text-left font-nav text-foreground no-underline opacity-0 transition-opacity duration-500 ease-in-out hover:text-foreground hover:no-underline group-data-[nav-opaque=true]/nav:opacity-100"
-      href="/"
+      href={homeHref}
     >
       {SITE_TITLE}
     </a>
@@ -53,7 +60,7 @@ const { title: SITE_TITLE, subtitle: SITE_SUBTITLE } = site;
   id="pageHead"
   class="hidden px-5 pt-[50px] pb-20 text-center font-ui transition-[padding,margin] duration-500 ease-in-out max-desktop:block"
 >
-  <a href="/" class="no-underline hover:no-underline">
+  <a href={homeHref} class="no-underline hover:no-underline">
     <div
       class="font-nav text-[30px] leading-[42px] font-semibold text-foreground"
     >

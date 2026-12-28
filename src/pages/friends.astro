@@ -10,9 +10,16 @@ import { getCollection, render } from "astro:content";
 import Surface from "@horizon/ui/components/Surface.astro";
 import PageHeader from "@horizon/ui/components/PageHeader.astro";
 import Prose from "@horizon/ui/components/Prose.astro";
+import { horizonConfig } from "virtual:horizon/config";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import FriendsGrid from "../components/FriendsGrid.astro";
 import Comments from "../components/Comments.astro";
+import { createTranslator } from "../lib/i18n/index.ts";
+
+const t = createTranslator(
+  horizonConfig.site.lang,
+  horizonConfig.theme.i18nOverrides,
+);
 
 interface Friend {
   name: string;
@@ -40,10 +47,13 @@ const friends: Friend[] = rawFriends ?? [];
 const { Content } = friendsPage ? await render(friendsPage) : { Content: null };
 ---
 
-<BaseLayout title="朋友们" description="博主的朋友们">
+<BaseLayout
+  title={t("page.friendsTitle")}
+  description={t("page.friendsDescription")}
+>
   <Surface variant="article">
     <article class="pb-5">
-      <PageHeader title="朋友们" />
+      <PageHeader title={t("page.friendsTitle")} />
       <div
         class="px-[30px] pt-[35px] pb-[30px] max-desktop:px-5 max-desktop:pt-5 max-desktop:pb-[30px]"
       >

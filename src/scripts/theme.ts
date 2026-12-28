@@ -1,19 +1,18 @@
 /**
  * theme.ts — Dark mode toggle (vanilla TS, zero runtime deps).
  *
- * Reads/writes cookie `night` (values '1' / '0').
+ * Reads/writes cookie named by `document.documentElement.dataset.themeKey`
+ * (defaults to `"horizon-theme"`; main site configures `"night"` for backwards
+ * compatibility with existing visitors' preference cookies).
  * Falls back to `prefers-color-scheme` when cookie is absent.
- * Toggles `html.night` + `html.dark` classes and updates the
- * `<meta name="theme-color">` value.
- *
- * The no-FOUC inline snippet that runs *before* first paint belongs in
- * BaseLayout's <head>; this module only provides the toggle logic called
- * after the page is interactive.
- *
- * Exports:
- *   initTheme()       — call once on DOMContentLoaded to sync state
- *   toggleDarkMode()  — exposed on window for onclick handlers
+ * Toggles `html.night` + `html.dark` classes and updates `<meta name="theme-color">`.
  */
+
+const DEFAULT_STORAGE_KEY = "horizon-theme";
+
+function getStorageKey(): string {
+  return document.documentElement.dataset.themeKey || DEFAULT_STORAGE_KEY;
+}
 
 // ─── cookie helpers ──────────────────────────────────────────────────────────
 
@@ -31,10 +30,10 @@ function setCookie(name: string, value: string, days = 365): void {
   document.cookie = `${name}=${encodeURIComponent(value)}; expires=${expires}; path=/; SameSite=Lax`;
 }
 
-// ─── night-mode detection (mirrors Hugo head.html getNightRawMode) ────────────
+// ─── night-mode detection ────────────────────────────────────────────────────
 
 function getNightRaw(): "1" | "0" {
-  const cookie = getCookie("night");
+  const cookie = getCookie(getStorageKey());
   if (cookie !== undefined) return cookie === "1" ? "1" : "0";
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "1" : "0";
 }
@@ -61,14 +60,14 @@ function applyDark(dark: boolean): void {
 /** Sync dark-mode state from cookie / media-query on page load. */
 export function initTheme(): void {
   const isDark = getNightRaw() === "1";
-  setCookie("night", isDark ? "1" : "0");
+  setCookie(getStorageKey(), isDark ? "1" : "0");
   applyDark(isDark);
 }
 
 /** Toggle dark mode. Safe to call from onclick attributes via window.toggleDarkMode(). */
 export function toggleDarkMode(): void {
   const willBeDark = !document.documentElement.classList.contains("night");
-  setCookie("night", willBeDark ? "1" : "0");
+  setCookie(getStorageKey(), willBeDark ? "1" : "0");
   applyDark(willBeDark);
 }
 

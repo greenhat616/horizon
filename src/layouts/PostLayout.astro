@@ -19,10 +19,9 @@ import CCLicense from '../components/CCLicense.astro';
 import PostPager from '../components/PostPager.astro';
 import Comments from '../components/Comments.astro';
 
-import { SITE_URL } from '../lib/site';
-import site from '../../site.config';
+import { horizonConfig } from 'virtual:horizon/config';
 
-const { title: SITE_TITLE } = site;
+const { title: SITE_TITLE, url: SITE_URL } = horizonConfig.site;
 
 interface Heading {
   depth: number;

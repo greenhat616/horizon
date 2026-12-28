@@ -7,6 +7,7 @@
  */
 
 import { createHash } from "node:crypto";
+import { horizonConfig, withBase } from "virtual:horizon/config";
 
 interface Friend {
   name: string;
@@ -24,9 +25,8 @@ interface Props {
 
 const { friends } = Astro.props;
 
-const DEFAULT_AVATAR =
-  "https://static.a632079.me/assets/images/default_icon.png";
-const GRAVATAR_HOST = "gravatar.loli.net";
+const DEFAULT_AVATAR = withBase(horizonConfig.friends.defaultAvatar);
+const GRAVATAR_HOST = horizonConfig.friends.gravatarHost;
 
 function md5(str: string): string {
   return createHash("md5").update(str.trim().toLowerCase()).digest("hex");
@@ -51,11 +51,13 @@ function validateHref(href: string): string | undefined {
   return undefined;
 }
 
-const shuffled = [...friends].sort(() => Math.random() - 0.5);
+const ordered = horizonConfig.friends.shuffle
+  ? [...friends].sort(() => Math.random() - 0.5)
+  : friends;
 ---
 
 <div class="mt-6 grid grid-cols-1 gap-x-5 gap-y-3 lg:grid-cols-2">
-  {shuffled.map((friend) => {
+  {ordered.map((friend) => {
     const href = validateHref(friend.href);
     if (!href) return null;
 

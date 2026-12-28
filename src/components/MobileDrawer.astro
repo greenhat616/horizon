@@ -8,19 +8,27 @@
  */
 
 import NavItem from "@horizon/ui/components/NavItem.astro";
-import site from "../../site.config";
+import { horizonConfig, stripBase, withBase } from "virtual:horizon/config";
+import { createTranslator } from "../lib/i18n/index.ts";
 
-const { nav: NAV_ITEMS } = site;
+const {
+  site: { lang },
+  nav: NAV_ITEMS,
+  theme: { i18nOverrides },
+} = horizonConfig;
+
+const t = createTranslator(lang, i18nOverrides);
 
 interface Props {
   pathname?: string;
 }
 
 const { pathname = "/" } = Astro.props;
+const normalizedPath = stripBase(pathname);
 
 function isActive(itemUrl: string): boolean {
   if (!itemUrl.startsWith("/")) return false;
-  return pathname === itemUrl || pathname.startsWith(itemUrl);
+  return normalizedPath === itemUrl || normalizedPath.startsWith(itemUrl);
 }
 ---
 
@@ -31,16 +39,22 @@ function isActive(itemUrl: string): boolean {
   aria-hidden="true"
 >
   <div class="flex h-full w-full bg-surface pt-[50px] pb-20">
-    <nav class="flex flex-1 flex-col justify-center" aria-label="移动端导航">
-      {NAV_ITEMS.map((item) => <NavItem
-        variant="drawer"
-        href={item.url}
-        active={isActive(item.url)}
-        target={item.url.startsWith("http") ? "_blank" : undefined}
-        rel={item.url.startsWith("http") ? "noopener noreferrer" : undefined}
-      >
-        {item.name}
-      </NavItem>)}
+    <nav
+      class="flex flex-1 flex-col justify-center"
+      aria-label={t("nav.mobile")}
+    >
+      {NAV_ITEMS.map((item) => {
+        const isExternal = item.url.startsWith("http");
+        return <NavItem
+          variant="drawer"
+          href={withBase(item.url)}
+          active={isActive(item.url)}
+          target={isExternal ? "_blank" : undefined}
+          rel={isExternal ? "noopener noreferrer" : undefined}
+        >
+          {item.name}
+        </NavItem>;
+      })}
     </nav>
   </div>
 </div>

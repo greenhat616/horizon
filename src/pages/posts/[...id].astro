@@ -10,6 +10,7 @@
  */
 
 import { getCollection, render } from "astro:content";
+import { withBase } from "virtual:horizon/config";
 import PostLayout from "../../layouts/PostLayout.astro";
 import { assertUniqueSlugs, isListable, postSlug } from "../../lib/posts";
 
@@ -32,9 +33,13 @@ export async function getStaticPaths() {
       params: { id: postSlug(post) },
       props: {
         post,
-        prevHref: olderPost ? `/posts/${postSlug(olderPost)}/` : undefined,
+        prevHref: olderPost
+          ? withBase(`/posts/${postSlug(olderPost)}/`)
+          : undefined,
         prevTitle: olderPost?.data.title,
-        nextHref: newerPost ? `/posts/${postSlug(newerPost)}/` : undefined,
+        nextHref: newerPost
+          ? withBase(`/posts/${postSlug(newerPost)}/`)
+          : undefined,
         nextTitle: newerPost?.data.title,
       },
     };

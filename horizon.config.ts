@@ -1,5 +1,6 @@
 /**
- * horizon.config.ts — Site configuration and pluggable comment backend entry.
+ * horizon.config.ts — Single source of truth for site identity, behavior,
+ * attribution, i18n, and pluggable comment backend configuration.
  *
  * Calls `loadLocalEnv()` first so local `.env` values are available before
  * reading `process.env` regardless of ESM import hoisting order.
@@ -37,6 +38,38 @@ export default defineHorizonConfig({
     { url: "/posts/", name: "文章", weight: 4 },
     { url: "/index.xml", name: "RSS", weight: 5 },
   ],
+  theme: {
+    pageSize: 10,
+    toc: { minDepth: 1, maxDepth: 4 },
+    outdatedNotice: { enabled: true, months: 6 },
+    imageViewer: true,
+    storageKey: "night",
+  },
+  footer: {
+    copyright: "2026 a632079",
+    icp: {
+      text: "苏ICP备17002503号",
+      url: "https://beian.miit.gov.cn/",
+    },
+    showThemeCredit: true,
+  },
+  license: {
+    enabled: true,
+    preset: "cc-by-nc-sa-4.0",
+    showCopywritingGuide: true,
+  },
+  friends: {
+    enabled: true,
+    defaultAvatar: "/images/default-avatar.svg",
+    gravatarHost: "gravatar.loli.net",
+    shuffle: true,
+    sitemap: false,
+  },
+  features: {
+    rss: { enabled: true, fullContent: true },
+    latex: true,
+    hugoCompat: true,
+  },
   commentPlugins: [artalkPlugin()],
   comments: artalkServer
     ? {

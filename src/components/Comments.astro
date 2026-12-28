@@ -3,12 +3,14 @@
  * Comments.astro — Pluggable comment widget mount point & Shadcn `<Skeleton>` loading state.
  *
  * Delegates runtime mounting & styles to `virtual:horizon/comments-runtime`
- * provided by `horizonComments()`. When `comments.provider === "none"`,
+ * provided by `horizonCore()`. When `comments.provider === "none"`,
  * renders zero DOM and pulls zero comment backend JS/CSS into the bundle.
  */
 
 import Skeleton from "@horizon/ui/components/Skeleton.astro";
+import { horizonConfig } from "virtual:horizon/config";
 import { commentsProvider } from "virtual:horizon/comments-runtime";
+import { createTranslator } from "../lib/i18n/index.ts";
 
 interface Props {
   disabled?: boolean;
@@ -16,6 +18,10 @@ interface Props {
 
 const { disabled = false } = Astro.props;
 const isActive = commentsProvider !== "none";
+const t = createTranslator(
+  horizonConfig.site.lang,
+  horizonConfig.theme.i18nOverrides,
+);
 ---
 
 {isActive && <div
@@ -23,7 +29,7 @@ const isActive = commentsProvider !== "none";
 >
   {disabled ? (
     <p class="text-center opacity-60">
-      <small>评论已关闭</small>
+      <small>{t("comments.closed")}</small>
     </p>
   ) : (
     <div id={commentsProvider} data-comments>
@@ -43,7 +49,7 @@ const isActive = commentsProvider !== "none";
             class="text-[13px] leading-[1.5] text-[#63737c] dark:text-[#8f98a0]"
             data-comments-status
           >
-            评论区加载中…
+            {t("comments.loading")}
           </span>
           <Skeleton
             class="h-[30px] w-[84px] rounded-[var(--hz-radius)] bg-brand/12 dark:bg-[#58b4d8]/18"

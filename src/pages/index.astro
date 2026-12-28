@@ -11,11 +11,12 @@
  */
 
 import { getCollection } from "astro:content";
+import { horizonConfig, withBase } from "virtual:horizon/config";
 import ListLayout from "../layouts/ListLayout.astro";
 import { toCardData } from "../lib/post-card";
 import { isListable } from "../lib/posts";
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = horizonConfig.theme.pageSize;
 
 const allPosts = (await getCollection("posts")).filter(isListable);
 
@@ -34,5 +35,5 @@ const posts = await Promise.all(pagePosts.map(toCardData));
   posts={posts}
   page={1}
   totalPages={totalPages}
-  nextUrl={totalPages > 1 ? "/posts/page/2/" : undefined}
+  nextUrl={totalPages > 1 ? withBase("/posts/page/2/") : undefined}
 />

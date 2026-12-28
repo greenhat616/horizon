@@ -5,15 +5,25 @@
 
 import Surface from "@horizon/ui/components/Surface.astro";
 import Prose from "@horizon/ui/components/Prose.astro";
+import { horizonConfig, withBase } from "virtual:horizon/config";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { createTranslator } from "../lib/i18n/index.ts";
+
+const t = createTranslator(
+  horizonConfig.site.lang,
+  horizonConfig.theme.i18nOverrides,
+);
 ---
 
-<BaseLayout title="404 — 页面不存在" description="你访问的页面不存在">
+<BaseLayout
+  title={t("page.notFoundTitle")}
+  description={t("page.notFoundDescription")}
+>
   <Surface variant="plain">
     <Prose padded={false}>
       <h1>404</h1>
-      <p>你访问的页面不存在。</p>
-      <p><a href="/">返回首页</a></p>
+      <p>{t("page.notFoundMessage")}</p>
+      <p><a href={withBase("/")}>{t("page.backHome")}</a></p>
     </Prose>
   </Surface>
 </BaseLayout>

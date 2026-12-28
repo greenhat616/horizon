@@ -4,7 +4,7 @@
  */
 
 import PostPager from "./PostPager.astro";
-import site from "../../site.config";
+import SiteAttribution from "./SiteAttribution.astro";
 
 interface Props {
   prevUrl?: string;
@@ -14,7 +14,6 @@ interface Props {
 }
 
 const { prevUrl, nextUrl, page = 1, totalPages = 1 } = Astro.props;
-const { copyright: SITE_COPYRIGHT } = site;
 ---
 
 <PostPager
@@ -29,19 +28,5 @@ const { copyright: SITE_COPYRIGHT } = site;
   id="single-column-footer"
   class="hidden px-5 py-10 text-center font-ui text-[13px] text-foreground max-desktop:block [&_a]:no-underline"
 >
-  Design based on
-  <a href="https://github.com/amazingrise/hugo-theme-diary">Diary</a> by{" "}
-  <a href="https://risehere.net">Rise</a> &amp;
-  <a href="https://i.a632079.me">a632079</a>
-  <br />
-  Ported from
-  <a href="https://mak1t0.cc/" target="_blank" rel="noreferrer noopener"
-    >Makito</a
-  >
-  <br />
-  &copy; {SITE_COPYRIGHT}
-  <br />
-  <a href="https://beian.miit.gov.cn/" target="_blank" rel="noreferrer noopener"
-    >苏ICP备17002503号</a
-  >
+  <SiteAttribution />
 </footer>

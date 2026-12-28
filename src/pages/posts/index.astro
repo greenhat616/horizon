@@ -1,6 +1,6 @@
 ---
 /**
- * posts/index.astro — /posts/ post archive (年份分组).
+ * posts/index.astro — /posts/ post archive grouped by year.
  *
  * Pure Tailwind CSS using `@horizon/ui` Surface & PageHeader primitives.
  * Zero `<style>` block or `!important` cascade overrides.
@@ -9,9 +9,18 @@
 import { getCollection } from "astro:content";
 import Surface from "@horizon/ui/components/Surface.astro";
 import PageHeader from "@horizon/ui/components/PageHeader.astro";
+import { horizonConfig, withBase } from "virtual:horizon/config";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { formatDateDash } from "../../lib/dates";
-import { isListable, postSlug } from "../../lib/posts";
+import { formatDateDash } from "../../lib/dates.ts";
+import { createTranslator } from "../../lib/i18n/index.ts";
+import { isListable, postSlug } from "../../lib/posts.ts";
+
+const {
+  site: { lang, timeZone },
+  theme: { i18nOverrides },
+} = horizonConfig;
+
+const t = createTranslator(lang, i18nOverrides);
 
 const allPosts = (await getCollection("posts")).filter(isListable);
 
@@ -27,24 +36,27 @@ interface ArchiveItem {
 
 const groups: { year: string; items: ArchiveItem[] }[] = [];
 for (const p of sorted) {
-  const [year, month, day] = formatDateDash(p.data.date).split("-");
+  const [year, month, day] = formatDateDash(p.data.date, timeZone).split("-");
   let group = groups.find((g) => g.year === year);
   if (!group) {
     group = { year, items: [] };
     groups.push(group);
   }
   group.items.push({
-    href: `/posts/${postSlug(p)}/`,
+    href: withBase(`/posts/${postSlug(p)}/`),
     title: p.data.title,
     monthDay: `${month}-${day}`,
   });
 }
 ---
 
-<BaseLayout title="文章" description="文章归档">
+<BaseLayout
+  title={t("page.archiveTitle")}
+  description={t("page.archiveDescription")}
+>
   <Surface variant="article">
     <article class="pb-5">
-      <PageHeader title="文章" />
+      <PageHeader title={t("page.archiveTitle")} />
       <div
         class="px-[30px] pt-[35px] pb-[30px] max-desktop:px-5 max-desktop:pt-5 max-desktop:pb-[30px]"
       >

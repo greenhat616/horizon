@@ -26,11 +26,17 @@
  *   isHome          — true on the home page (affects title rendering)
  */
 
-import { SITE_URL } from '../lib/site';
-import site from '../../site.config';
+import { horizonConfig, withBase } from 'virtual:horizon/config';
 import ExternalAsset from './ExternalAsset.astro';
 
-const { title: SITE_TITLE, description: SITE_DESCRIPTION, favicon: FAVICON_URL } = site;
+const {
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  favicon: SITE_FAVICON,
+  url: SITE_URL,
+  ogImage: DEFAULT_OG_IMAGE,
+} = horizonConfig.site;
+const FAVICON_URL = withBase(SITE_FAVICON);
 
 interface Props {
   title?: string;
@@ -47,7 +53,7 @@ const {
   title,
   description,
   canonicalUrl,
-  ogImage,
+  ogImage = DEFAULT_OG_IMAGE,
   enableLaTeX = false,
   isHome = false,
 } = Astro.props;
