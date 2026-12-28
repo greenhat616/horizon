@@ -1,0 +1,61 @@
+---
+/**
+ * posts/page/[page].astro — Paginated post archive (/posts/page/2/, ...).
+ */
+
+import { getCollection } from "astro:content";
+import { horizonConfig, withBase } from "virtual:horizon/config";
+import { t } from "virtual:horizon/i18n";
+import { toCardData } from "@horizon/theme/internal/post-card";
+import { isListable } from "@horizon/theme/internal/posts";
+import ListLayout from "../../../layouts/ListLayout.astro";
+
+export async function getStaticPaths() {
+  const PAGE_SIZE = horizonConfig.theme.pageSize;
+
+  const allPosts = (await getCollection("posts")).filter(isListable);
+
+  const sorted = allPosts.sort(
+    (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+  );
+
+  const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
+
+  return Promise.all(
+    Array.from({ length: Math.max(0, totalPages - 1) }, async (_, i) => {
+      const page = i + 2;
+      const start = (page - 1) * PAGE_SIZE;
+      const end = start + PAGE_SIZE;
+      const pagePosts = sorted.slice(start, end);
+
+      const posts = await Promise.all(pagePosts.map(toCardData));
+
+      return {
+        params: { page: String(page) },
+        props: {
+          posts,
+          page,
+          totalPages,
+          prevUrl:
+            page === 2 ? withBase("/") : withBase(`/posts/page/${page - 1}/`),
+          nextUrl:
+            page < totalPages
+              ? withBase(`/posts/page/${page + 1}/`)
+              : undefined,
+        },
+      };
+    }),
+  );
+}
+
+const { posts, page, totalPages, prevUrl, nextUrl } = Astro.props;
+---
+
+<ListLayout
+  title={t("page.archivePageTitle", { page })}
+  posts={posts}
+  page={page}
+  totalPages={totalPages}
+  prevUrl={prevUrl}
+  nextUrl={nextUrl}
+/>

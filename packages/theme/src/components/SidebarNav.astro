@@ -1,0 +1,64 @@
+---
+/**
+ * SidebarNav.astro — Desktop fixed sidebar built on `@horizon/ui/components/NavItem`.
+ */
+
+import NavItem from "@horizon/ui/components/NavItem.astro";
+import { horizonConfig, stripBase, withBase } from "virtual:horizon/config";
+import { t } from "virtual:horizon/i18n";
+import SiteAttribution from "virtual:horizon/components/SiteAttribution";
+
+const {
+  site: { title: SITE_TITLE, subtitle: SITE_SUBTITLE },
+  nav: NAV_ITEMS,
+} = horizonConfig;
+
+interface Props {
+  pathname?: string;
+}
+
+const { pathname = "/" } = Astro.props;
+const normalizedPath = stripBase(pathname);
+
+function isActive(itemUrl: string): boolean {
+  if (!itemUrl.startsWith("/")) return false;
+  return normalizedPath === itemUrl || normalizedPath.startsWith(itemUrl);
+}
+---
+
+<aside
+  id="sideContainer"
+  class="fixed top-0 flex h-screen w-[25%] flex-col justify-between pt-5 pb-[50px] text-right font-ui max-desktop:hidden"
+>
+  <NavItem
+    variant="sidebarHead"
+    href={withBase("/")}
+    active={normalizedPath === "/"}
+  >
+    <div class="text-[30px] leading-[42px] font-bold">{SITE_TITLE}</div>
+    {SITE_SUBTITLE && <div class="mt-2 text-[19px] font-normal">
+      {SITE_SUBTITLE}
+    </div>}
+  </NavItem>
+
+  <nav class="flex-1" aria-label={t("nav.main")}>
+    {NAV_ITEMS.map((item) => {
+      const isExternal = item.url.startsWith("http");
+      return <NavItem
+        variant="sidebar"
+        href={withBase(item.url)}
+        active={isActive(item.url)}
+        target={isExternal ? "_blank" : undefined}
+        rel={isExternal ? "noopener noreferrer" : undefined}
+      >
+        {item.name}
+      </NavItem>;
+    })}
+  </nav>
+
+  <div
+    class="pt-5 pr-[30px] pl-5 text-[12px] text-foreground [&_a]:text-accent [&_a]:no-underline [&_a]:hover:text-accent-hover dark:[&_a]:text-foreground dark:[&_a]:underline dark:[&_a]:hover:text-brand-bright"
+  >
+    <SiteAttribution />
+  </div>
+</aside>

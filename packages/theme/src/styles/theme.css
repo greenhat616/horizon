@@ -1,0 +1,8 @@
+@import "tailwindcss";
+@import "@horizon/ui/theme.css";
+
+/* Scan Horizon theme layouts, components, and injected routes even when
+ * installed inside node_modules/@horizon/theme. */
+@source "../layouts";
+@source "../components";
+@source "../routes";

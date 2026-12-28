@@ -1,0 +1,94 @@
+---
+/**
+ * PostPager.astro — Article prev/next navigation (`variant="post"`) and
+ * mobile list paginator (`variant="list"`).
+ */
+
+import Button from "@horizon/ui/components/Button.astro";
+import Icon from "@horizon/ui/components/Icon.astro";
+import { t } from "virtual:horizon/i18n";
+
+interface Props {
+  prevHref?: string;
+  prevTitle?: string;
+  nextHref?: string;
+  nextTitle?: string;
+  variant?: "post" | "list";
+  page?: number;
+  totalPages?: number;
+}
+
+const {
+  prevHref,
+  prevTitle,
+  nextHref,
+  nextTitle,
+  variant = "post",
+  page = 1,
+  totalPages = 1,
+} = Astro.props;
+---
+
+{variant === "post" && <nav
+  class="flex w-full justify-between px-[35px] py-5 max-desktop:px-5 [&_a]:no-underline"
+  aria-label={t("nav.postPager")}
+>
+  {nextHref ? (
+    <a class="w-1/2 pr-[5px] text-left" href={nextHref}>
+      ← {t("nav.newerPost")}
+      <br />
+      {nextTitle}
+    </a>
+  ) : (
+    <span class="w-1/2 pr-[5px] text-left text-accent dark:text-foreground">
+      ← {t("nav.newerPost")}
+      <br />
+      {t("nav.newest")}
+    </span>
+  )}
+
+  {prevHref ? (
+    <a class="w-1/2 pl-[5px] text-right" href={prevHref}>
+      {t("nav.olderPost")} →<br />
+      {prevTitle}
+    </a>
+  ) : (
+    <span class="w-1/2 pl-[5px] text-right text-accent dark:text-foreground">
+      {t("nav.olderPost")} →<br /> {t("nav.oldest")}
+    </span>
+  )}
+</nav>}
+
+{variant === "list" && totalPages > 1 && <nav
+  class="mt-[15px] hidden flex-row justify-between max-desktop:flex"
+  aria-label={t("nav.pagination")}
+>
+  {prevHref ? (
+    <Button variant="action" href={prevHref} aria-label={t("aria.prevPage")}>
+      <Icon name="chevron_left" />
+    </Button>
+  ) : (
+    <span class="w-16 opacity-0" aria-hidden="true">
+      <Icon name="chevron_left" />
+    </span>
+  )}
+
+  <div
+    class="flex w-1/4 flex-col items-center justify-center py-[15px] font-mono text-[12px] text-foreground"
+  >
+    <span>
+      {" "}
+      {page}/{totalPages}{" "}
+    </span>
+  </div>
+
+  {nextHref ? (
+    <Button variant="action" href={nextHref} aria-label={t("aria.nextPage")}>
+      <Icon name="chevron_right" />
+    </Button>
+  ) : (
+    <span class="w-16 opacity-0" aria-hidden="true">
+      <Icon name="chevron_right" />
+    </span>
+  )}
+</nav>}

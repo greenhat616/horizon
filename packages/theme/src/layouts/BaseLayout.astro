@@ -1,0 +1,152 @@
+---
+/**
+ * BaseLayout.astro — Root page shell for every Horizon page.
+ */
+
+import "@horizon/theme/styles.css";
+import "virtual:horizon/user-css";
+
+import HeadMeta from "virtual:horizon/components/HeadMeta";
+import MobileHeader from "virtual:horizon/components/MobileHeader";
+import MobileDrawer from "virtual:horizon/components/MobileDrawer";
+import SidebarNav from "virtual:horizon/components/SidebarNav";
+import ExtraBar from "virtual:horizon/components/ExtraBar";
+import Footer from "virtual:horizon/components/Footer";
+
+import { horizonConfig } from "virtual:horizon/config";
+
+const {
+  site: { description: SITE_DESCRIPTION, lang: SITE_LANG },
+  theme: { storageKey: THEME_STORAGE_KEY, accent: THEME_ACCENT },
+} = horizonConfig;
+
+const accentStyleRules: string[] = [];
+if (THEME_ACCENT?.light) {
+  accentStyleRules.push(`:root{--hz-accent:${THEME_ACCENT.light};}`);
+}
+if (THEME_ACCENT?.dark) {
+  accentStyleRules.push(
+    `:is(html.night,html.dark){--hz-accent:${THEME_ACCENT.dark};}`,
+  );
+}
+const accentStyleCss = accentStyleRules.join("");
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonicalUrl?: string;
+  ogImage?: string;
+  enableLaTeX?: boolean;
+  isHome?: boolean;
+  prevUrl?: string;
+  nextUrl?: string;
+  page?: number;
+  totalPages?: number;
+}
+
+const {
+  title,
+  description = SITE_DESCRIPTION,
+  canonicalUrl,
+  ogImage,
+  enableLaTeX = false,
+  isHome = false,
+  prevUrl,
+  nextUrl,
+  page,
+  totalPages,
+} = Astro.props;
+
+const pathname = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang={SITE_LANG} data-theme-key={THEME_STORAGE_KEY}>
+  <head>
+    {/* No-FOUC dark mode detection — MUST run before any stylesheet renders. */}
+    <script is:inline>
+      (function () {
+        function getCookie(n) {
+          const escaped = n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          const m = document.cookie.match(
+            new RegExp("(?:^|; )" + escaped + "=([^;]*)"),
+          );
+          return m ? decodeURIComponent(m[1]) : undefined;
+        }
+        const storageKey =
+          document.documentElement.dataset.themeKey || "horizon-theme";
+        let night = getCookie(storageKey);
+        if (night === undefined) {
+          night = window.matchMedia("(prefers-color-scheme: dark)").matches
+            ? "1"
+            : "0";
+        }
+        if (night === "1") {
+          document.documentElement.classList.add("night", "dark");
+        } else {
+          document.documentElement.classList.remove("night", "dark");
+        }
+        const meta = document.createElement("meta");
+        meta.name = "theme-color";
+        meta.content = getComputedStyle(
+          document.documentElement,
+        ).getPropertyValue("--nav-bar-background-color");
+        document.head.appendChild(meta);
+      })();
+    </script>
+
+    <HeadMeta
+      title={title}
+      description={description}
+      canonicalUrl={canonicalUrl}
+      ogImage={ogImage}
+      enableLaTeX={enableLaTeX}
+      isHome={isHome}
+    />
+    {accentStyleCss && <style is:inline set:html={accentStyleCss} />}
+  </head>
+
+  <body>
+    <div id="app">
+      <MobileHeader />
+      <MobileDrawer pathname={pathname} />
+
+      <div id="content">
+        <div
+          id="streamContainer"
+          class="min-h-screen w-full pr-[25%] pl-[25%] max-desktop:min-h-0 max-desktop:p-0"
+        >
+          <slot />
+        </div>
+      </div>
+
+      <SidebarNav pathname={pathname} />
+
+      <ExtraBar
+        prevUrl={prevUrl}
+        nextUrl={nextUrl}
+        page={page}
+        total={totalPages}
+      >
+        <slot name="toc" slot="toc" />
+      </ExtraBar>
+
+      <Footer
+        prevUrl={prevUrl}
+        nextUrl={nextUrl}
+        page={page}
+        totalPages={totalPages}
+      />
+    </div>
+
+    <script>
+      import { initTheme } from "@horizon/theme/scripts/theme";
+      import { initNav } from "@horizon/theme/scripts/nav";
+
+      document.addEventListener("DOMContentLoaded", () => {
+        initTheme();
+        initNav();
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,34 @@
+---
+/**
+ * DarkModeToggle.astro — Dark/light mode toggle button built on `@horizon/ui` Button + Icon.
+ */
+
+import Button, {
+  type Props as ButtonProps,
+} from "@horizon/ui/components/Button.astro";
+import Icon from "@horizon/ui/components/Icon.astro";
+import { t } from "virtual:horizon/i18n";
+
+interface Props {
+  variant?: ButtonProps["variant"];
+  class?: string;
+  id?: string;
+}
+
+const { variant = "ghost", class: className, id } = Astro.props;
+---
+
+<Button
+  variant={variant}
+  class={className}
+  id={id}
+  onclick="toggleDarkMode()"
+  aria-label={t("aria.toggleDarkMode")}
+>
+  <span class="inline-flex dark:hidden">
+    <Icon name="dark_mode" />
+  </span>
+  <span class="hidden dark:inline-flex">
+    <Icon name="light_mode" />
+  </span>
+</Button>

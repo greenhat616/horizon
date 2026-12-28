@@ -1,0 +1,149 @@
+---
+/**
+ * PostLayout.astro — Single article page layout.
+ */
+
+import Surface from "@horizon/ui/components/Surface.astro";
+import PageHeader from "@horizon/ui/components/PageHeader.astro";
+import Prose from "@horizon/ui/components/Prose.astro";
+import BaseLayout from "./BaseLayout.astro";
+import PostMeta from "virtual:horizon/components/PostMeta";
+import DraftBadge from "virtual:horizon/components/DraftBadge";
+import OutdatedNotice from "virtual:horizon/components/OutdatedNotice";
+import TableOfContents from "virtual:horizon/components/TableOfContents";
+import CCLicense from "virtual:horizon/components/CCLicense";
+import PostPager from "virtual:horizon/components/PostPager";
+import Comments from "virtual:horizon/components/Comments";
+
+import { horizonConfig } from "virtual:horizon/config";
+
+const { title: SITE_TITLE, url: SITE_URL } = horizonConfig.site;
+
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  title: string;
+  description?: string;
+  date: Date;
+  lastmod?: Date;
+  categories?: string[];
+  tags?: string[];
+  readingSeconds?: number;
+  featuredImage?: string | null;
+  headings?: Heading[];
+  canonicalUrl?: string;
+  ogImage?: string;
+  enableLaTeX?: boolean;
+  disableToC?: boolean;
+  disableMetaInfo?: boolean;
+  disablePagination?: boolean;
+  disableImageViewer?: boolean;
+  disableCC?: boolean;
+  disableOutdatedNotice?: boolean;
+  comment?: boolean;
+  prevHref?: string;
+  prevTitle?: string;
+  nextHref?: string;
+  nextTitle?: string;
+  draft?: boolean;
+}
+
+const {
+  title,
+  description,
+  date,
+  lastmod,
+  categories = [],
+  tags = [],
+  readingSeconds,
+  featuredImage,
+  headings = [],
+  canonicalUrl,
+  ogImage,
+  enableLaTeX = false,
+  disableToC = false,
+  disableMetaInfo = false,
+  disablePagination = false,
+  disableImageViewer = false,
+  disableCC = false,
+  disableOutdatedNotice = false,
+  comment,
+  prevHref,
+  prevTitle,
+  nextHref,
+  nextTitle,
+  draft = false,
+} = Astro.props;
+
+const postUrl = canonicalUrl ?? new URL(Astro.url.pathname, SITE_URL).href;
+const hasFeaturedImage = Boolean(featuredImage);
+const enableImageViewer =
+  horizonConfig.theme.imageViewer && !disableImageViewer;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalUrl={canonicalUrl}
+  ogImage={ogImage}
+  enableLaTeX={enableLaTeX}
+>
+  {!disableToC && headings.length > 0 && (
+    <TableOfContents slot="toc" headings={headings} />
+  )}
+
+  <Surface variant="article">
+    <article class="pb-5">
+      <PageHeader title={title} featuredImage={featuredImage}>
+        {draft && hasFeaturedImage && <DraftBadge slot="badge" />}
+        {!disableMetaInfo && (
+          <PostMeta
+            date={date}
+            categories={categories}
+            tags={tags}
+            readingSeconds={readingSeconds}
+            draft={draft}
+            variant="post"
+            onHero={hasFeaturedImage}
+          />
+        )}
+      </PageHeader>
+
+      <Prose viewerScope={enableImageViewer}>
+        {lastmod && !disableOutdatedNotice && (
+          <OutdatedNotice lastmod={lastmod} />
+        )}
+        <slot />
+        {!disableCC && (
+          <CCLicense title={title} siteTitle={SITE_TITLE} url={postUrl} />
+        )}
+      </Prose>
+
+      {!disablePagination && (
+        <PostPager
+          variant="post"
+          prevHref={prevHref}
+          prevTitle={prevTitle}
+          nextHref={nextHref}
+          nextTitle={nextTitle}
+        />
+      )}
+
+      <Comments disabled={comment === false} />
+    </article>
+  </Surface>
+</BaseLayout>
+
+<script>
+  import { initOutdatedNotices } from "@horizon/theme/scripts/outdated-runtime";
+  import { initViewer } from "@horizon/theme/scripts/viewer";
+
+  document.addEventListener("DOMContentLoaded", () => {
+    initOutdatedNotices();
+    initViewer();
+  });
+</script>

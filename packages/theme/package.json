@@ -1,0 +1,124 @@
+{
+  "name": "@horizon/theme",
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "description": "Complete Astro 7 blog theme integration, Zod config & content schemas, Component Shadowing, layouts, components, injected routes, and authoring CLI for Horizon.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/greenhat616/horizon.git",
+    "directory": "packages/theme"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "bin": {
+    "horizon": "./bin/horizon.mjs"
+  },
+  "files": [
+    "dist",
+    "bin",
+    "src/layouts",
+    "src/components",
+    "src/routes",
+    "src/styles",
+    "virtual.d.ts",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsdown"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "default": "./dist/index.mjs"
+    },
+    "./config": {
+      "types": "./dist/config.d.mts",
+      "default": "./dist/config.mjs"
+    },
+    "./content": {
+      "types": "./dist/content.d.mts",
+      "default": "./dist/content.mjs"
+    },
+    "./i18n": {
+      "types": "./dist/i18n.d.mts",
+      "default": "./dist/i18n.mjs"
+    },
+    "./virtual": {
+      "types": "./virtual.d.ts"
+    },
+    "./styles.css": "./src/styles/theme.css",
+    "./layouts/*": "./src/layouts/*",
+    "./components/*": "./src/components/*",
+    "./routes/index.xml": {
+      "types": "./dist/routes/index.xml.d.mts",
+      "default": "./dist/routes/index.xml.mjs"
+    },
+    "./routes/*": "./src/routes/*",
+    "./internal/cdn": {
+      "types": "./dist/internal/cdn.d.mts",
+      "default": "./dist/internal/cdn.mjs"
+    },
+    "./internal/dates": {
+      "types": "./dist/internal/dates.d.mts",
+      "default": "./dist/internal/dates.mjs"
+    },
+    "./internal/outdated": {
+      "types": "./dist/internal/outdated.d.mts",
+      "default": "./dist/internal/outdated.mjs"
+    },
+    "./internal/posts": {
+      "types": "./dist/internal/posts.d.mts",
+      "default": "./dist/internal/posts.mjs"
+    },
+    "./internal/post-card": {
+      "types": "./dist/internal/post-card.d.mts",
+      "default": "./dist/internal/post-card.mjs"
+    },
+    "./internal/sitemap-exclude": {
+      "types": "./dist/internal/sitemap-exclude.d.mts",
+      "default": "./dist/internal/sitemap-exclude.mjs"
+    },
+    "./internal/taxonomy": {
+      "types": "./dist/internal/taxonomy.d.mts",
+      "default": "./dist/internal/taxonomy.mjs"
+    },
+    "./scripts/theme": {
+      "types": "./dist/scripts/theme.d.mts",
+      "default": "./dist/scripts/theme.mjs"
+    },
+    "./scripts/nav": {
+      "types": "./dist/scripts/nav.d.mts",
+      "default": "./dist/scripts/nav.mjs"
+    },
+    "./scripts/viewer": {
+      "types": "./dist/scripts/viewer.d.mts",
+      "default": "./dist/scripts/viewer.mjs"
+    },
+    "./scripts/outdated-runtime": {
+      "types": "./dist/scripts/outdated-runtime.d.mts",
+      "default": "./dist/scripts/outdated-runtime.mjs"
+    }
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^8.2.1",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "@horizon/astro-css-dts": "workspace:*",
+    "@horizon/astro-markdown": "workspace:*",
+    "@horizon/astro-site-guard": "workspace:*",
+    "@horizon/ui": "workspace:*",
+    "@tailwindcss/vite": "^4.3.5"
+  },
+  "peerDependencies": {
+    "astro": "^7.0.0",
+    "tailwindcss": "^4.0.0"
+  }
+}

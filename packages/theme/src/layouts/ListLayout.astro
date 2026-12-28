@@ -1,0 +1,73 @@
+---
+/**
+ * ListLayout.astro — Post list page layout (home, taxonomy, archive).
+ */
+
+import Surface from "@horizon/ui/components/Surface.astro";
+import type { PostCardMetaOptions } from "@horizon/theme/internal/post-card";
+import BaseLayout from "./BaseLayout.astro";
+import PostCard from "virtual:horizon/components/PostCard";
+
+interface PostCardData {
+  href: string;
+  title: string;
+  summary?: string;
+  featuredImage?: string | null;
+  date: Date;
+  categories?: string[];
+  tags?: string[];
+  readingSeconds?: number;
+  draft?: boolean;
+}
+
+interface Props {
+  title?: string;
+  description?: string;
+  isHome?: boolean;
+  posts: PostCardData[];
+  page?: number;
+  totalPages?: number;
+  prevUrl?: string;
+  nextUrl?: string;
+  metaOptions?: PostCardMetaOptions;
+}
+
+const {
+  title,
+  description,
+  isHome = false,
+  posts,
+  page = 1,
+  totalPages = 1,
+  prevUrl,
+  nextUrl,
+  metaOptions,
+} = Astro.props;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  isHome={isHome}
+  page={page}
+  totalPages={totalPages}
+  prevUrl={prevUrl}
+  nextUrl={nextUrl}
+>
+  <Surface variant="feed">
+    {posts.map((post) => (
+      <PostCard
+        href={post.href}
+        title={post.title}
+        summary={post.summary}
+        featuredImage={post.featuredImage}
+        date={post.date}
+        categories={post.categories}
+        tags={post.tags}
+        readingSeconds={post.readingSeconds}
+        draft={post.draft}
+        metaOptions={metaOptions}
+      />
+    ))}
+  </Surface>
+</BaseLayout>

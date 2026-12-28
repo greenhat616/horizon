@@ -1,0 +1,54 @@
+---
+/**
+ * tags/[tag].astro — Per-tag post list page.
+ */
+
+import { getCollection } from "astro:content";
+import { t } from "virtual:horizon/i18n";
+import { toCardData } from "@horizon/theme/internal/post-card";
+import { isListable } from "@horizon/theme/internal/posts";
+import { urlizeTerm } from "@horizon/theme/internal/taxonomy";
+import ListLayout from "../../layouts/ListLayout.astro";
+
+export async function getStaticPaths() {
+  const allPosts = await getCollection("posts");
+  const published = allPosts.filter(isListable);
+
+  const tagMap = new Map<string, { label: string; posts: typeof published }>();
+
+  for (const post of published) {
+    for (const rawTag of post.data.tags ?? []) {
+      const slug = urlizeTerm(rawTag);
+      if (!tagMap.has(slug)) {
+        tagMap.set(slug, { label: rawTag, posts: [] });
+      }
+      tagMap.get(slug)!.posts.push(post);
+    }
+  }
+
+  return [...tagMap.entries()].map(([slug, { label, posts: tagPosts }]) => {
+    const sorted = tagPosts
+      .slice()
+      .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+    return {
+      params: { tag: slug },
+      props: { tag: label, tagPosts: sorted },
+    };
+  });
+}
+
+interface Props {
+  tag: string;
+  tagPosts: Awaited<ReturnType<typeof getCollection<"posts">>>;
+}
+
+const { tag, tagPosts } = Astro.props;
+const posts = await Promise.all(tagPosts.map(toCardData));
+---
+
+<ListLayout
+  title={t("page.tagTitle", { name: tag })}
+  description={t("page.tagDescription", { name: tag })}
+  posts={posts}
+/>

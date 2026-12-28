@@ -1,0 +1,45 @@
+---
+/**
+ * friends.astro — Friends page backed by the Zod-validated `friends` collection.
+ */
+
+import { getCollection, render } from "astro:content";
+import Surface from "@horizon/ui/components/Surface.astro";
+import PageHeader from "@horizon/ui/components/PageHeader.astro";
+import Prose from "@horizon/ui/components/Prose.astro";
+import { t } from "virtual:horizon/i18n";
+import FriendsGrid from "virtual:horizon/components/FriendsGrid";
+import Comments from "virtual:horizon/components/Comments";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const pages = await getCollection("pages");
+const friendsPage = pages.find(
+  (p) => p.id === "friends.md" || p.data.slug === "friends",
+);
+
+const friendEntries = await getCollection("friends");
+const friends = friendEntries.map((entry) => entry.data);
+
+const { Content } = friendsPage ? await render(friendsPage) : { Content: null };
+---
+
+<BaseLayout
+  title={t("page.friendsTitle")}
+  description={t("page.friendsDescription")}
+>
+  <Surface variant="article">
+    <article class="pb-5">
+      <PageHeader title={t("page.friendsTitle")} />
+      <div
+        class="px-[30px] pt-[35px] pb-[30px] max-desktop:px-5 max-desktop:pt-5 max-desktop:pb-[30px]"
+      >
+        {Content && <Prose padded={false}>
+          <Content />
+        </Prose>}
+        <FriendsGrid friends={friends} />
+      </div>
+
+      <Comments />
+    </article>
+  </Surface>
+</BaseLayout>

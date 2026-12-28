@@ -1,0 +1,57 @@
+---
+/**
+ * TableOfContents.astro — Build-time article table of contents (zero JS).
+ */
+
+import { horizonConfig } from "virtual:horizon/config";
+import { t } from "virtual:horizon/i18n";
+
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  headings: Heading[];
+}
+
+const { headings } = Astro.props;
+const {
+  theme: {
+    toc: { minDepth: cfgMinDepth, maxDepth: cfgMaxDepth },
+  },
+} = horizonConfig;
+
+const filtered = headings.filter(
+  (h) => h.depth >= cfgMinDepth && h.depth <= cfgMaxDepth && h.text,
+);
+const baseDepth =
+  filtered.length > 0 ? Math.min(...filtered.map((h) => h.depth)) : cfgMinDepth;
+
+const items = filtered.map((h) => ({
+  ...h,
+  level: h.depth - baseDepth,
+}));
+---
+
+{items.length >= 1 && <nav
+  aria-label={t("nav.toc")}
+  class="float-right mt-[30px] mr-[30px] ml-[30px] max-h-[80vh] max-w-[260px] min-w-[200px] overflow-auto rounded-[5px] bg-brand/5 text-[16px] text-foreground dark:bg-surface max-desktop:float-none max-desktop:mx-0 max-desktop:leading-[2em]"
+>
+  <div class="p-5 max-desktop:p-2.5">
+    <p class="text-center text-foreground">{t("nav.tocTitle")}</p>
+    <ul class="m-0 list-none pl-5 leading-[1.7em]">
+      {items.map((item) => <li
+        style={item.level > 0 ? `margin-left: ${item.level * 16}px` : ""}
+      >
+        <a
+          href={`#${item.slug}`}
+          class={`nav-${item.slug} text-accent no-underline hover:text-accent-hover dark:text-foreground dark:hover:text-brand-bright`}
+        >
+          {item.text}
+        </a>
+      </li>)}
+    </ul>
+  </div>
+</nav>}

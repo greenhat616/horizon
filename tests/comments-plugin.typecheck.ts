@@ -2,9 +2,9 @@ import { z } from "astro/zod";
 import { artalkPlugin } from "@horizon/comments-artalk";
 import {
   defineCommentPlugin,
+  defineHorizonConfig,
   type InferCommentsConfig,
-} from "../src/lib/comments/types.ts";
-import { defineHorizonConfig } from "../src/lib/horizon-config.ts";
+} from "@horizon/theme/config";
 
 // ── 零依赖类型断言工具 ──────────────────────────────────────────────────────
 type Equal<A, B> =

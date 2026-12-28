@@ -1,0 +1,84 @@
+---
+/**
+ * posts/index.astro — /posts/ post archive grouped by year.
+ */
+
+import { getCollection } from "astro:content";
+import Surface from "@horizon/ui/components/Surface.astro";
+import PageHeader from "@horizon/ui/components/PageHeader.astro";
+import { horizonConfig, withBase } from "virtual:horizon/config";
+import { t } from "virtual:horizon/i18n";
+import { formatDateDash } from "@horizon/theme/internal/dates";
+import { isListable, postSlug } from "@horizon/theme/internal/posts";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const {
+  site: { timeZone },
+} = horizonConfig;
+
+const allPosts = (await getCollection("posts")).filter(isListable);
+
+const sorted = allPosts.sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+
+interface ArchiveItem {
+  href: string;
+  title: string;
+  monthDay: string;
+}
+
+const groups: { year: string; items: ArchiveItem[] }[] = [];
+for (const p of sorted) {
+  const [year, month, day] = formatDateDash(p.data.date, timeZone).split("-");
+  let group = groups.find((g) => g.year === year);
+  if (!group) {
+    group = { year, items: [] };
+    groups.push(group);
+  }
+  group.items.push({
+    href: withBase(`/posts/${postSlug(p)}/`),
+    title: p.data.title,
+    monthDay: `${month}-${day}`,
+  });
+}
+---
+
+<BaseLayout
+  title={t("page.archiveTitle")}
+  description={t("page.archiveDescription")}
+>
+  <Surface variant="article">
+    <article class="pb-5">
+      <PageHeader title={t("page.archiveTitle")} />
+      <div
+        class="px-[30px] pt-[35px] pb-[30px] max-desktop:px-5 max-desktop:pt-5 max-desktop:pb-[30px]"
+      >
+        {groups.map((group) => <section class="mt-9 first:mt-0">
+          <h2
+            class="mb-3 border-b border-black/10 pb-1.5 text-4xl leading-snug font-bold text-foreground dark:border-white/10"
+          >
+            {group.year}
+          </h2>
+          <ul class="m-0 list-none p-0">
+            {group.items.map((item) => <li
+              class="flex items-baseline gap-4 py-2"
+            >
+              <time
+                class="w-[3.6em] shrink-0 text-sm text-black/55 tabular-nums dark:text-white/45"
+              >
+                {item.monthDay}
+              </time>
+              <a
+                href={item.href}
+                class="min-w-0 flex-1 text-2xl leading-snug font-medium text-foreground no-underline hover:text-accent-hover hover:underline dark:hover:text-foreground max-desktop:text-xl"
+              >
+                {item.title}
+              </a>
+            </li>)}
+          </ul>
+        </section>)}
+      </div>
+    </article>
+  </Surface>
+</BaseLayout>
