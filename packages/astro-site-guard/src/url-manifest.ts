@@ -19,6 +19,12 @@ export interface UrlManifestOptions {
    * - "off": skip manifest processing.
    */
   mode?: "verify" | "update" | "off";
+  /**
+   * Behavior when the manifest file does not exist in `"verify"` mode:
+   * - `"skip"`: log an info message and skip parity check (default).
+   * - `"error"`: fail the build and prompt to generate the manifest.
+   */
+  onMissing?: "error" | "skip";
   /** Allow newly added routes that are not yet in the baseline (default: true). */
   allowNewRoutes?: boolean;
 }

@@ -5,26 +5,20 @@ import tailwindcss from "@tailwindcss/vite";
 import cssModuleDts from "@horizon/astro-css-dts";
 import horizonMarkdown from "@horizon/astro-markdown";
 import siteGuard from "@horizon/astro-site-guard";
+import horizonConfig from "./horizon.config.ts";
+import horizonComments, {
+  resolveHorizonComments,
+} from "./src/integrations/horizon-comments.ts";
 import remarkHugoShortcodes from "./src/plugins/remark-hugo-shortcodes.ts";
 import { BANNED_CDN, CDN } from "./src/lib/cdn.ts";
+import { loadLocalEnv } from "./src/lib/load-env.ts";
 
-// The canonical origin must be known here (it feeds `site:` → sitemap / RSS /
-// canonical URLs), but astro:env/client isn't available during config bootstrap.
-// Load the gitignored .env natively (zero deps); CI injects the var instead, in
-// which case there is no file and the value comes straight from the environment.
-try {
-  process.loadEnvFile();
-} catch (error) {
-  // A missing .env (e.g. CI, where the var is injected) is expected; any other
-  // failure (malformed/unreadable file) is real and must not be swallowed.
-  // `error` is typed `unknown` in catch clauses; narrow before reading `.code`.
-  if (
-    error instanceof Error &&
-    (error as NodeJS.ErrnoException).code !== "ENOENT"
-  )
-    throw error;
-}
-const SITE_URL = process.env.PUBLIC_SITE_URL;
+// Ensure local .env is loaded before reading process.env (idempotent with horizon.config.ts).
+loadLocalEnv();
+
+const SITE_URL = process.env.PUBLIC_SITE_URL?.trim() || horizonConfig.site.url;
+const resolvedComments = resolveHorizonComments(horizonConfig);
+const urlManifestConfig = horizonConfig.guard?.urlManifest;
 
 export default defineConfig({
   output: "static",
@@ -40,15 +34,13 @@ export default defineConfig({
         context: "client",
         access: "public",
         url: true,
-      }),
-      PUBLIC_ARTALK_SERVER: envField.string({
-        context: "client",
-        access: "public",
-        url: true,
+        optional: true,
+        default: horizonConfig.site.url,
       }),
     },
   },
   integrations: [
+    horizonComments(horizonConfig),
     cssModuleDts({
       roots: ["src", "packages"],
       failOnDrift: Boolean(process.env.CI),
@@ -98,13 +90,18 @@ export default defineConfig({
       extraRemarkPlugins: [remarkHugoShortcodes],
     }),
     siteGuard({
-      urlManifest: {
-        file: "./url-manifest.json",
-        exclude: [/^\/404/, /^\/workers\//],
-        mode: process.env.UPDATE_URL_MANIFEST ? "update" : "verify",
-      },
+      urlManifest:
+        urlManifestConfig === false
+          ? false
+          : {
+              file: urlManifestConfig?.file ?? "./url-manifest.json",
+              exclude: urlManifestConfig?.exclude ?? [/^\/404/, /^\/workers\//],
+              onMissing: urlManifestConfig?.onMissing ?? "skip",
+              allowNewRoutes: urlManifestConfig?.allowNewRoutes,
+              mode: process.env.UPDATE_URL_MANIFEST ? "update" : "verify",
+            },
       cdn: {
-        assets: CDN,
+        assets: { ...CDN, ...resolvedComments.cdnAssets },
         bannedHosts: BANNED_CDN,
         scanBuiltHtml: true,
         requireSri: true,

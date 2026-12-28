@@ -48,24 +48,6 @@ export function isBannedCdn(url: string): boolean {
  *   gitalk-css/js — comment system not in use
  */
 export const CDN: Record<string, CdnResource> = {
-  // ── Artalk (comments) ─────────────────────────────────────────────────
-  "artalk-css": {
-    primary: "https://s4.zstatic.net/ajax/libs/artalk/2.11.0/Artalk.css",
-    fallback: "https://cdnjs.cloudflare.com/ajax/libs/artalk/2.11.0/Artalk.css",
-    integrity:
-      "sha384-alL9I9Tj91ae62Ev4bMJAwbycxozszeF2ypultpHf1kRLRwi8tz72T2VLrG8SL33",
-    crossorigin: "anonymous",
-    type: "style",
-  },
-  "artalk-js": {
-    primary: "https://s4.zstatic.net/ajax/libs/artalk/2.11.0/Artalk.js",
-    fallback: "https://cdnjs.cloudflare.com/ajax/libs/artalk/2.11.0/Artalk.js",
-    integrity:
-      "sha384-S0KsRcHuD0K7LSeayi+gCVPY9SydTX5ZSziYS+OaaXxZZaIzZ10BXeXJ9fdyZ7Tc",
-    crossorigin: "anonymous",
-    type: "script",
-  },
-
   // ── KaTeX ─────────────────────────────────────────────────────────────
   "katex-css": {
     primary: "https://s4.zstatic.net/ajax/libs/KaTeX/0.19.1/katex.min.css",

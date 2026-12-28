@@ -99,6 +99,7 @@ export function siteGuard(options: SiteGuardOptions = {}): AstroIntegration {
         if (options.urlManifest && options.urlManifest.mode !== "off") {
           const manifestOpts = options.urlManifest;
           const mode = manifestOpts.mode ?? "verify";
+          const onMissing = manifestOpts.onMissing ?? "skip";
           const allowNewRoutes = manifestOpts.allowNewRoutes ?? true;
           const manifestPath = path.resolve(
             projectRoot,
@@ -111,14 +112,19 @@ export function siteGuard(options: SiteGuardOptions = {}): AstroIntegration {
             logger.info(
               `Updated ${path.relative(projectRoot, manifestPath)} with ${actualRoutes.length} built route(s).`,
             );
-          } else {
-            if (!fs.existsSync(manifestPath)) {
+          } else if (!fs.existsSync(manifestPath)) {
+            const relPath = path.relative(projectRoot, manifestPath);
+            if (onMissing === "skip") {
+              logger.info(
+                `URL manifest not found at ${relPath}; skipping parity check (onMissing: "skip").`,
+              );
+            } else {
               throw new Error(
-                `[@horizon/astro-site-guard] URL manifest not found at ${path.relative(projectRoot, manifestPath)}. ` +
+                `[@horizon/astro-site-guard] URL manifest not found at ${relPath}. ` +
                   `Run with UPDATE_URL_MANIFEST=1 (or \`pnpm freeze-urls\`) to generate it.`,
               );
             }
-
+          } else {
             const baselineRoutes = readManifestRoutes(manifestPath);
             const { missing, added } = diffManifestRoutes(
               baselineRoutes,

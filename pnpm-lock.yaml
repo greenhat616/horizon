@@ -29,6 +29,9 @@ importers:
       '@horizon/astro-site-guard':
         specifier: workspace:*
         version: link:packages/astro-site-guard
+      '@horizon/comments-artalk':
+        specifier: workspace:*
+        version: link:packages/comments-artalk
       '@horizon/ui':
         specifier: workspace:*
         version: link:packages/ui
@@ -165,6 +168,21 @@ importers:
     dependencies:
       astro:
         specifier: '>=6.0.0'
+        version: 7.5.3(@astrojs/markdown-remark@7.4.0)(@types/node@26.6.12)(@typescript-eslint/types@8.77.0)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1)
+
+  packages/comments-artalk:
+    dependencies:
+      '@horizon/astro-markdown':
+        specifier: workspace:*
+        version: link:../astro-markdown
+      '@horizon/astro-site-guard':
+        specifier: workspace:*
+        version: link:../astro-site-guard
+      '@horizon/ui':
+        specifier: workspace:*
+        version: link:../ui
+      astro:
+        specifier: ^7.0.0
         version: 7.5.3(@astrojs/markdown-remark@7.4.0)(@types/node@26.6.12)(@typescript-eslint/types@8.77.0)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1)
 
   packages/ui:
