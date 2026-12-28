@@ -30,10 +30,7 @@
     "@horizon/astro-site-guard": "workspace:*",
     "@horizon/comments-artalk": "workspace:*",
     "@horizon/ui": "workspace:*",
-    "astro": "^7.5.3",
-    "unified": "^11.0.5",
-    "unist-util-visit": "^5.2.0",
-    "vfile": "^6.0.3"
+    "astro": "^7.5.3"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

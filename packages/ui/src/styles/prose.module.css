@@ -78,10 +78,8 @@
     }
   }
 
-  & img {
-    &:hover {
-      cursor: pointer;
-    }
+  &[data-viewer-scope] img:hover {
+    cursor: pointer;
   }
 
   /* ── Footnotes (remark-gfm + rehype-footnote-refs) ─────────────────────── */

@@ -11,7 +11,10 @@ import horizonCore, {
 } from "./src/integrations/horizon-core.ts";
 import { resolveHorizonConfig } from "./src/lib/horizon-config.ts";
 import { createTranslator } from "./src/lib/i18n/index.ts";
-import remarkHugoShortcodes from "./src/plugins/remark-hugo-shortcodes.ts";
+import {
+  buildSitemapExcludeSet,
+  shouldIncludeInSitemap,
+} from "./src/lib/sitemap-exclude.ts";
 import { BANNED_CDN, CDN } from "./src/lib/cdn.ts";
 import { loadLocalEnv } from "./src/lib/load-env.ts";
 
@@ -25,6 +28,7 @@ const t = createTranslator(
   resolvedConfig.theme.i18nOverrides,
 );
 const urlManifestConfig = horizonConfig.guard?.urlManifest;
+const sitemapExcludeSet = buildSitemapExcludeSet(resolvedConfig);
 
 const sriAllowlist: (string | RegExp)[] = [];
 const fontPreset = resolvedConfig.theme.fonts.preset;
@@ -113,8 +117,7 @@ export default defineConfig({
         enabled: true,
         ruby: true,
       },
-      // Site-specific Hugo shortcode pre-processor stays in the host app until PR 4.
-      extraRemarkPlugins: [remarkHugoShortcodes],
+      hugoCompat: resolvedConfig.features.hugoCompat,
     }),
     siteGuard({
       urlManifest:
@@ -137,12 +140,12 @@ export default defineConfig({
       },
     }),
     sitemap({
-      // Exclude draft-related paths and hidden special pages from the sitemap.
-      // /friends/ and /workers/ are hidden:true pages not meant for crawlers.
       filter: (page) =>
-        !page.includes("/friends/") &&
-        !page.includes("/workers/") &&
-        !page.includes("/404"),
+        shouldIncludeInSitemap(
+          page,
+          sitemapExcludeSet,
+          resolvedConfig.site.base,
+        ),
     }),
     mdx(),
   ],
