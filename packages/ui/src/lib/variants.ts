@@ -56,14 +56,14 @@ export const buttonVariants = cva(
       variant: {
         ghost: "text-foreground hover:text-accent-hover",
         mobileNav:
-          "px-3 py-0 text-foreground hover:text-[#3f587d] dark:hover:text-[#3f587d]",
+          "px-3 py-0 text-foreground hover:text-accent dark:hover:text-accent-bright",
         action: [
           "w-16 flex-col py-[15px] text-foreground duration-300",
           "hover:text-accent-hover dark:hover:text-brand-bright",
         ],
         outline: [
           "rounded-[var(--hz-radius)] border border-brand/35 px-3.5 py-1.5 text-[13px] leading-[1.4] text-accent",
-          "hover:bg-brand/8 dark:border-[#58b4d8]/40 dark:text-[#58b4d8] dark:hover:bg-[#58b4d8]/12",
+          "hover:bg-brand/8 dark:border-brand/40 dark:text-brand dark:hover:bg-brand/12",
         ],
       },
     },
@@ -192,14 +192,17 @@ export const noticeTitleVariants = cva(
   },
 );
 
-export const iconVariants = cva("material-icons select-none", {
-  variants: {
-    variant: {
-      default: "",
-      meta: "relative -top-[0.08em] mr-[5px] ml-[3px] align-middle text-[0.875em]! leading-none!",
+export const iconVariants = cva(
+  "inline-block shrink-0 select-none align-middle",
+  {
+    variants: {
+      variant: {
+        default: "h-6 w-6",
+        meta: "relative -top-[0.08em] mr-[5px] ml-[3px] h-[0.95em] w-[0.95em]",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
     },
   },
-  defaultVariants: {
-    variant: "default",
-  },
-});
+);

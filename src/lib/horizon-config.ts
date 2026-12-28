@@ -177,6 +177,14 @@ const licensePresetSchema = z.union([
   }),
 ]);
 
+const cssColorSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .refine((v) => !/[{};<>]/.test(v), {
+    error: "Theme accent color must be a plain CSS color value.",
+  });
+
 const beianEntrySchema = z.object({
   text: z.string().min(1),
   url: httpUrlSchema.optional(),
@@ -208,8 +216,8 @@ export const horizonBaseConfigSchema = z.object({
     .object({
       accent: z
         .object({
-          light: z.string().optional(),
-          dark: z.string().optional(),
+          light: cssColorSchema.optional(),
+          dark: cssColorSchema.optional(),
         })
         .optional(),
       fonts: z

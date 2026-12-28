@@ -10,7 +10,7 @@
 
 .retryBtn {
   appearance: none;
-  border: 1px solid rgb(1 80 111 / 0.35);
+  border: 1px solid color-mix(in srgb, var(--hz-accent) 35%, transparent);
   border-radius: var(--hz-radius);
   background: transparent;
   color: var(--hz-accent);
@@ -26,29 +26,33 @@
 }
 
 :global(:is(html.night, html.dark)) .retryBtn {
-  border-color: rgb(88 180 216 / 0.4);
-  color: #58b4d8;
+  border-color: color-mix(in srgb, var(--hz-accent) 40%, transparent);
+  color: var(--hz-accent);
 
   &:hover {
-    background: rgb(88 180 216 / 0.12);
+    background: color-mix(in srgb, var(--hz-accent) 12%, transparent);
   }
 }
 
 /* ── 1. Light palette tokens ──────────────────────────────────────────────── */
 :global(html :is(.artalk, .atk-layer-wrap)) {
   --at-color-font: var(--hz-fg-body, #1a262b);
-  --at-color-deep: var(--hz-accent-hover, #012c3c);
+  --at-color-deep: var(--hz-accent-hover);
   --at-color-sub: #52636b;
   --at-color-grey: #5c6e77;
   --at-color-meta: #63737c;
-  --at-color-border: var(--hz-border, rgba(1, 80, 111, 0.14));
-  --at-color-light: #0174a2;
+  --at-color-border: var(--hz-border);
+  --at-color-light: var(--hz-accent-light);
   --at-color-bg: var(--hz-surface, #ffffff);
   --at-color-bg-transl: rgba(255, 255, 255, 0.95);
-  --at-color-bg-grey: rgba(1, 80, 111, 0.06);
-  --at-color-bg-grey-transl: rgba(1, 80, 111, 0.08);
-  --at-color-bg-light: rgba(1, 80, 111, 0.08);
-  --at-color-main: var(--hz-accent, #01506f);
+  --at-color-bg-grey: color-mix(in srgb, var(--hz-accent) 6%, transparent);
+  --at-color-bg-grey-transl: color-mix(
+    in srgb,
+    var(--hz-accent) 8%,
+    transparent
+  );
+  --at-color-bg-light: color-mix(in srgb, var(--hz-accent) 8%, transparent);
+  --at-color-main: var(--hz-accent);
   --at-color-red: #c9423a;
   --at-color-pink: #d45550;
   --at-color-yellow: #c97a16;
@@ -60,18 +64,18 @@
   );
 
   /* Horizon semantic helpers */
-  --at-hz-surface: var(--hz-surface-subtle, rgba(1, 80, 111, 0.025));
+  --at-hz-surface: var(--hz-surface-subtle);
   --at-hz-divider: rgba(128, 128, 128, 0.14);
-  --at-hz-btn-bg: var(--hz-accent-btn, #01506f);
-  --at-hz-btn-bg-hover: var(--hz-accent-btn-hover, #013d55);
-  --at-hz-main-hover: var(--hz-accent-hover, #012c3c);
-  --at-hz-badge-bg: rgba(1, 80, 111, 0.1);
-  --at-hz-badge-fg: var(--hz-accent, #01506f);
+  --at-hz-btn-bg: var(--hz-accent-btn);
+  --at-hz-btn-bg-hover: var(--hz-accent-btn-hover);
+  --at-hz-main-hover: var(--hz-accent-hover);
+  --at-hz-badge-bg: color-mix(in srgb, var(--hz-accent) 10%, transparent);
+  --at-hz-badge-fg: var(--hz-accent);
   --at-hz-ua-bg: transparent;
-  --at-hz-ua-border: rgba(1, 80, 111, 0.15);
+  --at-hz-ua-border: color-mix(in srgb, var(--hz-accent) 15%, transparent);
   --at-hz-ua-fg: #6b7b84;
-  --at-hz-guide: rgba(1, 80, 111, 0.16);
-  --at-hz-focus: rgba(1, 80, 111, 0.18);
+  --at-hz-guide: color-mix(in srgb, var(--hz-accent) 16%, transparent);
+  --at-hz-focus: color-mix(in srgb, var(--hz-accent) 18%, transparent);
 
   color: var(--at-color-font);
   font-size: 14px;
@@ -88,13 +92,13 @@
   --at-color-grey: #9aa3ab;
   --at-color-meta: #8f98a0;
   --at-color-border: var(--hz-border, rgba(255, 255, 255, 0.1));
-  --at-color-light: #7ec0db;
+  --at-color-light: var(--hz-accent-sky-soft);
   --at-color-bg: var(--hz-surface, #282828);
   --at-color-bg-transl: rgba(40, 40, 40, 0.95);
   --at-color-bg-grey: rgba(255, 255, 255, 0.06);
   --at-color-bg-grey-transl: rgba(255, 255, 255, 0.09);
-  --at-color-bg-light: rgba(88, 180, 216, 0.14);
-  --at-color-main: #58b4d8;
+  --at-color-bg-light: color-mix(in srgb, var(--hz-accent) 14%, transparent);
+  --at-color-main: var(--hz-accent);
   --at-color-red: #ef6b67;
   --at-color-pink: #f07571;
   --at-color-yellow: #e89b3c;
@@ -107,16 +111,16 @@
 
   --at-hz-surface: var(--hz-surface-subtle, rgba(255, 255, 255, 0.03));
   --at-hz-divider: rgba(255, 255, 255, 0.07);
-  --at-hz-btn-bg: var(--hz-accent-btn, #02638a);
-  --at-hz-btn-bg-hover: var(--hz-accent-btn-hover, #0174a2);
-  --at-hz-main-hover: #7ec0db;
-  --at-hz-badge-bg: rgba(88, 180, 216, 0.16);
-  --at-hz-badge-fg: #7ec0db;
+  --at-hz-btn-bg: var(--hz-accent-btn);
+  --at-hz-btn-bg-hover: var(--hz-accent-btn-hover);
+  --at-hz-main-hover: var(--hz-accent-sky-soft);
+  --at-hz-badge-bg: color-mix(in srgb, var(--hz-accent) 16%, transparent);
+  --at-hz-badge-fg: var(--hz-accent-sky-soft);
   --at-hz-ua-bg: rgba(255, 255, 255, 0.04);
   --at-hz-ua-border: rgba(255, 255, 255, 0.09);
   --at-hz-ua-fg: #8f98a0;
-  --at-hz-guide: rgba(88, 180, 216, 0.22);
-  --at-hz-focus: rgba(88, 180, 216, 0.25);
+  --at-hz-guide: color-mix(in srgb, var(--hz-accent) 22%, transparent);
+  --at-hz-focus: color-mix(in srgb, var(--hz-accent) 25%, transparent);
 }
 
 @media screen and (max-width: 1020px) {

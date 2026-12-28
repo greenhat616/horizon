@@ -91,7 +91,7 @@
     margin: 0 2px;
     padding: 0 2px;
     border-radius: 2px;
-    background: rgb(1 80 111 / 0.1);
+    background: color-mix(in srgb, var(--hz-accent) 10%, transparent);
     color: var(--hz-accent);
     font-size: 0.85em;
     font-weight: 500;
@@ -102,7 +102,7 @@
       color 0.15s ease;
 
     &:hover {
-      background: rgb(1 80 111 / 0.2);
+      background: color-mix(in srgb, var(--hz-accent) 20%, transparent);
       text-decoration: none;
     }
   }
@@ -138,11 +138,11 @@
   }
 
   & :global(.footnote-ref) {
-    background: rgb(56 189 248 / 0.15);
-    color: #7dd3fc;
+    background: color-mix(in srgb, var(--hz-accent) 15%, transparent);
+    color: var(--hz-accent-sky-soft);
 
     &:hover {
-      background: rgb(56 189 248 / 0.25);
+      background: color-mix(in srgb, var(--hz-accent) 25%, transparent);
     }
   }
 }
