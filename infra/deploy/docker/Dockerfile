@@ -1,5 +1,5 @@
 # Stage 1: Build static Astro output with Node 22 + pnpm
-FROM node:22-alpine AS builder
+FROM node:26-alpine AS builder
 WORKDIR /app
 
 RUN corepack enable && corepack prepare pnpm@10 --activate
